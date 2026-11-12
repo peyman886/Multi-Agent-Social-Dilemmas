@@ -1,0 +1,99 @@
+"""``masd report``: renders the analytical report (RTL HTML) and prints it to PDF.
+
+The template lives next to this module; numbers come from ``results/<profile>/analysis.json``,
+figures are the SVGs written by ``masd analyze`` and are inlined so the HTML is self-contained.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+from typing import Any
+
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+from masd.config import load_experiment_config
+from masd.settings import get_settings
+
+TEMPLATE_DIR = Path(__file__).parent
+BROWSERS = [
+    Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"),
+    Path("C:/Program Files/Google/Chrome/Application/chrome.exe"),
+    Path("/usr/bin/chromium"),
+    Path("/usr/bin/google-chrome"),
+]
+
+
+def _load(profile: str) -> dict[str, Any] | None:
+    path = get_settings().results_dir / profile / "analysis.json"
+    if not path.exists():
+        return None
+    bundle = json.loads(path.read_text(encoding="utf-8"))
+    figures = {}
+    for name, file in bundle["figures"].items():
+        svg = (path.parent / "figures" / file).read_text(encoding="utf-8")
+        figures[name] = svg[svg.index("<svg") :]  # drop the XML prolog
+    bundle["svg"] = figures
+    return bundle
+
+
+def _rows(bundle: dict[str, Any], table: str, **match: Any) -> list[dict[str, Any]]:
+    return [r for r in bundle["tables"].get(table, []) if all(r.get(k) == v for k, v in match.items())]
+
+
+def _num(x: float | None, digits: int = 1, sign: bool = False) -> str:
+    if x is None:
+        return "–"
+    value = 0.0 if abs(x) < 1e-9 else float(x)
+    text = f"{value:+.{digits}f}" if sign else f"{value:.{digits}f}"
+    return text.replace("-", "−")
+
+
+def build_report() -> list[Path]:
+    settings = get_settings()
+    config = load_experiment_config(settings.configs_dir)
+    main = _load(config.graded_profile)
+    if main is None:
+        raise FileNotFoundError(f"run `masd analyze --profile {config.graded_profile}` first")
+    replication = _load("api") if config.graded_profile != "api" else None
+
+    env = Environment(loader=FileSystemLoader(TEMPLATE_DIR), autoescape=select_autoescape(["html"]))
+    env.filters["num"] = _num
+    env.globals["rows"] = _rows
+    html = env.get_template("template.html.j2").render(main=main, rep=replication, config=config)
+
+    out_dir = settings.report_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+    html_path = out_dir / "report.html"
+    html_path.write_text(html, encoding="utf-8")
+    written = [html_path]
+    pdf = _print_pdf(html_path)
+    if pdf:
+        written.append(pdf)
+    return written
+
+
+def _print_pdf(html_path: Path) -> Path | None:
+    browser = next((b for b in BROWSERS if b.exists()), None) or (
+        Path(found) if (found := shutil.which("msedge") or shutil.which("chromium")) else None
+    )
+    if browser is None:
+        return None
+    pdf_path = html_path.with_suffix(".pdf")
+    subprocess.run(
+        [
+            str(browser),
+            "--headless=new",
+            "--disable-gpu",
+            "--no-pdf-header-footer",
+            "--virtual-time-budget=15000",
+            f"--print-to-pdf={pdf_path}",
+            html_path.resolve().as_uri(),
+        ],
+        check=True,
+        capture_output=True,
+        timeout=180,
+    )
+    return pdf_path

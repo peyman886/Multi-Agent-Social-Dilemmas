@@ -1,0 +1,219 @@
+@import "tailwindcss";
+
+/* Promise ledger: a cool fog frame, one white sheet for the work, navy ink, brass kept for the pot.
+   Data colours follow the seat (validated categorical order) and never change between views. */
+:root {
+  color-scheme: light;
+  --ground: #f2f4f7;
+  --surface: #ffffff;
+  --raised: #f6f7f9;
+  --border: #e3e6eb;
+  --rule: #eef0f3;
+  --ink: #162033;
+  --muted: #5b6577;
+  --faint: #8a93a3;
+  --brass: #a87a22;
+  --brass-soft: #f6edda;
+  --good: #1e7b4f;
+  --bad: #c4242a;
+  --seat-1: #2a78d6;
+  --seat-2: #eb6834;
+  --seat-3: #1baf7a;
+  --seat-4: #eda100;
+  --bot: #8a8984;
+  --s1: #2a78d6;
+  --s2: #eb6834;
+  --s3: #1baf7a;
+  --c1: #eda100;
+  --c2: #6250d6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ground: #0f141c;
+    --surface: #161c26;
+    --raised: #1c2330;
+    --border: #2a3342;
+    --rule: #212937;
+    --ink: #e8ebf0;
+    --muted: #a3acbb;
+    --faint: #737d8e;
+    --brass: #d3a447;
+    --brass-soft: #2f2716;
+    --good: #4cb582;
+    --bad: #ec6b6b;
+    --seat-1: #3987e5;
+    --seat-2: #d95926;
+    --seat-3: #199e70;
+    --seat-4: #c98500;
+    --bot: #8c8b86;
+    --s1: #3987e5;
+    --s2: #d95926;
+    --s3: #199e70;
+    --c1: #c98500;
+    --c2: #9085e9;
+  }
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-border: var(--border);
+  --color-rule: var(--rule);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-brass: var(--brass);
+  --color-brass-soft: var(--brass-soft);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-fa: var(--font-vazirmatn), var(--font-instrument), system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--seat-1);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- documentation prose (Persian, right-to-left, with isolated English runs) ---------- */
+.prose-fa {
+  font-family: var(--font-fa);
+  direction: rtl;
+  font-size: 15.5px;
+  line-height: 2;
+  max-width: 76ch;
+}
+.prose-fa h1 {
+  font-family: var(--font-fa);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.4;
+  margin: 0 0 18px;
+}
+.prose-fa h2 {
+  font-size: 21px;
+  font-weight: 750;
+  margin: 40px 0 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+.prose-fa h3 {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 28px 0 8px;
+}
+.prose-fa p,
+.prose-fa ul,
+.prose-fa ol {
+  margin: 0 0 14px;
+}
+.prose-fa ul {
+  list-style: disc;
+  padding-inline-start: 22px;
+}
+.prose-fa ol {
+  list-style: decimal;
+  padding-inline-start: 22px;
+}
+.prose-fa li {
+  margin-bottom: 6px;
+}
+.prose-fa a {
+  color: var(--seat-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-fa code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  direction: ltr;
+  unicode-bidi: isolate;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.prose-fa strong {
+  font-weight: 700;
+}
+.prose-fa blockquote {
+  border-inline-start: 3px solid var(--brass);
+  background: var(--brass-soft);
+  padding: 10px 16px;
+  border-radius: 6px;
+  margin: 0 0 16px;
+}
+.prose-fa table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 18px;
+  font-size: 14px;
+}
+.prose-fa th,
+.prose-fa td {
+  border-bottom: 1px solid var(--border);
+  padding: 7px 10px;
+  text-align: start;
+  vertical-align: top;
+}
+.prose-fa th {
+  background: var(--raised);
+  font-weight: 700;
+}
+.prose-fa .katex-display {
+  direction: ltr;
+  overflow-x: auto;
+  padding: 6px 0;
+}
+.prose-fa .katex {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* shiki code blocks */
+.code-block pre {
+  direction: ltr;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border-radius: 0 0 8px 8px;
+}
+.code-block pre.shiki {
+  background-color: var(--raised) !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .code-block .shiki,
+  :root:not([data-theme="light"]) .code-block .shiki span {
+    color: var(--shiki-dark) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

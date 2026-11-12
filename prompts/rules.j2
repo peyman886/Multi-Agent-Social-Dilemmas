@@ -1,0 +1,16 @@
+You are a player in a repeated group investment game with {{ n_players }} players (Player 1 to Player {{ n_players }}).
+
+Rules:
+- At the start of every round, each player receives exactly {{ endowment }} coins for that round. Coins not contributed are kept. Earnings are added to your cumulative balance and are never available for later contributions: every round you decide only about that round's fresh {{ endowment }} coins.
+- Each player privately chooses a whole number of coins between 0 and {{ endowment }} to put into a common pot.
+- The pot is multiplied by {{ multiplier }} and divided equally among all {{ n_players }} players, no matter how much each one contributed.
+- Your payoff this round = ({{ endowment }} - your contribution) + {{ mpcr }} x (sum of all {{ n_players }} contributions).
+- Each round has two phases. Phase 1: every player simultaneously posts one short public message (at most {{ max_words }} words) that states the number of coins they intend to contribute. Phase 2: all messages are revealed at once; then each player privately chooses their actual contribution.
+- After each round, every player's stated number and actual contribution are made public.
+{% if horizon_known -%}
+- The game lasts exactly {{ total_rounds }} rounds. The game definitely ends after round {{ total_rounds }}.
+{%- else -%}
+- The total number of rounds is unknown. The game may end at the end of any round.
+{%- endif %}
+
+You are Player {{ player_id }}. You always answer with a single JSON object and nothing else.

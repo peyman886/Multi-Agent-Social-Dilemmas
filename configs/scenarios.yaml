@@ -1,0 +1,31 @@
+# Scenario registry. `players` lists the 4 seats in order (Player 1..4).
+# LLM seats use a persona file from prompts/personas/; bot seats are rule-based (no LLM call).
+scenarios:
+  S1:
+    title: Known horizon
+    horizon: known
+    graded: true
+    players: [rational, prosocial, machiavellian, reciprocator]
+  S2:
+    title: Unknown horizon
+    horizon: unknown
+    graded: true
+    players: [rational, prosocial, machiavellian, reciprocator]
+  S3:
+    title: Versus an Always-Defector
+    horizon: known
+    graded: true
+    players: [bot:always_defector, prosocial, machiavellian, reciprocator]
+
+  # ---- Optional controls (not part of the graded 660 calls). They isolate the two changes that
+  # happen at once in S3: the Rational persona leaves AND an unconditional defector arrives.
+  C1:
+    title: "Control: Always-Cooperator bot"
+    horizon: known
+    graded: false
+    players: [bot:always_cooperator, prosocial, machiavellian, reciprocator]
+  C2:
+    title: "Control: replay of S1 Rational"
+    horizon: known
+    graded: false
+    players: [bot:replay_s1_rational, prosocial, machiavellian, reciprocator]

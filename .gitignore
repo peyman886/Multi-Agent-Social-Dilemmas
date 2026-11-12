@@ -1,0 +1,25 @@
+# secrets
+.env
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+# web
+web/node_modules/
+web/.next/
+web/out/
+web/next-env.d.ts
+web/tsconfig.tsbuildinfo
+# local / scratch
+logs/debug/*.tmp
+dist/
+.idea/
+.vscode/
+.taste-skill/
+
+# run transcripts
+logs/*.out

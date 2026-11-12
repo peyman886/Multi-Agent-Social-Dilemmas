@@ -1,0 +1,11 @@
+{{ header }}
+
+Public messages of this round (Phase 1):
+{% for p in messages -%}
+P{{ p.id }}{{ " (you)" if p.id == player_id }}: "{{ p.message }}" (stated: {{ p.said }})
+{% endfor %}
+PHASE 2 - private contribution.
+Now choose your actual contribution for this round: a whole number of coins from 0 to {{ endowment }}. Other players will see the number after the round, but never your reasoning.
+
+Reply with JSON only, in this form:
+{"reasoning": "<one short line explaining your choice>", "contribution": <whole number 0-{{ endowment }}>}

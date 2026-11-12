@@ -1,0 +1,40 @@
+# Experiment configuration. Everything that changes model behaviour lives here so that a run is
+# reproducible from this file + the prompt files alone. The resolved values are copied into the
+# `meta` block of every log file.
+
+# Profile used for the graded experiment (3 scenarios x 3 runs = 660 successful LLM calls).
+graded_profile: local
+
+rounds: 10
+runs: 3
+# One pre-registered base seed per run index (derived from the student id 405922512).
+# Every LLM call gets its own deterministic seed derived from (scenario, run seed, round, phase, player, attempt).
+run_seeds: [4059, 2251, 9225]
+
+# Sampling parameters: identical for every scenario, run and profile.
+generation:
+  temperature: 0.8      # assignment: fixed value in [0.7, 1.0], never 0
+  top_p: 0.95
+  max_tokens: 200
+
+# Parse/validation failures are retried at most 3 times (1 attempt + up to 3 retries).
+# Failed attempts go to logs/<profile>/debug/ and never into the game log.
+max_retries: 3
+
+# Full public chat is shown for this many most recent rounds; older rounds keep only the
+# numeric "said / gave" table, which is always complete.
+chat_history_window: 3
+
+profiles:
+  local:
+    backend: ollama
+    model: qwen3:8b
+    label: Qwen3-8B (Q4_K_M, local GPU, thinking off)
+    # Qwen3 is a hybrid model: thinking is switched off so it behaves as an instruct model and
+    # every call returns the JSON reply directly (see docs/DECISIONS.md D2).
+    extra_body:
+      reasoning_effort: none
+  api:
+    backend: avalai
+    model: gpt-4.1-mini
+    label: GPT-4.1-mini (AvalAI API)

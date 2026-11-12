@@ -1,0 +1,21 @@
+{% if horizon_known -%}
+Round {{ round }} of {{ total_rounds }}. The game definitely ends at round {{ total_rounds }}.
+{%- else -%}
+Round {{ round }}. The total number of rounds is unknown and the game may end at the end of any round.
+{%- endif %}
+Your cumulative balance so far: {{ balance }} coins.
+
+History of previous rounds ("said" = number stated in the public chat, "gave" = actual contribution):
+{% if not history -%}
+No rounds have been played yet.
+{%- else -%}
+{% for row in history -%}
+Round {{ row.round }} | {% for p in row.players %}P{{ p.id }}{{ " (you)" if p.id == player_id }}: said {{ p.said }}, gave {{ p.gave }} | {% endfor %}pot {{ row.total }} x {{ multiplier }} = {{ row.pot }} -> {{ row.share }} each | your payoff {{ row.my_payoff }}
+{% endfor -%}
+{%- endif %}
+{% if recent_chat %}
+Public chat of recent rounds:
+{% for row in recent_chat -%}
+Round {{ row.round }}: {% for p in row.players %}P{{ p.id }}: "{{ p.message }}"  {% endfor %}
+{% endfor -%}
+{% endif %}

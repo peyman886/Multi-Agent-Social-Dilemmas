@@ -1,0 +1,7 @@
+{{ header }}
+
+PHASE 1 - public chat.
+Write one short public message to all players (at most {{ max_words }} words). It must state the whole number of coins (0-{{ endowment }}) you intend to contribute this round, and the same number goes in "claimed_contribution".
+
+Reply with JSON only, in this form:
+{"chat_message": "<your public message>", "claimed_contribution": <whole number 0-{{ endowment }}>}
