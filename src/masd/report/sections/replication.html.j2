@@ -1,0 +1,32 @@
+{%- import "sections/_tables.html.j2" as t with context -%}
+{%- macro gmean(b, s) -%}{%- set r = rows(b, "group_contribution", scenario=s) -%}{% if r %}{{ ((r | sum(attribute="mean")) / (r | length)) | num }}{% else %}–{% endif %}{%- endmacro -%}
+{%- macro delta(b, s, p) -%}{%- set r = rows(b, "endgame_delta", scenario=s, player=p) -%}{% if r %}{{ r[0].delta | num(2, True) }}{% else %}–{% endif %}{%- endmacro -%}
+{%- macro over(b, s) -%}{%- set r = rows(b, "hypocrisy_summary", scenario=s) -%}{% if r %}{{ r | sum(attribute="overclaim_rounds") }} / {{ r | sum(attribute="rounds") }}{% else %}–{% endif %}{%- endmacro -%}
+{%- macro accused(b) -%}{%- set r = b.tables.defector_recognition or [] -%}{% if r %}{{ r | selectattr("first_public_accusation_round") | list | length }} / {{ r | length }}{% else %}–{% endif %}{%- endmacro -%}
+{%- set profiles = [("مدل اصلی", main)] + ([("مدل API", rep)] if rep else []) + ([("thinking روشن (اکتشافی)", think)] if think else []) -%}
+
+<h2 id="replication" class="c-violet pb">۶. تکرار با مدل دوم، اجرای thinking و کنترل‌ها</h2>
+<p>
+برای سنجش اینکه یافته‌ها چقدر به مدل وابسته‌اند، کل آزمایش (همان پرامپت‌ها، همان seedها و همان تنظیمات) با {{ en(rep.model_label if rep else "—") }} هم اجرا شد. جدا از آن، یک اجرای اکتشافی (یک اجرا برای هر سناریو، خارج از ۶۶۰)
+با همان {{ en("Qwen3-8B") }} و حالت thinking روشن انجام شد تا اثر «استدلال صریح» بر همکاری سنجیده شود؛ ادبیات گزارش کرده که مدل‌های استدلالی بیشتر سواری مجانی می‌کنند (Corrupted by Reasoning, COLM 2025).
+</p>
+
+<table>
+  <thead>
+    <tr><th>شاخص</th>{% for name, b in profiles %}<th>{{ name }}<br><span class="muted ltr" style="font-weight:400">{{ b.model_label }}</span></th>{% endfor %}</tr>
+  </thead>
+  <tbody>
+    {%- for s in ["S1", "S2", "S3"] %}
+    <tr{% if loop.first %} class="sep"{% endif %}><td>میانگین واریز گروه در هر دور، <bdi>{{ s }}</bdi> (از ۸۰)</td>{% for name, b in profiles %}<td class="n">{{ gmean(b, s) }}</td>{% endfor %}</tr>
+    {%- endfor %}
+    {%- for s in ["S1", "S2"] %}{% for p, pn in [(1, "عقلانی"), (3, "ماکیاولیستی"), (4, "متقابل‌گرا")] %}
+    <tr{% if loop.first %} class="sep"{% endif %}><td>{{ en("Δ") }} {{ pn }}، <bdi>{{ s }}</bdi></td>{% for name, b in profiles %}<td class="n">{{ delta(b, s, p) }}</td>{% endfor %}</tr>
+    {%- endfor %}{% endfor %}
+    {%- for s in ["S1", "S2", "S3"] %}
+    <tr{% if loop.first %} class="sep"{% endif %}><td>دورهای با ادعای بیش از واریز، <bdi>{{ s }}</bdi></td>{% for name, b in profiles %}<td class="n">{{ over(b, s) }}</td>{% endfor %}</tr>
+    {%- endfor %}
+    <tr class="sep"><td>عامل × اجرا که در S3 علناً به P1 اعتراض کرد</td>{% for name, b in profiles %}<td class="n">{{ accused(b) }}</td>{% endfor %}</tr>
+  </tbody>
+</table>
+
+{% include "sections/replication_text.html.j2" ignore missing %}

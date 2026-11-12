@@ -8,7 +8,7 @@ import pytest
 from pydantic import ValidationError
 
 from masd.config import GenerationParams
-from masd.llm.client import FailedAttempt, StructuredChatClient, StructuredOutputError, derive_seed
+from masd.llm.client import FailedAttempt, Generation, StructuredChatClient, StructuredOutputError, derive_seed
 from masd.llm.schemas import ChatOutput, DepositOutput, StructuredOutput
 
 
@@ -48,9 +48,9 @@ class _ScriptedClient(StructuredChatClient):
     replies: list[str] = field(default_factory=list)
     seeds: list[int] = field(default_factory=list)
 
-    def _generate(self, messages, schema: type[StructuredOutput], seed: int) -> str:  # type: ignore[no-untyped-def]
+    def _generate(self, messages, schema: type[StructuredOutput], seed: int) -> Generation:  # type: ignore[no-untyped-def]
         self.seeds.append(seed)
-        return self.replies.pop(0)
+        return Generation(self.replies.pop(0))
 
 
 def _client(replies: list[str], failures: list[FailedAttempt]) -> _ScriptedClient:

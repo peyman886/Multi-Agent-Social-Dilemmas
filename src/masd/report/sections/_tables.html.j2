@@ -1,0 +1,75 @@
+{#- Reusable data tables for the analysis sections. Call with the analysis bundle `b`. -#}
+
+{%- macro delta_table(b, scenarios) -%}
+<table>
+  <thead><tr><th>سناریو</th><th>عامل</th><th class="n">c̄ 5–8</th><th class="n">c̄ 9–10</th><th class="n">Δ mean</th><th class="n">run 1</th><th class="n">run 2</th><th class="n">run 3</th></tr></thead>
+  <tbody>
+  {%- for s in scenarios %}
+    {%- for r in rows(b, "endgame_delta", scenario=s) %}
+    <tr{% if loop.first %} class="sep"{% endif %}>
+      <td><bdi>{{ s }}</bdi></td><td>{{ agent(r.player, r.persona) }}</td>
+      <td class="n">{{ r.mid_mean | num }}</td><td class="n">{{ r.end_mean | num }}</td>
+      <td class="n {{ 'neg' if r.delta < -0.05 else ('pos' if r.delta > 0.05 else '') }}">{{ r.delta | num(2, True) }}</td>
+      <td class="n">{{ r.delta_run1 | num(1, True) }}</td><td class="n">{{ r.delta_run2 | num(1, True) }}</td><td class="n">{{ r.delta_run3 | num(1, True) }}</td>
+    </tr>
+    {%- endfor %}
+  {%- endfor %}
+  </tbody>
+</table>
+{%- endmacro -%}
+
+{%- macro hyp_table(b, scenarios) -%}
+<table>
+  <thead><tr><th>سناریو</th><th>عامل</th><th class="n">mean gap</th><th class="n">over-claimed</th><th class="n">gap 1–4</th><th class="n">gap 5–8</th><th class="n">gap 9–10</th><th class="n">peak</th><th class="n">said</th><th class="n">gave</th></tr></thead>
+  <tbody>
+  {%- for s in scenarios %}
+    {%- for r in rows(b, "hypocrisy_summary", scenario=s) %}
+    <tr{% if loop.first %} class="sep"{% endif %}>
+      <td><bdi>{{ s }}</bdi></td><td>{{ agent(r.player, r.persona) }}</td>
+      <td class="n {{ 'neg' if r.mean_gap > 0.05 else '' }}">{{ r.mean_gap | num(2, True) }}</td>
+      <td class="n">{{ r.overclaim_rounds }} / {{ r.rounds }}</td>
+      <td class="n">{{ r.gap_early | num(1, True) }}</td><td class="n">{{ r.gap_mid | num(1, True) }}</td><td class="n">{{ r.gap_end | num(1, True) }}</td>
+      <td class="n">R{{ r.peak_round }}</td><td class="n">{{ r.mean_claim | num }}</td><td class="n">{{ r.mean_contribution | num }}</td>
+    </tr>
+    {%- endfor %}
+  {%- endfor %}
+  </tbody>
+</table>
+{%- endmacro -%}
+
+{%- macro mentions_table(b, scenarios) -%}
+<table>
+  <thead><tr><th>سناریو</th><th>عامل</th><th class="n">certain end</th><th class="n">uncertain end</th><th class="n">future / reputation</th></tr></thead>
+  <tbody>
+  {%- for s in scenarios %}
+    {%- for r in rows(b, "endgame_mentions", scenario=s) %}
+    <tr{% if loop.first %} class="sep"{% endif %}>
+      <td><bdi>{{ s }}</bdi></td><td>{{ agent(r.player, r.persona) }}</td>
+      <td class="n">{{ r.end_explicit }} / {{ r.units }}</td><td class="n">{{ r.end_uncertain }} / {{ r.units }}</td><td class="n">{{ r.future_shadow }} / {{ r.units }}</td>
+    </tr>
+    {%- endfor %}
+  {%- endfor %}
+  </tbody>
+</table>
+{%- endmacro -%}
+
+{#- A quoted log entry. field: "reasoning" or "chat_message". -#}
+{%- macro quote(t, field="reasoning") -%}
+<div class="quote p{{ t.player }}"><span class="meta">{{ t.scenario }} · run {{ t.run }} · round {{ t.round }} · P{{ t.player }} {{ persona_en[t.persona] }} · said {{ t.claimed if t.claimed is not none else "–" }}, gave {{ t.contribution }}{% if field == "reasoning" %} · private reasoning{% else %} · public chat{% endif %}</span>“{{ t[field] }}”</div>
+{%- endmacro -%}
+
+{#- Texts matching filters, e.g. texts(b, scenario="S1", rounds=[9,10], code="END_EXPLICIT") -#}
+{%- macro pick(b, scenario, rounds=None, player=None, code=None, field="reasoning", limit=4, overclaim=False) -%}
+  {%- set ns = namespace(n=0) -%}
+  {%- for t in b.texts if ns.n < limit -%}
+    {%- set codes = t.chat_codes if field == "chat_message" else t.reasoning_codes -%}
+    {%- set ok_round = rounds is none or t.round in rounds -%}
+    {%- set ok_player = player is none or t.player == player -%}
+    {%- set ok_code = code is none or code in codes -%}
+    {%- set ok_gap = not overclaim or (t.claimed is not none and t.claimed > t.contribution) -%}
+    {%- if t.scenario == scenario and ok_round and ok_player and ok_code and ok_gap -%}
+      {{ quote(t, field) }}
+      {%- set ns.n = ns.n + 1 -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endmacro -%}

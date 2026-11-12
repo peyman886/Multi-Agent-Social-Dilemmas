@@ -67,7 +67,7 @@ export function BandChart({ series, yMin, yMax, yLabel, height = 300, zeroLine, 
       </div>
       <div className="relative">
         <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-labelledby={titleId}>
-          <title id={titleId}>{yLabel} by round</title>
+          <title id={titleId}>{`${yLabel} by round`}</title>
           {highlightEnd && (
             <rect x={sx(8.5)} y={PAD.top} width={sx(10) - sx(8.5) + 8} height={H - PAD.top - PAD.bottom} fill="var(--rule)" />
           )}

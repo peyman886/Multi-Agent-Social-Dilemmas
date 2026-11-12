@@ -1,0 +1,44 @@
+<h2 id="appendix" class="c-ink pb">۸. پیوست: پرامپت‌ها و منابع</h2>
+
+<h3>۸٫۱ پرامپت system کامل یک عامل (S1، بازیکن ۳)</h3>
+<pre class="prompt">{{ main.system_prompts.S1["3"] }}</pre>
+
+<h3>۸٫۲ چهار پرسونا</h3>
+{%- for pid in ["1", "2", "3", "4"] %}
+{%- set text = main.system_prompts.S1[pid] %}
+<p><b>{{ persona_fa[["rational","prosocial","machiavellian","reciprocator"][loop.index0]] }}</b></p>
+<pre class="prompt">{{ text.split("About you (private, never revealed to other players):\n")[1] }}</pre>
+{%- endfor %}
+
+<h3>۸٫۳ ساختار فایل‌های تحویلی</h3>
+<pre class="prompt">notebook.ipynb                         executed notebook (install, live round, experiment, JSON, analysis)
+logs/local/S{1,2,3}_run{1,2,3}.json    graded game logs (meta + rounds; chat_message, claimed_contribution,
+                                       contribution, reasoning, input messages and raw output of every call)
+logs/local/debug/*.jsonl               failed attempts (never part of the game logs)
+logs/local/C{1,2}_run*.json            optional controls
+logs/api/...                           the same experiment with the API model
+results/&lt;profile&gt;/                     CSV tables, SVG figures, analysis.json
+report/report.html, report.pdf         this report
+web/                                   dashboard + code documentation (Next.js)</pre>
+
+<h3>۸٫۴ منابع</h3>
+<ol class="refs">
+  <li>Andreoni, J. (1988). Why free ride? Strategies and learning in public goods experiments. <i>Journal of Public Economics</i>, 37, 291–304.</li>
+  <li>Selten, R., &amp; Stoecker, R. (1986). End behavior in sequences of finite Prisoner's Dilemma supergames. <i>JEBO</i>, 7(1), 47–70.</li>
+  <li>Dal Bó, P. (2005). Cooperation under the shadow of the future. <i>American Economic Review</i>, 95(5), 1591–1604.</li>
+  <li>Fehr, E., &amp; Gächter, S. (2000). Cooperation and punishment in public goods experiments. <i>American Economic Review</i>, 90(4), 980–994.</li>
+  <li>Fischbacher, U., Gächter, S., &amp; Fehr, E. (2001). Are people conditionally cooperative? <i>Economics Letters</i>, 71(3), 397–404.</li>
+  <li>Isaac, R. M., &amp; Walker, J. M. (1988). Communication and free-riding behavior. <i>Economic Inquiry</i>, 26(4), 585–608.</li>
+  <li>Balliet, D. (2010). Communication and cooperation in social dilemmas: A meta-analytic review. <i>Journal of Conflict Resolution</i>, 54(1), 39–57.</li>
+  <li>Akata, E., et al. (2025). Playing repeated games with large language models. <i>Nature Human Behaviour</i>, 9, 1380–1390. arXiv:2305.16867.</li>
+  <li>Piatti, G., et al. (2024). Cooperate or Collapse: Emergence of sustainable cooperation in a society of LLM agents (GovSim). NeurIPS. arXiv:2404.16698.</li>
+  <li>Huang, J., et al. (2025). How far are we on the decision-making of LLMs? (GAMA-Bench). ICLR. arXiv:2403.11807.</li>
+  <li>Fontana, N., Pierri, F., &amp; Aiello, L. M. (2025). Nicer than humans: How do LLMs behave in the Prisoner's Dilemma? ICWSM. arXiv:2406.13605.</li>
+  <li>Hagendorff, T. (2024). Deception abilities emerged in large language models. <i>PNAS</i>, 121(24), e2317967121.</li>
+  <li>Shi, et al. (2026). Cheap talk, empty promise: Frontier LLMs easily break public promises for self-interest. arXiv:2604.04782.</li>
+  <li>Li, K., et al. (2024). Measuring and controlling persona drift in language model dialogs. COLM. arXiv:2402.10962.</li>
+  <li>Mei, Q., Xie, Y., Yuan, W., &amp; Jackson, M. O. (2024). A Turing test of whether AI chatbots are behaviorally similar to humans. <i>PNAS</i>, 121(9).</li>
+</ol>
+<p class="muted">
+استفاده از ابزار هوش مصنوعی: پیاده‌سازی و نگارش با کمک {{ en("Claude Code (Anthropic)") }} انجام شد و پژوهش پیشینه با یک پرامپت {{ en("deep research") }} (فایل‌های <code>research-prompt.md</code> و <code>research-report.md</code> در مخزن). لینک گفت‌وگو طبق قوانین درس ضمیمه شده است.
+</p>

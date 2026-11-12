@@ -49,6 +49,7 @@ class CallTrace:
     raw_output: str
     attempts: int
     latency_s: float
+    thinking: str | None = None  # the model's hidden reasoning trace, when its thinking mode is on
 
 
 @dataclass(frozen=True)
@@ -58,6 +59,12 @@ class FailedAttempt:
     seed: int
     raw_output: str
     error: str
+
+
+@dataclass(frozen=True)
+class Generation:
+    text: str
+    thinking: str | None = None
 
 
 @dataclass(frozen=True)
@@ -117,7 +124,8 @@ class StructuredChatClient:
         started = time.perf_counter()
         for attempt in range(1, self.max_retries + 2):
             seed = derive_seed(base_seed, attempt)
-            raw = self._generate(conversation, schema, seed)
+            generation = self._generate(conversation, schema, seed)
+            raw = generation.text
             try:
                 value = schema.model_validate_json(raw)
             except ValidationError as exc:
@@ -138,11 +146,12 @@ class StructuredChatClient:
                 raw_output=raw,
                 attempts=attempt,
                 latency_s=round(time.perf_counter() - started, 3),
+                thinking=generation.thinking,
             )
             return StructuredResult(value=value, trace=trace)
         raise StructuredOutputError(f"no valid {schema.__name__} after {self.max_retries + 1} attempts ({tag})")
 
-    def _generate(self, messages: list[Message], schema: type[StructuredOutput], seed: int) -> str:
+    def _generate(self, messages: list[Message], schema: type[StructuredOutput], seed: int) -> Generation:
         response_format: ResponseFormatJSONSchema = {
             "type": "json_schema",
             "json_schema": {"name": schema.__name__, "schema": schema.response_schema(), "strict": True},
@@ -157,7 +166,10 @@ class StructuredChatClient:
             response_format=response_format,
             extra_body=self.extra_body or None,
         )
-        return (response.choices[0].message.content or "").strip()
+        message = response.choices[0].message
+        extra = message.model_extra or {}
+        thinking = extra.get("reasoning") or extra.get("reasoning_content")  # Ollama / OpenAI-style field names
+        return Generation((message.content or "").strip(), thinking.strip() if thinking else None)
 
     def describe(self) -> dict[str, Any]:
         """Backend facts recorded in each log's ``meta`` block."""

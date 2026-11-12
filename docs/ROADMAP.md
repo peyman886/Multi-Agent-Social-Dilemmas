@@ -20,9 +20,10 @@ Status legend: ✅ done · 🔄 in progress · ⏳ pending
 - [x] Unit tests for payoffs, prompt neutrality, horizon leakage, retry loop, engine
 
 ## Phase 3 — Experiments 🔄
-- [ ] Local graded run: `uv run masd run-all --profile local --controls` (Qwen2.5-7B-Instruct Q4_K_M, RTX 2080 8 GB)
+- [ ] Local graded run: `uv run masd run-all --profile local --controls` (Qwen3-8B Q4_K_M, thinking off, RTX 2080 8 GB; see D2)
 - [ ] API replication: `uv run masd run-all --profile api --controls` (GPT-4.1-mini via AvalAI)
 - [ ] Check 660 successful graded calls per profile (`results/<profile>/reliability.csv`)
+- [ ] Exploratory: Qwen3-8B with thinking on, 1 run of S1–S3 (`--profile local-think`, D14)
 
 ## Phase 4 — Analysis ⏳
 - [ ] `uv run masd analyze --profile local` (and `api`)
@@ -39,4 +40,6 @@ Status legend: ✅ done · 🔄 in progress · ⏳ pending
 ## Progress log
 | Date | Step |
 |---|---|
-| 2026-11-13 | Read assignment + research report; chose Qwen2.5-7B (local) + GPT-4.1-mini (API); skeleton, core, tests (20 passing) |
+| 2026-11-13 | Read assignment + research report; skeleton, core, tests (20 passing) |
+| 2026-11-13 | Qwen2.5 download stalled (~0.1 MB/s) → switched local model to Qwen3-8B already on disk (D2); private GitHub repo created |
+| 2026-11-13 | Local + API experiments running; web dashboard, docs and report template built; added exploratory thinking profile (D14) |

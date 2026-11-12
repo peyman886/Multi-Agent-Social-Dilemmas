@@ -23,6 +23,7 @@ class ModelProfile(BaseModel):
     model: str
     label: str
     extra_body: dict[str, Any] = Field(default_factory=dict)  # backend-specific request fields
+    max_tokens: int | None = None  # only for exploratory profiles that must fit a thinking trace
 
 
 class ExperimentConfig(BaseModel):
@@ -46,6 +47,11 @@ class ExperimentConfig(BaseModel):
         if name not in self.profiles:
             raise KeyError(f"unknown profile {name!r}; choose from {sorted(self.profiles)}")
         return self.profiles[name]
+
+    def generation_for(self, name: str) -> GenerationParams:
+        """Shared sampling parameters; an exploratory profile may only raise the token budget."""
+        override = self.profile(name).max_tokens
+        return self.generation if override is None else self.generation.model_copy(update={"max_tokens": override})
 
     def run_seed(self, run: int) -> int:
         return self.run_seeds[run - 1]

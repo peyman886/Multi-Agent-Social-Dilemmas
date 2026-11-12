@@ -38,3 +38,11 @@ profiles:
     backend: avalai
     model: gpt-4.1-mini
     label: GPT-4.1-mini (AvalAI API)
+  # Exploratory, NOT graded: the same Qwen3-8B with its thinking mode ON. Tests whether explicit
+  # reasoning changes cooperation ("Corrupted by Reasoning", COLM 2025). Only max_tokens differs,
+  # because the thinking trace must fit before the JSON reply.
+  local-think:
+    backend: ollama
+    model: qwen3:8b
+    label: Qwen3-8B (Q4_K_M, local GPU, thinking on)
+    max_tokens: 4096

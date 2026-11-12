@@ -47,7 +47,7 @@ def _num(x: float | None, digits: int = 1, sign: bool = False) -> str:
     if x is None:
         return "–"
     value = 0.0 if abs(x) < 1e-9 else float(x)
-    text = f"{value:+.{digits}f}" if sign else f"{value:.{digits}f}"
+    text = f"{value:+.{digits}f}" if sign and value != 0 else f"{value:.{digits}f}"
     return text.replace("-", "−")
 
 
@@ -58,11 +58,12 @@ def build_report() -> list[Path]:
     if main is None:
         raise FileNotFoundError(f"run `masd analyze --profile {config.graded_profile}` first")
     replication = _load("api") if config.graded_profile != "api" else None
+    thinking = _load("local-think")  # exploratory, not graded (docs/DECISIONS.md D14)
 
     env = Environment(loader=FileSystemLoader(TEMPLATE_DIR), autoescape=select_autoescape(["html"]))
     env.filters["num"] = _num
     env.globals["rows"] = _rows
-    html = env.get_template("template.html.j2").render(main=main, rep=replication, config=config)
+    html = env.get_template("template.html.j2").render(main=main, rep=replication, think=thinking, config=config)
 
     out_dir = settings.report_dir
     out_dir.mkdir(parents=True, exist_ok=True)

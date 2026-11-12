@@ -14,6 +14,12 @@ export async function generateStaticParams() {
 
 export const dynamicParams = false;
 
+const PROFILE_ROLE: Record<string, string> = {
+  local: "Graded experiment (660 calls)",
+  api: "Cross-model replication",
+  "local-think": "Exploratory, not graded: same model with its thinking mode on, one run per scenario",
+};
+
 export default async function Results({ params }: { params: Promise<{ profile: string }> }) {
   const { profile } = await params;
   const a = await getAnalysis(profile);
@@ -24,7 +30,7 @@ export default async function Results({ params }: { params: Promise<{ profile: s
   return (
     <div className="flex flex-col gap-14">
       <header className="max-w-3xl">
-        <p className="text-[14px] text-muted">{profile === "local" ? "Graded experiment" : "Cross-model replication"}</p>
+        <p className="text-[14px] text-muted">{PROFILE_ROLE[profile] ?? profile}</p>
         <h1 className="mt-1 font-display text-[38px] font-extrabold leading-[1.08] tracking-[-0.02em]">{a.model_label}</h1>
         <p className="mt-3 text-[15px] text-muted">
           Temperature {a.generation.temperature}, top-p {a.generation.top_p}, one attempt plus up to {a.max_retries} retries per

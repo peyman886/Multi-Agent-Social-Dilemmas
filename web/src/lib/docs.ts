@@ -36,7 +36,7 @@ export async function readDoc(slug: string): Promise<string | null> {
 
 /** Lines `from`..`to` (1-based, inclusive) of a repository file; the whole file when omitted. */
 export async function readSource(file: string, from?: number, to?: number): Promise<{ code: string; start: number } | null> {
-  const resolved = path.resolve(ROOT, file);
+  const resolved = path.resolve(/*turbopackIgnore: true*/ ROOT, file);
   if (!resolved.startsWith(ROOT)) return null;
   try {
     const lines = (await readFile(resolved, "utf-8")).replace(/\r\n/g, "\n").split("\n");

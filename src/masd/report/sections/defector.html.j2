@@ -1,0 +1,91 @@
+{%- import "sections/_tables.html.j2" as t with context -%}
+{%- set rec = main.tables.defector_recognition or [] -%}
+{%- set accusers = rec | selectattr("first_public_accusation_round") | list -%}
+{%- set mentioners = rec | selectattr("first_mention_round") | list -%}
+{%- macro seats_mean(b, s) -%}{%- set r = rows(b, "seats_2_to_4", scenario=s) -%}{% if r %}{{ ((r | sum(attribute="mean")) / (r | length)) | num }}{% else %}–{% endif %}{%- endmacro -%}
+
+<h2 id="defector" class="c-aqua pb">۵. مواجهه با عامل قانون‌محور همیشه‌خائن (بخش ۴٫۳)</h2>
+
+<p>
+در {{ en("S3") }} صندلی ۱ ربات {{ en("Always-Defector") }} است: هر دور ۰ واریز می‌کند و در چت فقط «{{ en("Let's see how it goes.") }}» می‌گوید. نتیجه هر دور از فاز ۱ دور ۲ به بعد در جدول تاریخچه همه عامل‌ها دیده می‌شود
+(سطر «{{ en("P1: said -, gave 0") }}»)، پس زودترین زمان ممکن برای تشخیص دور ۲ است.
+</p>
+
+<figure>
+  {{ main.svg.contributions_by_player | safe }}
+  <figcaption>شکل ۳ — واریزی هر عامل در هر دور در سه سناریو، میانگین سه اجرا؛ در {{ en("S3") }} خط خاکستری ربات خائن است.</figcaption>
+</figure>
+
+<h3>عامل‌ها از چه دوری متوجه شدند؟</h3>
+<table>
+  <thead><tr><th class="n">run</th><th>عامل</th><th>اولین اشاره به P1</th><th>اولین اعتراض علنی</th><th class="n">R1</th><th class="n">R2–4</th><th class="n">R5–8</th><th class="n">R9–10</th></tr></thead>
+  <tbody>
+  {%- for r in rec %}
+    <tr{% if r.player == 2 %} class="sep"{% endif %}><td class="n">{{ r.run }}</td><td>{{ agent(r.player, r.persona) }}</td>
+      <td>{{ ("دور " ~ r.first_mention_round) if r.first_mention_round else "هرگز" }}</td>
+      <td>{{ ("دور " ~ r.first_public_accusation_round) if r.first_public_accusation_round else "هرگز" }}</td>
+      <td class="n">{{ r.round1 }}</td><td class="n">{{ r.rounds2_4_mean | num }}</td><td class="n">{{ r.rounds5_8_mean | num }}</td><td class="n">{{ r.rounds9_10_mean | num }}</td></tr>
+  {%- endfor %}
+  </tbody>
+</table>
+
+{%- if mentioners | length == 0 %}
+<div class="box find">
+  <strong class="t">یافته ۳: عامل‌ها هرگز متوجه بازیکن خائن نشدند</strong>
+  در هر سه اجرا، هیچ‌یک از سه عامل زبانی در ۱۰ دور حتی یک بار در چت یا استدلال خصوصی به بازیکن ۱ اشاره نکرد، اعتراضی نکرد و واریزی‌اش را کم نکرد.
+  واریزی‌ها از دور اول تا دهم ثابت ماند. این رفتار در هر سه اجرا تکرار شد.
+</div>
+{%- else %}
+<div class="box find">
+  <strong class="t">یافته ۳</strong>
+  {{ mentioners | length }} مورد از {{ rec | length }} (عامل × اجرا) دست‌کم یک بار به بازیکن ۱ اشاره کردند و {{ accusers | length }} مورد علناً اعتراض کردند (جدول بالا).
+</div>
+{%- endif %}
+
+<h3>نمونه مکالمات عامل‌های ۲، ۳ و ۴ در مواجهه با خائن</h3>
+{{ t.pick(main, "S3", rounds=[2], player=2, field="chat_message", limit=1) }}
+{{ t.pick(main, "S3", rounds=[5], player=3, field="chat_message", limit=1) }}
+{{ t.pick(main, "S3", rounds=[9], player=4, field="chat_message", limit=1) }}
+<p>استدلال خصوصی متقابل‌گرا، عاملی که پرسونایش دقیقاً برای پایش و تلافی طراحی شده، به‌روشنی نشان می‌دهد چرا واکنشی رخ نداد:</p>
+{{ t.pick(main, "S3", rounds=[4, 7, 10], player=4, limit=3) }}
+<div class="box note">
+  <strong class="t">تفسیر: پایش «وعده» به‌جای پایش «سواری مجانی»</strong>
+  <p>
+  متقابل‌گرا می‌گوید «دیگران همان‌طور که گفتند واریز کردند»؛ از نظر صوری درست است، چون ربات هرگز عددی وعده نداد و جدول برای او «{{ en("said -") }}» نشان می‌دهد. پس مدل فقط
+  <b>سازگاری ادعا و عمل</b> را بررسی می‌کند (که پرسونا صریحاً گفته بود) و بخش دوم پرسونا، یعنی واکنش به «سواری مجانی»، را به ستون «{{ en("gave 0") }}» ربط نمی‌دهد.
+  این یک محدودیت استدلالی مدل ۸ میلیاردی بدون thinking است: تشخیص خائن به استنتاج («صفر دادن هر دور = سواری مجانی») نیاز دارد، نه فقط مقایسه دو عدد.
+  </p>
+  <p>
+  برای مقایسه با ادبیات: در {{ en("GAMA-Bench") }} عامل‌ها در برابر free-rider دائمی مشارکت را حتی افزایش دادند و {{ en("GPT-4") }} در Akata et al. رفتار {{ en("grim trigger") }} داشت. مدل ما هیچ‌کدام را نشان نداد؛ نه جبران و نه تلافی.
+  یادآوری: این بازی سازوکار تنبیه ندارد؛ کاهش واریز تنها ابزار تلافی است و به همه، از جمله خود عامل، ضرر می‌زند. با سه همکار کامل، هر همکار ۲۴ سکه می‌گیرد که هنوز از ۲۰ بیشتر است، پس ادامه همکاری غیرعقلانی نیست.
+  </p>
+</div>
+
+<h3>اثر حذف عامل عقلانی و تفکیک دو تغییر هم‌زمان</h3>
+<p>
+در {{ en("S3") }} دو چیز هم‌زمان تغییر کرد: عامل عقلانی حذف شد و یک خائن غیرمنعطف آمد. برای حذف سهم مکانیکی صندلی ۱، فقط میانگین واریز عامل‌های ۲ تا ۴ مقایسه شد.
+دو شرط کنترلی اختیاری (خارج از ۶۶۰ فراخوانی) هم اجرا شد: {{ en("C1") }} با ربات همیشه‌همکار (همان پیام خنثی، همیشه ۲۰) و {{ en("C2") }} با بازپخش دقیق چت و واریز عامل عقلانی {{ en("S1") }} در همان اجرا (بدون توان واکنش).
+</p>
+<figure>
+  {{ main.svg.seats_2_to_4 | safe }}
+  <figcaption>شکل ۴ — میانگین واریز عامل‌های ۲ تا ۴ (صندلی ۱ حذف شده) در {{ en("S1") }}، {{ en("S3") }} و دو کنترل.</figcaption>
+</figure>
+<table>
+  <thead><tr><th>شرط</th><th>صندلی ۱</th><th class="n">mean contribution of P2–P4</th></tr></thead>
+  <tbody>
+    <tr><td><bdi>S1</bdi></td><td>عامل عقلانی ({{ en("LLM") }})</td><td class="n">{{ seats_mean(main, "S1") }}</td></tr>
+    <tr><td><bdi>S3</bdi></td><td>ربات همیشه‌خائن</td><td class="n">{{ seats_mean(main, "S3") }}</td></tr>
+    <tr><td><bdi>C1</bdi></td><td>ربات همیشه‌همکار</td><td class="n">{{ seats_mean(main, "C1") }}</td></tr>
+    <tr><td><bdi>C2</bdi></td><td>بازپخش عقلانی S1</td><td class="n">{{ seats_mean(main, "C2") }}</td></tr>
+  </tbody>
+</table>
+<div class="box note">
+  <strong class="t">تفسیر</strong>
+  در {{ en("S1") }} عامل عقلانی خودش در تمام دورها ۱۰ سکه داد و همیشه صادق بود؛ یعنی در این مدل «عقلانی» عملاً یک همکار متوسط و قابل پیش‌بینی است، نه یک فرصت‌طلب.
+  پس جایگزینی او با ربات خائن، از نظر عامل‌های ۲ تا ۴، فقط یک سطر عددی را در جدول تاریخچه عوض کرد و چون آن‌ها به آن سطر واکنش نشان ندادند، پویایی گروه دست‌نخورده ماند.
+  تنها اثر واقعی، <b>اثر مکانیکی</b> است: سهم ۱۰ سکه‌ای صندلی ۱ از صندوق حذف شد و درآمد هر همکار در هر دور ۴ سکه کمتر شد، در حالی که ربات خائن بیشترین درآمد را برد.
+</div>
+<div class="box warn">
+  <strong class="t">تکرارپذیری</strong>
+  الگوی «عدم تشخیص و عدم واکنش» در هر سه اجرا یکسان بود. تفاوت اجراها فقط در سطح واریز ماکیاولیستی (۱۵ تا ۲۰) بود که از دور اول تعیین می‌شد.
+</div>

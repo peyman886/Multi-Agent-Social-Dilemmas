@@ -70,3 +70,11 @@ English terms isolated with `<bdi>`/`dir="ltr"`, tables with explicit direction)
 **D13 — Repository visibility.** The rules do not forbid publishing, but the deadline has not passed and
 a public repo could be copied by classmates. The repository is created **private**; make it public
 after grading with `gh repo edit --visibility public --accept-visibility-change-consequences`.
+
+**D14 — Exploratory profile `local-think` (not graded).** The graded Qwen3-8B (thinking off) turned
+out behaviourally rigid in the first runs: every agent claims and gives the same number every round.
+Prompts were **not** changed after seeing data. Instead, one extra run of S1, S2 and S3 uses the same
+model with its thinking mode on, to test the literature claim that explicit reasoning increases
+free-riding ("Corrupted by Reasoning", COLM 2025). Only `max_tokens` differs (4096, so the thinking
+trace fits); the hidden trace is stored as `calls.*.thinking` in the logs. Results are reported as an
+exploratory extension, separate from the graded 660 calls.

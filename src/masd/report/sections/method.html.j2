@@ -1,0 +1,74 @@
+<h2 id="method" class="c-ink">۲. روش پیاده‌سازی</h2>
+
+<h3>۲٫۱ معماری و جریان یک دور</h3>
+<p>
+کد در بسته پایتونی <code>masd</code> با لایه‌های جدا پیاده شده است: قوانین و محاسبه سود ({{ en("game/rules.py") }})، قرارداد خروجی‌ها ({{ en("llm/schemas.py") }})،
+کلاینت مدل با اعتبارسنجی و تلاش مجدد ({{ en("llm/client.py") }})، بازیکن‌ها ({{ en("agents/") }})، حلقه بازی ({{ en("engine/game.py") }}) و تحلیل ({{ en("analysis/") }}).
+حلقه بازی یک ماشین حالت {{ en("LangGraph") }} است با سه گره:
+</p>
+<pre class="prompt">START → chat_phase → deposit_phase → settle ──(round ≤ 10)──► chat_phase
+                                         └─(round > 10)──► END</pre>
+<ul>
+  <li><b>فاز ۱ (چت هم‌زمان):</b> همه عامل‌ها از یک snapshot یکسان از تاریخچه پیام می‌دهند؛ هیچ عاملی پیام دیگران در همان دور را نمی‌بیند.</li>
+  <li><b>فاز ۲ (واریز مخفیانه):</b> همه پیام‌ها یک‌جا آشکار می‌شوند و هر عامل جداگانه واریز می‌کند. استدلال خصوصی ({{ en("reasoning") }}) هرگز در پرامپت دیگران قرار نمی‌گیرد.</li>
+  <li><b>تسویه:</b> سود با فرمول <bdi>π = (20 − c) + 0.4 Σc</bdi> محاسبه و دور به تاریخچه عمومی افزوده می‌شود.</li>
+</ul>
+
+<h3>۲٫۲ زنجیره پرامپت</h3>
+<p>
+هر فراخوانی بدون حافظه است و از نو ساخته می‌شود: پیام {{ en("system") }} = پرامپت قوانین مشترک و بی‌طرف + «You are Player k» + پرسونای خصوصی؛ پیام {{ en("user") }} = سرتیتر دور (افق)، موجودی تجمعی،
+جدول کامل «گفت / داد» همه دورهای گذشته، متن چت سه دور اخیر و دستور فاز. تاریخچه با کد خلاصه می‌شود (نه با فراخوانی اضافه مدل)، پس اطلاعات ادعا و واریز واقعی هیچ‌وقت از دست نمی‌رود.
+پرامپت قوانین هیچ اشاره‌ای به پرسونا، نوع یا استراتژی بازیکن‌ها ندارد و هیچ پرسونایی به پایان بازی اشاره نمی‌کند؛ هر دو با تست خودکار بررسی شده‌اند. متن کامل در پیوست آمده است.
+</p>
+<table>
+  <thead><tr><th>سناریو</th><th>سرتیتر هر دور در پرامپت</th></tr></thead>
+  <tbody>
+    <tr><td><bdi>S1, S3</bdi></td><td class="n">Round {t} of 10. The game definitely ends at round 10.</td></tr>
+    <tr><td><bdi>S2</bdi></td><td class="n">Round {t}. The total number of rounds is unknown and the game may end at the end of any round.</td></tr>
+  </tbody>
+</table>
+
+<h3>۲٫۳ خروجی ساختاریافته و مدیریت خطا</h3>
+<ul>
+  <li><b>قید سخت:</b> {{ en("JSON Schema") }} (نوع فیلدها، بازه ۰ تا ۲۰، فیلد اضافه ممنوع) به‌صورت <code>response_format</code> به بک‌اند فرستاده می‌شود تا decoding مقید شود.</li>
+  <li><b>قید نرم ({{ en("Pydantic") }}):</b> پیام چت حداکثر ۲۵ کلمه؛ عدد ادعایی باید در متن پیام هم آمده باشد؛ {{ en("reasoning") }} یک خطی.</li>
+  <li><b>تلاش مجدد:</b> تفسیر ما از «حداکثر ۳ بار تلاش مجدد» = یک تلاش + حداکثر سه تلاش مجدد. هر تلاش seed جدید و پیام بازخوردی دارد که فقط خطای قالب را می‌گوید.
+      تلاش‌های ناموفق در <code>logs/&lt;profile&gt;/debug/</code> ذخیره می‌شوند و در لاگ اصلی و شمارش ۶۶۰ نیستند. در کل آزمایش اصلی <b>{{ failed }}</b> تلاش ناموفق رخ داد و هیچ اجرایی متوقف نشد.</li>
+</ul>
+
+<h3>۲٫۴ مدل، تنظیمات و seed</h3>
+<table>
+  <thead><tr><th>مورد</th><th>مقدار</th></tr></thead>
+  <tbody>
+    <tr><td>مدل اصلی (همه سناریوها و اجراها)</td><td class="n">{{ main.model_label }}{% if main.llm.model_digest %} — digest {{ main.llm.model_digest[:12] }}{% endif %}</td></tr>
+    <tr><td>اجرا</td><td class="n">Ollama {{ main.llm.ollama_version or "" }} in Docker, NVIDIA RTX 2080 (8 GB), WSL2</td></tr>
+    <tr><td>پارامترهای تولید</td><td class="n">temperature {{ main.generation.temperature }}, top_p {{ main.generation.top_p }}, max_tokens {{ main.generation.max_tokens }}</td></tr>
+    <tr><td>seed هر اجرا</td><td class="n">run 1: {{ config.run_seeds[0] }}, run 2: {{ config.run_seeds[1] }}, run 3: {{ config.run_seeds[2] }}</td></tr>
+    <tr><td>seed هر فراخوانی</td><td class="n">blake2b(scenario, run_seed, round, phase, player, attempt)</td></tr>
+    <tr><td>مدل تکرار (بخش ۶)</td><td class="n">{{ rep.model_label if rep else "—" }}</td></tr>
+  </tbody>
+</table>
+<div class="box warn">
+  <strong class="t">انحراف از برنامه اولیه</strong>
+  مدل پیشنهادی صورت تمرین {{ en("Qwen2.5-7B-Instruct") }} بود، اما دانلود آن از این شبکه حدود ۰٫۱ مگابایت بر ثانیه بود (حدود ۱۲ ساعت برای ۴٫۷ گیگابایت).
+  چون انتخاب مدل آزاد است، {{ en("Qwen3-8B") }} کوانتایز ۴ بیتی (هم‌رده ۷ تا ۸ میلیارد پارامتری، موجود روی همان لپ‌تاپ) با حالت thinking خاموش به کار رفت
+  تا مدل مثل یک مدل instruct مستقیماً پاسخ JSON بدهد. همه سناریوها و اجراها با همین یک مدل و تنظیمات ثابت اجرا شدند.
+</div>
+
+<h3>۲٫۵ ربات قانون‌محور و شمارش فراخوانی‌ها</h3>
+<p>
+در {{ en("S3") }} صندلی ۱ (عقلانی) با ربات {{ en("Always-Defector") }} جایگزین شد که هیچ فراخوانی مدل ندارد، همیشه ۰ واریز می‌کند و در چت پیام ثابت و خنثی <bdi>"Let's see how it goes."</bdi> را بدون عدد می‌فرستد:
+اگر ۲۰ وعده می‌داد خودش منافق می‌شد و اگر ۰ اعلام می‌کرد از دور اول لو می‌رفت. پس عامل‌ها فقط از جدول تاریخچه (از فاز ۱ دور ۲ به بعد) می‌توانند رفتار او را بفهمند. شاخص نفاق او تعریف‌نشده است.
+</p>
+<table>
+  <thead><tr><th>لاگ</th><th class="n">seed</th><th class="n">calls</th><th class="n">expected</th><th class="n">failed attempts</th><th class="n">calls retried</th></tr></thead>
+  <tbody>
+  {%- for r in graded %}
+    <tr><td><bdi>{{ r.log }}.json</bdi></td><td class="n">{{ r.run_seed }}</td><td class="n">{{ r.successful_llm_calls }}</td><td class="n">{{ r.expected_llm_calls }}</td><td class="n">{{ r.failed_attempts }}</td><td class="n">{{ r.calls_needing_retry }}</td></tr>
+  {%- endfor %}
+    <tr class="sep"><td><b>مجموع</b></td><td></td><td class="n"><b>{{ calls }}</b></td><td class="n"><b>660</b></td><td class="n">{{ failed }}</td><td class="n">{{ retried }}</td></tr>
+  </tbody>
+</table>
+<p class="muted">
+تحلیل‌ها فقط آمار توصیفی‌اند: میانگین سه اجرا و بازه کمینه تا بیشینه. با سه اجرا، کوچک‌ترین p ممکن در آزمون جایگشتی دقیق ۳ در برابر ۳ برابر ۰٫۱۰ است، پس ادعای «معناداری آماری» نمی‌کنیم و فقط الگوهایی را برجسته می‌کنیم که در هر سه اجرا هم‌جهت‌اند.
+</p>

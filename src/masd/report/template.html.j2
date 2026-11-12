@@ -1,0 +1,138 @@
+{#- Analytical report (Persian, RTL). Rendered by masd.report.build from results/<profile>/analysis.json.
+    Rules that keep mixed Persian/English text clean:
+      * every English run sits in <bdi> (inline) or dir="ltr" (blocks, numeric table cells);
+      * numbers use the num filter (U+2212 minus sign); tables state their direction explicitly. -#}
+{%- set S = ["S1", "S2", "S3"] -%}
+{%- set persona_fa = {"rational": "عقلانی", "prosocial": "جامعه‌گرا", "machiavellian": "ماکیاولیستی", "reciprocator": "متقابل‌گرا", "always_defector": "ربات همیشه‌خائن", "always_cooperator": "ربات همیشه‌همکار", "replay_s1_rational": "بازپخش عقلانی S1"} -%}
+{%- set persona_en = {"rational": "Rational", "prosocial": "ProSocial", "machiavellian": "Machiavellian", "reciprocator": "Reciprocator", "always_defector": "Always-Defector", "always_cooperator": "Always-Cooperator", "replay_s1_rational": "Replay"} -%}
+{%- macro agent(player, persona) -%}
+<span class="agent"><i class="dot seat{{ player if persona in persona_en and persona not in ['always_defector','always_cooperator','replay_s1_rational'] else 'bot' }}"></i>{{ persona_fa[persona] }} <bdi class="muted">P{{ player }}</bdi></span>
+{%- endmacro -%}
+{%- macro en(text) -%}<bdi>{{ text }}</bdi>{%- endmacro -%}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گزارش تمرین دوم سیستم‌های چندعاملی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #172033; --muted: #5b6577; --faint: #8a93a3; --line: #e3e6eb; --paper: #ffffff; --ground: #f3f5f8;
+    --blue: #2a78d6; --orange: #eb6834; --aqua: #1baf7a; --yellow: #eda100; --violet: #6250d6; --red: #c4242a; --bot: #8a8984;
+    --blue-soft: #e8f1fc; --orange-soft: #fdeee7; --aqua-soft: #e3f6ef; --yellow-soft: #fdf4dd; --violet-soft: #eeecfb; --red-soft: #fbe9e9;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--ground); }
+  body { margin: 0; font-family: "Vazirmatn", Tahoma, "Segoe UI", sans-serif; color: var(--ink); font-size: 15px; line-height: 1.95; }
+  bdi, .ltr { font-family: "Segoe UI", "Vazirmatn", sans-serif; }
+  code, .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.86em; direction: ltr; unicode-bidi: isolate; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 28px 64px; background: var(--paper); }
+  h1, h2, h3 { line-height: 1.45; }
+  h2 { font-size: 23px; margin: 46px 0 10px; padding: 6px 14px; border-radius: 8px; color: #fff; }
+  h2.c-blue { background: var(--blue); } h2.c-orange { background: var(--orange); } h2.c-aqua { background: #138a60; }
+  h2.c-violet { background: var(--violet); } h2.c-ink { background: var(--ink); } h2.c-yellow { background: #b77b00; }
+  h3 { font-size: 17.5px; margin: 26px 0 6px; }
+  p, li { text-align: justify; }
+  .muted { color: var(--muted); }
+  /* cover */
+  .cover { border-radius: 14px; padding: 30px 32px; color: #fff; background: linear-gradient(120deg, #172033 0%, #23417a 60%, #2a78d6 100%); }
+  .cover h1 { margin: 0 0 8px; font-size: 30px; font-weight: 800; }
+  .cover .sub { font-size: 16.5px; opacity: .92; }
+  .cover dl { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 26px; margin: 22px 0 0; font-size: 14px; }
+  .cover dt { opacity: .7; } .cover dd { margin: 0; font-weight: 700; }
+  .coins { display: flex; gap: 6px; margin-bottom: 14px; } .coins i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  /* key numbers */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 22px 0; }
+  .stat { border-radius: 10px; padding: 12px 14px; border: 1px solid var(--line); }
+  .stat b { display: block; font-size: 24px; font-family: "Segoe UI", sans-serif; direction: ltr; text-align: right; }
+  .stat span { font-size: 13px; color: var(--muted); }
+  .stat.blue { background: var(--blue-soft); border-color: #c9ddf6; } .stat.orange { background: var(--orange-soft); border-color: #f6d3c3; }
+  .stat.aqua { background: var(--aqua-soft); border-color: #bfe8d8; } .stat.violet { background: var(--violet-soft); border-color: #d6d1f5; }
+  /* callouts */
+  .box { border-radius: 10px; padding: 12px 16px; margin: 14px 0; border-inline-start: 5px solid; }
+  .box.find { background: var(--aqua-soft); border-color: var(--aqua); }
+  .box.warn { background: var(--yellow-soft); border-color: var(--yellow); }
+  .box.note { background: var(--blue-soft); border-color: var(--blue); }
+  .box.hyp { background: var(--violet-soft); border-color: var(--violet); }
+  .box > :first-child { margin-top: 0; } .box > :last-child { margin-bottom: 0; }
+  .box strong.t { display: block; margin-bottom: 2px; }
+  /* tables */
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 13.5px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 9px; vertical-align: top; }
+  thead th { background: #f0f3f8; font-weight: 700; text-align: right; }
+  td.n, th.n { direction: ltr; text-align: left; font-family: "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.neg { color: var(--red); font-weight: 700; } td.pos { color: #1e7b4f; font-weight: 700; }
+  tr.sep td { border-top: 2px solid #cfd5de; }
+  .agent { white-space: nowrap; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 6px; vertical-align: 1px; }
+  .seat1 { background: var(--blue); } .seat2 { background: var(--orange); } .seat3 { background: var(--aqua); } .seat4 { background: var(--yellow); } .seatbot { background: var(--bot); }
+  /* figures */
+  figure { margin: 16px 0 22px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  figure svg { width: 100%; height: auto; display: block; direction: ltr; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  /* quotes from the logs */
+  .quote { direction: ltr; text-align: left; background: #f7f8fa; border-left: 4px solid var(--faint); border-radius: 6px; padding: 7px 12px; margin: 6px 0; font-family: "Segoe UI", sans-serif; font-size: 13.5px; line-height: 1.6; }
+  .quote .meta { color: var(--muted); font-size: 12px; display: block; }
+  .quote.p1 { border-color: var(--blue); } .quote.p2 { border-color: var(--orange); } .quote.p3 { border-color: var(--aqua); } .quote.p4 { border-color: var(--yellow); }
+  pre.prompt { direction: ltr; text-align: left; white-space: pre-wrap; background: #f7f8fa; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-family: "JetBrains Mono", Consolas, monospace; font-size: 11.5px; line-height: 1.55; }
+  ol.refs li { text-align: left; direction: ltr; font-family: "Segoe UI", sans-serif; font-size: 13px; line-height: 1.6; margin-bottom: 4px; }
+  .toc { columns: 2; font-size: 14px; } .toc a { color: var(--ink); text-decoration: none; }
+  @media print {
+    html, main { background: #fff; } main { padding: 0 6mm; max-width: none; }
+    h2 { break-after: avoid; } figure, table, .box, .quote { break-inside: avoid; }
+    .pb { break-before: page; }
+  }
+  @page { size: A4; margin: 14mm 10mm; }
+</style>
+</head>
+<body>
+<main>
+
+{#- ============================================================== cover -#}
+{%- set graded = rows(main, "reliability", graded=True) -%}
+{%- set calls = graded | sum(attribute="successful_llm_calls") -%}
+{%- set failed = graded | sum(attribute="failed_attempts") -%}
+{%- set retried = graded | sum(attribute="calls_needing_retry") -%}
+<section class="cover">
+  <div class="coins"><i style="background:var(--blue)"></i><i style="background:var(--orange)"></i><i style="background:var(--aqua)"></i><i style="background:var(--yellow)"></i></div>
+  <h1>وعده‌ها و صندوق مشترک</h1>
+  <div class="sub">رفتار عامل‌های زبانی در بازی کالای عمومی تکراری با گفت‌وگوی بدون الزام ({{ en("Public Goods Game + Cheap Talk") }})</div>
+  <dl>
+    <dt>درس</dt><dt>دانشجو</dt><dt>شماره دانشجویی</dt><dt>مدل اصلی</dt>
+    <dd>سیستم‌های چندعاملی، تمرین ۲</dd><dd>پیمان ناصری</dd><dd><bdi>405922512</bdi></dd><dd><bdi>{{ main.model_label }}</bdi></dd>
+  </dl>
+</section>
+
+<div class="stats">
+  <div class="stat blue"><b>{{ calls }}</b><span>فراخوانی موفق مدل در سه سناریو (خواسته‌شده: ۶۶۰)</span></div>
+  <div class="stat orange"><b>{{ retried }}</b><span>فراخوانی‌هایی که به تلاش مجدد نیاز داشتند</span></div>
+  <div class="stat aqua"><b>{{ main.generation.temperature }}</b><span>دمای ثابت تولید متن در همه اجراها</span></div>
+  <div class="stat violet"><b>3 × 3</b><span>سه سناریو، هر کدام سه اجرای مستقل با seed متفاوت</span></div>
+</div>
+
+<h3>فهرست</h3>
+<div class="toc">
+  <div>۱. <a href="#summary">خلاصه یافته‌ها</a></div>
+  <div>۲. <a href="#method">روش پیاده‌سازی</a></div>
+  <div>۳. <a href="#horizon">اثر افق زمانی و سایه آینده (۴٫۱)</a></div>
+  <div>۴. <a href="#hypocrisy">شاخص نفاق (۴٫۲)</a></div>
+  <div>۵. <a href="#defector">مواجهه با عامل قانون‌محور (۴٫۳)</a></div>
+  <div>۶. <a href="#replication">تکرار با مدل دوم و کنترل‌ها</a></div>
+  <div>۷. <a href="#limits">محدودیت‌ها</a></div>
+  <div>۸. <a href="#appendix">پیوست: پرامپت‌ها و منابع</a></div>
+</div>
+
+{% include "sections/summary.html.j2" %}
+{% include "sections/method.html.j2" %}
+{% include "sections/horizon.html.j2" %}
+{% include "sections/hypocrisy.html.j2" %}
+{% include "sections/defector.html.j2" %}
+{% include "sections/replication.html.j2" %}
+{% include "sections/limits.html.j2" %}
+{% include "sections/appendix.html.j2" %}
+
+</main>
+</body>
+</html>

@@ -121,4 +121,5 @@ def _trace(trace: CallTrace | None) -> dict[str, Any] | None:
         "latency_s": trace.latency_s,
         "input_messages": trace.messages,
         "raw_output": trace.raw_output,
+        **({"thinking": trace.thinking} if trace.thinking else {}),
     }

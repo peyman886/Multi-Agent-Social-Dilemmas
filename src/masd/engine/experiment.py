@@ -121,7 +121,7 @@ class ExperimentRunner:
 
     def new_client(self) -> StructuredChatClient:
         return StructuredChatClient.from_profile(
-            self.profile, self.config.generation, self.config.max_retries, self.settings
+            self.profile, self.config.generation_for(self.profile_name), self.config.max_retries, self.settings
         )
 
     def players_for(
@@ -190,7 +190,7 @@ class ExperimentRunner:
             "profile": self.profile_name,
             "model_label": self.profile.label,
             "llm": llm.describe(),
-            "generation": self.config.generation.model_dump(),
+            "generation": self.config.generation_for(self.profile_name).model_dump(),
             "max_retries": self.config.max_retries,
             "retry_policy": f"1 attempt + up to {self.config.max_retries} retries; failures logged in debug/",
             "chat_history_window": self.config.chat_history_window,
