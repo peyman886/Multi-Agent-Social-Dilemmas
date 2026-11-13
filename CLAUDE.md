@@ -1,7 +1,7 @@
 # Working agreement for AI assistants
 
 Read before changing anything:
-1. `HW2.md` — the assignment (source of truth for every rule and constraint).
+1. `docs/assignment/HW2.md` — the assignment (source of truth for every rule and constraint).
 2. `docs/ROADMAP.md` — phases, checklist and progress log (update it when a step finishes).
 3. `docs/DECISIONS.md` — append a short entry for every non-obvious decision.
 

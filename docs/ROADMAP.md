@@ -1,7 +1,7 @@
 # Roadmap and progress log
 
-Assignment: `HW2.md` (Multi-Agent Systems, HW2 — Public Goods Game with cheap talk).
-Deadline: 24 Aban 1405, 23:59. Research background: `research-report.md`.
+Assignment: `docs/assignment/HW2.md` (Multi-Agent Systems, HW2 — Public Goods Game with cheap talk).
+Deadline: 24 Aban 1405, 23:59. Research background: `docs/research/research-report.md`.
 
 Status legend: ✅ done · 🔄 in progress · ⏳ pending
 
