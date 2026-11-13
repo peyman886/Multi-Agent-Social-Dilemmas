@@ -174,3 +174,21 @@ not premeditated); the Rational has none (H2b rejected). "Only when seat 1 is a 
 observational association (all 4 cases in bot-seat games, 0 in the 6 S1/S2 games), "the horizon
 determines hypocrisy" as "all 3 large gaps happened in the last round of a known-horizon game", and the
 Rational's H1a/H1b results as partial evidence (2 of 3 runs), per the report's own rule in section 2.5.
+
+## Third-model replication (decided before any call to the new model)
+
+**D25 — Pre-registration of the third-model replication (written and committed before any probe or run).**
+- GPT-4.1-mini (`graded_profile: api`) stays the main (graded) model whatever the new model shows. The
+  new model is reported in a new report section "Replication with a third model". This will not be
+  changed after seeing its results.
+- Identical design: same prompts (`prompts/`, fingerprint `bcdb1be6b0ba6e32`), run seeds
+  [4059, 2251, 9225], generation (temperature 0.8, top_p 0.95, max_tokens 200), retry policy (1 attempt +
+  up to 3 retries) and scenarios (S1–S3 graded, C1/C2 controls). No setting is tuned after seeing results.
+- Model selection uses technical criteria only, checked with one probe call per candidate (stored outside
+  `logs/`, in `probe/`), never the content of the replies: (a) non-reasoning, or reasoning that can be
+  switched off; (b) accepts temperature 0.8, top_p 0.95, max_tokens 200; (c) supports `response_format`
+  with `json_schema`; (d) preferably not a GPT model; priority Llama-3.3-70B-Instruct or
+  Qwen2.5-72B-Instruct, then DeepSeek-V3, Gemini Flash or Claude Haiku with thinking off. If no model meets
+  all criteria, stop and report the options.
+- New in the logs of this profile: the model ID returned in each response (`response.model`) next to the
+  requested model name.
