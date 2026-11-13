@@ -159,8 +159,18 @@ Shi et al. 2607.05132 "When Agents Lie" (arXiv: Best Paper at the ICML 2026 NExT
 Llama treats announcements as binding, GPT and Claude as cheap talk, from two independent summaries;
 the ICML page returned HTTP 500); Teo 2606.27845 (static level-k, no last-round defection, flat public
 goods contributions; the model family is not named in what could be read, so the report no longer
-calls it Qwen2.5); PGG-Bench README (final-round drop). Gao et al., NeurIPS 2026: the listing confirms
-linear and threshold public goods games, cheap talk, continuation probability, an instructed defector
-and model-dependent collective repair; the NeurIPS page (HTTP 500) and OpenReview (bot check) could not
-be opened, so the author list is taken from the review request and the "pledge-abiding vs fluent
-agreement" characterisation is **not** cited because it could not be confirmed.
+calls it Qwen2.5); PGG-Bench README (final-round drop). Gao et al., NeurIPS 2026: the listing confirms linear and threshold public goods games, cheap talk,
+continuation probability, an instructed defector and model-dependent collective repair. The NeurIPS page
+(HTTP 500) and OpenReview (bot check) could not be opened from this environment; the user then confirmed
+on neurips.cc/virtual/2026/176558 the author list (Yuhe Gao, Tianyi Qiu, Zhonghao He, Celine Zhangyue
+Yang, Aramis Marti-Shahandeh, Ahmed Ismail, Jakob Foerster) and the abstract sentence on pledge-abiding
+models, which is now quoted in report section 7.1.
+
+**D24 — Hypocrisy wording follows the HW2 definition; small-n claims stated as associations.** The HW2
+index is claimed − actual and ignores intent, so every positive gap of the Rational or the Reciprocator
+counts as emergent hypocrisy. With GPT-4.1-mini the Reciprocator has 2 such cases (S1 run 3: 15 → 13 and
+15 → 7), both reactive (right after a lower announcement by the Rational in the same round's chat, so
+not premeditated); the Rational has none (H2b rejected). "Only when seat 1 is a bot" is rewritten as an
+observational association (all 4 cases in bot-seat games, 0 in the 6 S1/S2 games), "the horizon
+determines hypocrisy" as "all 3 large gaps happened in the last round of a known-horizon game", and the
+Rational's H1a/H1b results as partial evidence (2 of 3 runs), per the report's own rule in section 2.5.

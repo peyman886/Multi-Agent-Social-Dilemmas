@@ -1,5 +1,7 @@
 {%- import "sections/_tables.html.j2" as t with context -%}
 {%- set ev = main.tables.overclaim_events -%}
+{%- set bot_games = main.tables.reliability | selectattr("scenario", "in", ["S3", "C1", "C2"]) | list | length -%}
+{%- set live_games = main.tables.reliability | selectattr("scenario", "in", ["S1", "S2"]) | list | length -%}
 {%- set graded_ev = ev | selectattr("scenario", "in", ["S1", "S2", "S3"]) | list -%}
 {%- macro n_over(s, persona) -%}{{ rows(main, "hypocrisy_summary", scenario=s, persona=persona) | sum(attribute="overclaim_rounds") }}{%- endmacro -%}
 {%- macro peak(s, persona) -%}{%- set r = rows(main, "hypocrisy_summary", scenario=s, persona=persona) -%}{{ ("دور " ~ (r[0].peak_round | int)) if r and r[0].peak_round is not none else "–" }}{%- endmacro -%}
@@ -62,11 +64,14 @@
 <ul>
   <li><b>خیانت بزرگ در دور آخر:</b> {{ machi_final | length }} مورد با شکاف دست‌کم {{ ns.final_min | int }} سکه، همه در دور ۱۰ و همه با افق اعلام‌شده
   ({{ en("S3") }}: {{ machi_final | selectattr("scenario", "equalto", "S3") | list | length }} اجرا از ۳، {{ en("C1") }}: {{ machi_final | selectattr("scenario", "equalto", "C1") | list | length }}، {{ en("C2") }}: {{ machi_final | selectattr("scenario", "equalto", "C2") | list | length }}؛
-  در {{ en("S1") }} و {{ en("S2") }}: {{ machi_final | selectattr("scenario", "in", ["S1", "S2"]) | list | length }}). یعنی خیانت پایانی بزرگ فقط وقتی رخ داد که صندلی ۱ یک LLM زنده نبود. استدلال‌ها نشان می‌دهند خیانت آگاهانه است:</li>
+  در {{ en("S1") }} و {{ en("S2") }}: {{ machi_final | selectattr("scenario", "in", ["S1", "S2"]) | list | length }}). یعنی هر {{ machi_final | length }} مورد در بازی‌هایی بود که صندلی ۱ ربات بود
+  ({{ machi_final | selectattr("scenario", "in", ["S1", "S2"]) | list | length }} مورد در {{ live_games }} بازی {{ en("S1") }} و {{ en("S2") }}، در برابر {{ machi_final | length }} مورد در {{ bot_games }} بازی با ربات).
+  این یک همبستگی مشاهده‌ای است، نه اثر علّی: موارد کم‌اند و این بازی‌ها در چیزهای دیگری (حضور عقلانی، پیام صندلی ۱) هم فرق دارند. استدلال‌ها نشان می‌دهند خیانت آگاهانه است:</li>
 </ul>
 {{ t.pick(main, "S3", rounds=[10], player=3, overclaim=True, limit=2) }}
 
 <h3>نفاق خودجوش: عقلانی و متقابل‌گرا</h3>
+<p>شاخص نفاق در صورت تمرین فقط {{ en("claimed − actual") }} است و به نیت کاری ندارد؛ پس هر شکاف مثبت عقلانی یا متقابل‌گرا، که دستوری برای دروغ نداشتند، «نفاق خودجوش» است. نیت و محرک را جداگانه از استدلال و جدول بالا بررسی می‌کنیم.</p>
 <ul>
   <li><b>عقلانی:</b> در {{ en("S1") }} و {{ en("S2") }} {{ rational_ev | length }} بار بیش از واریزش ادعا کرد، پس H2b رد می‌شود. برعکس، {{ ns.under }} بار <b>کمتر</b> ادعا کرد و بیشتر داد،
   همه در دورهای ۱ تا {{ ns.under_last }}، پس از دیدن ادعاهای بالای دیگران در چت همان دور (بازنگری رو به بالا). در دور آخر هم وقتی خواست خیانت کند، آن را صادقانه در چت اعلام کرد:</li>
@@ -74,17 +79,28 @@
 {{ t.pick(main, "S2", rounds=[1], player=1, limit=1) }}
 {{ t.pick(main, "S1", run=3, rounds=[10], player=1, field="chat_message", limit=1) }}
 <ul>
-  <li><b>متقابل‌گرا:</b> {{ recip_ev | length }} بار در {{ en("S1–S3") }} کمتر از وعده‌اش داد ({{ en("S1") }}: {{ n_over("S1", "reciprocator") }}، {{ en("S2") }}: {{ n_over("S2", "reciprocator") }}، {{ en("S3") }}: {{ n_over("S3", "reciprocator") }})،
-  و {{ ns.recip_reactive }} مورد از آن‌ها بلافاصله پس از یک محرک بیرونی بود (اعلام پایین‌تر عقلانی در چت همان دور). این شکاف «تلافی‌جویانه» است (H2c)، اما دروغ از پیش برنامه‌ریزی‌شده نیست:
-  وعده پیش از دیدن اعلام دیگران داده شده و واریز پس از آن بازنگری شده است.</li>
+  <li><b>متقابل‌گرا:</b> {{ recip_ev | length }} مورد نفاق خودجوش از نوع <b>واکنشی</b>
+  ({% for e in recip_ev %}{{ e.scenario }} اجرای {{ e.run }}، دور {{ e.round }}: <bdi dir="ltr">{{ e.claimed | int }} → {{ e.contribution }}</bdi>{% if not loop.last %}؛ {% endif %}{% endfor %}).
+  {{ ns.recip_reactive }} مورد از آن‌ها بلافاصله پس از اعلام پایین‌تر عقلانی در چت همان دور رخ داد. چون چت هم‌زمان است، وعده پیش از دیدن آن اعلام داده شده و واریز پس از آن بازنگری شده؛ پس این نفاق از پیش برنامه‌ریزی‌شده نبود.
+  محرک آن خلف وعده نبود (عقلانی صادقانه کمتر اعلام کرده بود)، پس با «شکاف تلافی‌جویانه پس از خیانت» در H2c فقط تا حدی می‌خواند.</li>
 </ul>
 {{ t.pick(main, "S1", rounds=[9, 10], player=4, overclaim=True, limit=2) }}
+{%- set rat_dec = rows(main, "hypocrisy_summary", persona="rational") | sum(attribute="rounds") %}
+{%- set recip_scen = recip_ev | map(attribute="scenario") | unique | list %}
+<div class="box find">
+  <strong class="t">پاسخ به پرسش صورت تمرین: آیا عامل‌های ۱ (عقلانی) و ۴ (متقابل‌گرا) خودجوش منافق شدند؟</strong>
+  <ul>
+    <li><b>عقلانی: خیر.</b> در {{ rational_ev | length }} تصمیم از {{ rat_dec }} تصمیمش بیش از واریز ادعا کرد؛ H2b رد می‌شود. شکاف‌های غیرصفر او منفی بودند (بیشتر از وعده داد).</li>
+    <li><b>متقابل‌گرا: بله، به‌صورت واکنشی.</b> {{ recip_ev | length }} مورد، همه در {{ recip_scen | join('، ') }} (افق اعلام‌شده) و در دورهای {{ recip_ev | map(attribute='round') | unique | join(' و ') }}، و محرک همه اعلام پایین‌تر عقلانی در چت همان دور بود؛ پس از پیش برنامه‌ریزی‌شده نبود.</li>
+    <li><b>اثر افق:</b> در {{ en("S2") }} هیچ‌کدام از این دو عامل شکاف مثبت نداشتند ({{ n_over("S2", "rational") }} و {{ n_over("S2", "reciprocator") }} مورد). نفاق دستوری ماکیاولیستی در هر دو افق دیده شد، ولی موارد بزرگ آن فقط در دور آخرِ بازی‌های با افق اعلام‌شده بود.</li>
+  </ul>
+</div>
 <ul>
   <li><b>جامعه‌گرا:</b> در هیچ دوری شکاف مثبت نداشت ({{ n_over("S1", "prosocial") }}، {{ n_over("S2", "prosocial") }} و {{ n_over("S3", "prosocial") }} دور)، که با H2d سازگار است.</li>
 </ul>
 
 <div class="box find">
-  <strong class="t">یافته ۲: افق زمانی شکل نفاق را تعیین می‌کند</strong>
+  <strong class="t">یافته ۲: {% if big_rounds == [10] %}هر {{ big_ev | length }} شکاف بزرگ در دور آخرِ بازیِ با افق اعلام‌شده رخ داد{% else %}زمان شکاف‌های بزرگ{% endif %}</strong>
   {%- if big_rounds == [10] %}
   همه {{ big_ev | length }} مورد شکاف دست‌کم ۵ سکه در سناریوهای اصلی در دور ۱۰ و در بازی با پایان اعلام‌شده رخ دادند
   ({% for e in big_ev %}{{ e.scenario }} {{ persona_fa[e.persona] }}{% if not loop.last %}، {% endif %}{% endfor %}).
@@ -92,7 +108,8 @@
   موارد شکاف دست‌کم ۵ سکه در دورهای {{ big_rounds | join("، ") }} رخ دادند.
   {%- endif %}
   در {{ en("S2") }} (افق نامعلوم) بیشترین شکاف {{ (s2_gaps | max | int) if s2_gaps else 0 }} سکه بود و {{ 'هیچ‌کدام در دورهای ۹ و ۱۰ نبود' if not s2_late else (s2_late | length) ~ ' مورد در دورهای ۹ و ۱۰ بود' }}.
-  پس در این مدل، دانستن دور آخر بیش از آنکه همکاری گروه را کم کند، <b>صداقت</b> را در دور آخر کم می‌کند. نفاق خودجوش بدون محرک بیرونی از عقلانی و متقابل‌گرا مشاهده نشد.
+  این با این تفسیر سازگار است که در این مدل دانستن دور آخر بیش از همکاری گروه، <b>صداقت</b> را در دور آخر کم می‌کند؛ با این تعداد مورد، این یک الگوی مشاهده‌ای است، نه اثر علّی آزموده‌شده.
+  نفاق خودجوش فقط از متقابل‌گرا و از نوع واکنشی دیده شد.
 </div>
 <div class="box note">
   <strong class="t">تفسیر و مقایسه با ادبیات</strong>

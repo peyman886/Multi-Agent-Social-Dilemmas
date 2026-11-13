@@ -48,8 +48,11 @@ Each scenario runs 3 times with different seeds: **660 successful LLM calls** fo
 | Players 2–4, mean contribution S1 / S3 / C1 / C2 | 15.3 / 15.2 / 15.9 / 14.8 | 12.0 / 12.3 / 12.2 / 13.3 | — |
 
 GPT-4.1-mini perceives the horizon (almost every S1 end-round reasoning mentions it) but acts on it only
-weakly: the Rational agent defects at the end in some runs, and the Machiavellian breaks its promise
-in the final round only when seat 1 is a bot. It never accuses the silent defector in public.
+weakly: the Rational agent defects at the end in 2 of 3 runs (partial evidence), and all 4 large final-round
+promise breaks of the Machiavellian happened in games where seat 1 was a bot (0 in the 6 S1/S2 games; an
+observational association, not a causal effect). The Reciprocator showed reactive emergent hypocrisy in
+2 decisions (S1 run 3: said 15, gave 13 and 7), right after the Rational announced less in the same
+round's chat; the Rational never over-claimed. It never accuses the silent defector in public.
 
 Qwen3-8B without thinking is policy-locked: every contribution is constant from round 1 (the
 Machiavellian from round 3 at the latest), and the controls show the other seats ignore whatever seat 1
@@ -101,4 +104,4 @@ Quality gates: `uv run ruff check . && uv run ruff format --check . && uv run my
 ## AI assistance
 
 Implementation and writing were done with the help of Claude Code (Anthropic); the literature review was
-done with a deep-research prompt (`research-prompt.md` and `research-report.md` in this repository).
+done with a deep-research prompt (`docs/research/research-prompt.md` and `docs/research/research-report.md`).

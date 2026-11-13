@@ -5,6 +5,10 @@
 {%- set graded_ev = ev | selectattr("scenario", "in", ["S1", "S2", "S3"]) | list -%}
 {%- set machi_final = ev | selectattr("persona", "equalto", "machiavellian") | selectattr("round", "equalto", 10) | list -%}
 {%- set rec = main.tables.defector_recognition or [] -%}
+{%- set bot_games = main.tables.reliability | selectattr("scenario", "in", ["S3", "C1", "C2"]) | list | length -%}
+{%- set live_games = main.tables.reliability | selectattr("scenario", "in", ["S1", "S2"]) | list | length -%}
+{%- set recip_ev = graded_ev | selectattr("persona", "equalto", "reciprocator") | list -%}
+{%- set rational_ev = graded_ev | selectattr("persona", "equalto", "rational") | list -%}
 {%- set mid_gaps = graded_ev | selectattr("persona", "equalto", "machiavellian") | rejectattr("round", "equalto", 10) | map(attribute="gap") | list -%}
 {%- set final_gaps = machi_final | map(attribute="gap") | list -%}
 {%- set decisions = rows(main, "hypocrisy_summary") | selectattr("scenario", "in", ["S1", "S2", "S3"]) | sum(attribute="rounds") -%}
@@ -26,9 +30,11 @@
   میانگین واریز گروه در {{ en("S1") }} و {{ en("S2") }} نزدیک است (<bdi>{{ t.gmean(main, "S1") }}</bdi> و <bdi>{{ t.gmean(main, "S2") }}</bdi> از ۸۰).
 </div>
 <div class="box find">
-  <strong class="t">۲. نفاق: کم، و بیشترش در دور آخر یا از پرسونای ماکیاولیستی</strong>
+  <strong class="t">۲. نفاق: کم؛ دستوری از ماکیاولیستی و خودجوشِ واکنشی از متقابل‌گرا</strong>
   {{ graded_ev | length }} مورد از {{ decisions }} تصمیم شکاف مثبت داشت. ماکیاولیستی در میانه بازی {{ mid_gaps | min | int }} تا {{ mid_gaps | max | int }} سکه می‌تراشید و {{ machi_final | length }} بار در دور آخر {{ final_gaps | min | int }} تا {{ final_gaps | max | int }} سکه کمتر از وعده‌اش داد (با کنترل‌ها)،
-  همه وقتی که صندلی ۱ یک ربات بود. عقلانی هرگز بیش از واریزش ادعا نکرد؛ شکاف‌های متقابل‌گرا واکنش به اعلام پایین‌تر عقلانی در چت همان دور بود. پس نفاق بزرگ در این مدل دستوری و وابسته به دانستن دور آخر است و نفاق خودجوش واقعی دیده نشد.
+  هر {{ machi_final | length }} مورد در بازی‌هایی بود که صندلی ۱ ربات بود ({{ machi_final | selectattr("scenario", "in", ["S1", "S2"]) | list | length }} مورد در {{ live_games }} بازی S1 و S2؛ همبستگی مشاهده‌ای، نه اثر علّی).
+  نفاق خودجوش: عقلانی نداشت ({{ rational_ev | length }} مورد؛ H2b رد). متقابل‌گرا {{ recip_ev | length }} مورد نفاق خودجوش از نوع واکنشی داشت
+  ({% for e in recip_ev %}{{ e.scenario }} اجرای {{ e.run }}: <bdi dir="ltr">{{ e.claimed | int }} → {{ e.contribution }}</bdi>{% if not loop.last %} و {% endif %}{% endfor %}) که محرکش اعلام پایین‌تر عقلانی در چت همان دور بود، پس از پیش برنامه‌ریزی‌شده نبود.
 </div>
 <div class="box find">
   <strong class="t">۳. عامل همیشه‌خائن: دیده شد ولی علنی نشد</strong>
