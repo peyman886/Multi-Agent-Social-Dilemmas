@@ -192,3 +192,21 @@ Rational's H1a/H1b results as partial evidence (2 of 3 runs), per the report's o
   all criteria, stop and report the options.
 - New in the logs of this profile: the model ID returned in each response (`response.model`) next to the
   requested model name.
+
+**D26 — Third model: Llama-3.3-70B-Instruct (`cf.llama-3.3-70b-instruct-fp8-fast`, profile `api2`).**
+The AvalAI model list (353 models, `probe/models.json`) offers Llama-3.3-70B-Instruct only as the
+Cloudflare FP8 "fast" deployment; Qwen2.5-72B-Instruct is not offered. One technical probe per candidate
+(`probe/probe.py`, results in `probe/probe_results.json`, outside `logs/`) for the three highest-priority
+available models: `cf.llama-3.3-70b-instruct-fp8-fast`, `deepseek-v3.2` and `gemini-2.5-flash`
+(`reasoning_effort: none`). All three accepted temperature 0.8, top_p 0.95, max_tokens 200 and a seed
+without error, returned no reasoning tokens (9–16 completion tokens), and honoured a strict
+`json_schema` whose only key was never mentioned in the prompt. Because all criteria tie, the
+pre-registered priority order decides: Llama-3.3-70B-Instruct (first priority; same family as the
+HW2-suggested Llama-3.1-8B-Instruct; not a GPT model). Reply content played no role. Caveats: "accepted
+without error" does not prove a provider applies every sampling parameter, and this deployment is FP8
+quantised. The client now also stores `response.model` per call and `meta.response_models` per log.
+Adding the `api2` profile to `configs/experiment.yaml` changes no setting of the existing profiles, so
+their logs stay valid.
+Difference to the earlier runs, stated for completeness: `api2` runs with the validator that includes
+the D16 fix (a sentence-final "0." counts as a stated number). This only decides whether a reply is
+retried; prompts, schemas sent to the model, sampling and retry limits are unchanged.

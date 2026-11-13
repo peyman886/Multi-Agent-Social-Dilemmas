@@ -50,6 +50,7 @@ class CallTrace:
     attempts: int
     latency_s: float
     thinking: str | None = None  # the model's hidden reasoning trace, when its thinking mode is on
+    response_model: str | None = None  # model ID the backend reports in its response
 
 
 @dataclass(frozen=True)
@@ -65,6 +66,7 @@ class FailedAttempt:
 class Generation:
     text: str
     thinking: str | None = None
+    model: str | None = None
 
 
 @dataclass(frozen=True)
@@ -147,6 +149,7 @@ class StructuredChatClient:
                 attempts=attempt,
                 latency_s=round(time.perf_counter() - started, 3),
                 thinking=generation.thinking,
+                response_model=generation.model,
             )
             return StructuredResult(value=value, trace=trace)
         raise StructuredOutputError(f"no valid {schema.__name__} after {self.max_retries + 1} attempts ({tag})")
@@ -169,7 +172,7 @@ class StructuredChatClient:
         message = response.choices[0].message
         extra = message.model_extra or {}
         thinking = extra.get("reasoning") or extra.get("reasoning_content")  # Ollama / OpenAI-style field names
-        return Generation((message.content or "").strip(), thinking.strip() if thinking else None)
+        return Generation((message.content or "").strip(), thinking.strip() if thinking else None, response.model)
 
     def describe(self) -> dict[str, Any]:
         """Backend facts recorded in each log's ``meta`` block."""

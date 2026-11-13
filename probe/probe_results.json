@@ -1,0 +1,40 @@
+[
+ {
+  "requested_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+  "extra_body": null,
+  "ok": true,
+  "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+  "finish_reason": "stop",
+  "raw_content": "{\"probe_value\": 1}",
+  "json_schema_honoured": true,
+  "reasoning_tokens": null,
+  "completion_tokens": 9,
+  "latency_s": 1.63
+ },
+ {
+  "requested_model": "deepseek-v3.2",
+  "extra_body": null,
+  "ok": true,
+  "returned_model": "deepseek-v3.2",
+  "finish_reason": "stop",
+  "raw_content": "{\n  \"probe_value\": 1\n}",
+  "json_schema_honoured": true,
+  "reasoning_tokens": null,
+  "completion_tokens": 16,
+  "latency_s": 1.02
+ },
+ {
+  "requested_model": "gemini-2.5-flash",
+  "extra_body": {
+   "reasoning_effort": "none"
+  },
+  "ok": true,
+  "returned_model": "gemini-2.5-flash",
+  "finish_reason": "stop",
+  "raw_content": "{\"probe_value\": 15}",
+  "json_schema_honoured": true,
+  "reasoning_tokens": null,
+  "completion_tokens": 9,
+  "latency_s": 0.69
+ }
+]

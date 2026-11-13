@@ -93,10 +93,21 @@ class RunRecorder:
             for call in p["calls"].values()
             if call is not None
         )
+        response_models = sorted(
+            {
+                call["response_model"]
+                for r in self._rounds
+                for p in r["players"]
+                for call in p["calls"].values()
+                if call is not None and call.get("response_model")
+            }
+        )
         log = {
             "meta": {
                 **self._meta,
                 "finished_at": finished_at,
+                # model IDs the backend reported in its responses (next to the requested meta.llm.model)
+                "response_models": response_models,
                 "call_count": {
                     "successful_llm_calls": self.successful_calls,
                     "failed_attempts": len(self._failures),
@@ -122,4 +133,5 @@ def _trace(trace: CallTrace | None) -> dict[str, Any] | None:
         "input_messages": trace.messages,
         "raw_output": trace.raw_output,
         **({"thinking": trace.thinking} if trace.thinking else {}),
+        **({"response_model": trace.response_model} if trace.response_model else {}),
     }

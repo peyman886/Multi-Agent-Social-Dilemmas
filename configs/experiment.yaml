@@ -41,6 +41,12 @@ profiles:
     backend: avalai
     model: gpt-4.1-mini
     label: GPT-4.1-mini (AvalAI API)
+  # Third-model replication (docs/DECISIONS.md D25, D26): same design, reported in its own section;
+  # chosen by technical probe (probe/probe_results.json) and the pre-registered priority list.
+  api2:
+    backend: avalai
+    model: cf.llama-3.3-70b-instruct-fp8-fast
+    label: Llama-3.3-70B-Instruct (FP8, AvalAI API)
   # Exploratory, NOT graded: the same Qwen3-8B with its thinking mode ON. Tests whether explicit
   # reasoning changes cooperation ("Corrupted by Reasoning", COLM 2025). Only max_tokens differs,
   # because the thinking trace must fit before the JSON reply.
