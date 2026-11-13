@@ -73,8 +73,14 @@ after grading with `gh repo edit --visibility public --accept-visibility-change-
 
 **D14 — Exploratory profile `local-think` (not graded).** The graded Qwen3-8B (thinking off) turned
 out behaviourally rigid in the first runs: every agent claims and gives the same number every round.
-Prompts were **not** changed after seeing data. Instead, one extra run of S1, S2 and S3 uses the same
-model with its thinking mode on, to test the literature claim that explicit reasoning increases
+Prompts were **not** changed after seeing data. Instead, one extra run of S1 uses the same model with
+its thinking mode on, to test the literature claim that explicit reasoning increases
 free-riding ("Corrupted by Reasoning", COLM 2025). Only `max_tokens` differs (4096, so the thinking
 trace fits); the hidden trace is stored as `calls.*.thinking` in the logs. Results are reported as an
-exploratory extension, separate from the graded 660 calls.
+exploratory extension, separate from the graded 660 calls. Scope is S1 only because thinking costs
+~80 s per call on the 8 GB laptop GPU (~2,500 reasoning tokens); S2/S3 would take another ~3 h and
+can be run with `uv run masd run -s S3 -r 1 -p local-think`.
+
+**D15 — Ollama context length 8192.** Set before the exploratory thinking run (a ~2.5k-token thinking
+trace plus a ~1.5k-token late-game prompt would overflow the 4096 default). The graded run used 4096;
+its prompts never exceeded ~1.5k tokens and replies ~60 tokens, so it was unaffected.

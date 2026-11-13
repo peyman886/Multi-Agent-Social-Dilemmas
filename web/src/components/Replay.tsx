@@ -5,10 +5,13 @@ import { useEffect, useState } from "react";
 import { PERSONA, SCENARIO, fmt, seatColor } from "@/lib/format";
 import type { DataIndex, GameLog, LoggedCall } from "@/lib/types";
 
+/** Graded scenarios (S*) before the optional controls (C*). */
+const byScenario = (a: string, b: string) => (a[0] === b[0] ? a.localeCompare(b) : a[0] === "S" ? -1 : 1);
+
 export function Replay({ index }: { index: DataIndex }) {
   const profiles = Object.keys(index);
   const [profile, setProfile] = useState(profiles.includes("local") ? "local" : profiles[0]);
-  const runs = index[profile]?.runs ?? [];
+  const runs = [...(index[profile]?.runs ?? [])].sort(byScenario);
   const [name, setName] = useState(runs[0]);
   const [log, setLog] = useState<GameLog | null>(null);
   const [round, setRound] = useState(1);
@@ -33,7 +36,7 @@ export function Replay({ index }: { index: DataIndex }) {
     <div>
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <label className="sr-only" htmlFor="rp-profile">Model</label>
-        <select id="rp-profile" className={select} value={profile} onChange={(e) => { setProfile(e.target.value); setName(index[e.target.value].runs[0]); setRound(1); }}>
+        <select id="rp-profile" className={select} value={profile} onChange={(e) => { setProfile(e.target.value); setName([...index[e.target.value].runs].sort(byScenario)[0]); setRound(1); }}>
           {profiles.map((p) => <option key={p} value={p}>{index[p].model_label}</option>)}
         </select>
         <label className="sr-only" htmlFor="rp-game">Game</label>

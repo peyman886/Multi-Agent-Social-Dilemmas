@@ -20,10 +20,10 @@ Status legend: ✅ done · 🔄 in progress · ⏳ pending
 - [x] Unit tests for payoffs, prompt neutrality, horizon leakage, retry loop, engine
 
 ## Phase 3 — Experiments 🔄
-- [ ] Local graded run: `uv run masd run-all --profile local --controls` (Qwen3-8B Q4_K_M, thinking off, RTX 2080 8 GB; see D2)
+- [x] Local graded run: `uv run masd run-all --profile local --controls` (Qwen3-8B Q4_K_M, thinking off, RTX 2080 8 GB; see D2)
 - [ ] API replication: `uv run masd run-all --profile api --controls` (GPT-4.1-mini via AvalAI)
-- [ ] Check 660 successful graded calls per profile (`results/<profile>/reliability.csv`)
-- [ ] Exploratory: Qwen3-8B with thinking on, 1 run of S1–S3 (`--profile local-think`, D14)
+- [x] Check 660 successful graded calls per profile (`results/<profile>/reliability.csv`)
+- [ ] Exploratory: Qwen3-8B with thinking on, 1 run of S1 (`--profile local-think`, D14)
 
 ## Phase 4 — Analysis ⏳
 - [ ] `uv run masd analyze --profile local` (and `api`)

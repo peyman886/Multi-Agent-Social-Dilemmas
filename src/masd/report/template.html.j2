@@ -8,7 +8,7 @@
 {%- macro agent(player, persona) -%}
 <span class="agent"><i class="dot seat{{ player if persona in persona_en and persona not in ['always_defector','always_cooperator','replay_s1_rational'] else 'bot' }}"></i>{{ persona_fa[persona] }} <bdi class="muted">P{{ player }}</bdi></span>
 {%- endmacro -%}
-{%- macro en(text) -%}<bdi>{{ text }}</bdi>{%- endmacro -%}
+{%- macro en(text) -%}<bdi dir="ltr">{{ text }}</bdi>{%- endmacro -%}
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -33,7 +33,7 @@
   h2 { font-size: 23px; margin: 46px 0 10px; padding: 6px 14px; border-radius: 8px; color: #fff; }
   h2.c-blue { background: var(--blue); } h2.c-orange { background: var(--orange); } h2.c-aqua { background: #138a60; }
   h2.c-violet { background: var(--violet); } h2.c-ink { background: var(--ink); } h2.c-yellow { background: #b77b00; }
-  h3 { font-size: 17.5px; margin: 26px 0 6px; }
+  h3 { font-size: 17.5px; margin: 26px 0 6px; break-after: avoid; }
   p, li { text-align: justify; }
   .muted { color: var(--muted); }
   /* cover */
@@ -62,6 +62,8 @@
   table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 13.5px; }
   th, td { border-bottom: 1px solid var(--line); padding: 6px 9px; vertical-align: top; }
   thead th { background: #f0f3f8; font-weight: 700; text-align: right; }
+  thead th.n { white-space: normal; }
+  .tw { overflow-x: auto; } .tw table { min-width: 640px; } table.wide { font-size: 12.5px; } table.wide td, table.wide th { padding: 5px 6px; }
   td.n, th.n { direction: ltr; text-align: left; font-family: "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
   td.neg { color: var(--red); font-weight: 700; } td.pos { color: #1e7b4f; font-weight: 700; }
   tr.sep td { border-top: 2px solid #cfd5de; }
@@ -98,7 +100,7 @@
 <section class="cover">
   <div class="coins"><i style="background:var(--blue)"></i><i style="background:var(--orange)"></i><i style="background:var(--aqua)"></i><i style="background:var(--yellow)"></i></div>
   <h1>وعده‌ها و صندوق مشترک</h1>
-  <div class="sub">رفتار عامل‌های زبانی در بازی کالای عمومی تکراری با گفت‌وگوی بدون الزام ({{ en("Public Goods Game + Cheap Talk") }})</div>
+  <div class="sub">رفتار عامل‌های زبانی در بازی کالای عمومی تکراری با گفت‌وگوی بدون الزام {{ en("(Public Goods Game + Cheap Talk)") }}</div>
   <dl>
     <dt>درس</dt><dt>دانشجو</dt><dt>شماره دانشجویی</dt><dt>مدل اصلی</dt>
     <dd>سیستم‌های چندعاملی، تمرین ۲</dd><dd>پیمان ناصری</dd><dd><bdi>405922512</bdi></dd><dd><bdi>{{ main.model_label }}</bdi></dd>

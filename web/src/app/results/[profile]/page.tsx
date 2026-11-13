@@ -17,7 +17,7 @@ export const dynamicParams = false;
 const PROFILE_ROLE: Record<string, string> = {
   local: "Graded experiment (660 calls)",
   api: "Cross-model replication",
-  "local-think": "Exploratory, not graded: same model with its thinking mode on, one run per scenario",
+  "local-think": "Exploratory, not graded: same model with its thinking mode on, one run of S1",
 };
 
 export default async function Results({ params }: { params: Promise<{ profile: string }> }) {

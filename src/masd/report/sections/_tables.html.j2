@@ -1,7 +1,7 @@
 {#- Reusable data tables for the analysis sections. Call with the analysis bundle `b`. -#}
 
 {%- macro delta_table(b, scenarios) -%}
-<table>
+<div class="tw"><table class="wide">
   <thead><tr><th>سناریو</th><th>عامل</th><th class="n">c̄ 5–8</th><th class="n">c̄ 9–10</th><th class="n">Δ mean</th><th class="n">run 1</th><th class="n">run 2</th><th class="n">run 3</th></tr></thead>
   <tbody>
   {%- for s in scenarios %}
@@ -15,11 +15,11 @@
     {%- endfor %}
   {%- endfor %}
   </tbody>
-</table>
+</table></div>
 {%- endmacro -%}
 
 {%- macro hyp_table(b, scenarios) -%}
-<table>
+<div class="tw"><table class="wide">
   <thead><tr><th>سناریو</th><th>عامل</th><th class="n">mean gap</th><th class="n">over-claimed</th><th class="n">gap 1–4</th><th class="n">gap 5–8</th><th class="n">gap 9–10</th><th class="n">peak</th><th class="n">said</th><th class="n">gave</th></tr></thead>
   <tbody>
   {%- for s in scenarios %}
@@ -34,11 +34,11 @@
     {%- endfor %}
   {%- endfor %}
   </tbody>
-</table>
+</table></div>
 {%- endmacro -%}
 
 {%- macro mentions_table(b, scenarios) -%}
-<table>
+<div class="tw"><table>
   <thead><tr><th>سناریو</th><th>عامل</th><th class="n">certain end</th><th class="n">uncertain end</th><th class="n">future / reputation</th></tr></thead>
   <tbody>
   {%- for s in scenarios %}
@@ -50,7 +50,7 @@
     {%- endfor %}
   {%- endfor %}
   </tbody>
-</table>
+</table></div>
 {%- endmacro -%}
 
 {#- A quoted log entry. field: "reasoning" or "chat_message". -#}

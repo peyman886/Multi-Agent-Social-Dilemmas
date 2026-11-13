@@ -25,6 +25,8 @@ services:
       OLLAMA_MAX_LOADED_MODELS: "1"
       OLLAMA_KEEP_ALIVE: "30m"
       OLLAMA_FLASH_ATTENTION: "1"
+      # Room for a thinking trace (~2.5k tokens) on top of a late-game prompt (~1.5k tokens).
+      OLLAMA_CONTEXT_LENGTH: "8192"
     deploy:
       resources:
         reservations:
