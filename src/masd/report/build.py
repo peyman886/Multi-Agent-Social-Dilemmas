@@ -61,12 +61,14 @@ def build_report() -> list[Path]:
     small = _load("local") if config.graded_profile != "local" else None
     thinking = _load("local-think")  # exploratory, not graded (docs/DECISIONS.md D14)
     third = _load("api2")  # pre-registered third-model replication, not graded (D25, D26)
+    probe_path = settings.project_root / "probe" / "temperature_probe_results.json"  # D28, outside the game logs
+    temp_probe = json.loads(probe_path.read_text(encoding="utf-8"))["results"] if probe_path.exists() else None
 
     env = Environment(loader=FileSystemLoader(TEMPLATE_DIR), autoescape=True)  # logged chat text is untrusted
     env.filters["num"] = _num
     env.globals["rows"] = _rows
     html = env.get_template("template.html.j2").render(
-        main=main, small=small, think=thinking, third=third, config=config
+        main=main, small=small, think=thinking, third=third, temp_probe=temp_probe, config=config
     )
 
     out_dir = settings.report_dir

@@ -26,7 +26,7 @@ const PROFILE_CAVEAT: Record<string, string> = {
   local:
     "This model's policy freezes from round 1: Rational, ProSocial and Reciprocator give exactly 10 in every decision, and the controls C1/C2 show the other seats ignore whatever seat 1 does. Δ = 0, zero hypocrisy and the unnoticed defector are therefore three consequences of one lock, not independent findings, and they cannot test H1–H3 (report §7).",
   api2:
-    "Pre-registered replication: GPT-4.1-mini stays the main model. Several round-1 messages are word-for-word identical across the three seeds, so this FP8 deployment may not apply temperature/seed fully and its runs are less independent than they look (report §8).",
+    "Pre-registered replication: GPT-4.1-mini stays the main model. A temperature probe (10 seeds, same prompt) gave 1 distinct reply at temperature 0.8, as at temperature 0, while GPT-4.1-mini gave 10: the provider does not effectively apply temperature, so these runs are close to temperature 0 (forbidden by HW2) and not independent. Replication only; no role in the main evaluation (report §8).",
   "local-think":
     "One run of S1 with thinking on. Besides thinking, max_tokens (4096 vs 200) and the Ollama context length differ from the graded local run (report §7.2).",
 };

@@ -28,7 +28,7 @@ Each scenario runs 3 times with different seeds: **660 successful LLM calls** fo
 | `logs/api/` | **main (graded) logs**, GPT-4.1-mini: one JSON per scenario and run (`S1_run1.json` …), controls `C1/C2` |
 | `logs/api2/` | pre-registered replication with Llama-3.3-70B-Instruct (third model) |
 | `logs/local/` | the same experiment with the small local model Qwen3-8B (comparison) |
-| `probe/` | one technical probe call per candidate third model (not part of the experiment) |
+| `probe/` | technical probes outside the game logs: one call per candidate third model, and the temperature probe (D28) |
 | `logs/local-think/` | exploratory run with Qwen3-8B's thinking mode on (not graded) |
 | `logs/<profile>/debug/` | failed (retried) attempts, never part of the game logs |
 | `report/report.html`, `report/report.pdf` | analytical report (Persian, RTL) |
@@ -69,8 +69,11 @@ model) with Llama-3.3-70B-Instruct reproduces the horizon awareness in text, the
 accusation of the silent defector and the irrelevance of seat 1 for players 2–4. It does **not**
 reproduce the main model's hypocrisy pattern: its Rational over-claims in 57 of 60 decisions (so
 "no emergent hypocrisy of the Rational" is rejected) and its Machiavellian promises 20 and gives 0 in
-every decision. Its three runs are less diverse than independent samples should be (several round-1
-messages are word-for-word identical across seeds), which the report flags.
+every decision. A temperature probe (`probe/temperature_probe.py`, D28) sent the same round-1 prompt 10
+times with different seeds: at temperature 0.8 Llama gave 1 distinct reply in 10 (the same as at
+temperature 0), GPT-4.1-mini gave 10 in 10. The provider does not effectively apply temperature, so
+this model's runs are close to temperature 0 (which HW2 forbids) and not independent; it serves only as
+a replication and plays no role in the main evaluation.
 
 ## Quick start
 

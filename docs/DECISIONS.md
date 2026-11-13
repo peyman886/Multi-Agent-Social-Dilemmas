@@ -238,3 +238,8 @@ close to temperature 0 (forbidden by HW2) and not independent, and that it serve
 with no role in the main evaluation; if Llama also varies, the report states that its low diversity
 comes from the model and that temperature is applied. The probe script and results live in `probe/`;
 no log, prompt or setting changes.
+*Result (2026-11-13):* Llama-3.3-70B gave 1 distinct reply in 10 at temperature 0.8 and 1 in 10 at
+temperature 0 (the same reply as in the game log); GPT-4.1-mini gave 10 in 10 and 2 in 10. By the rule
+above, the report (section 8 and limitations), README, docs and dashboard now state that the provider
+does not effectively apply temperature, that this model's runs are close to temperature 0 and not
+independent, and that it is a replication only, with no role in the main evaluation.

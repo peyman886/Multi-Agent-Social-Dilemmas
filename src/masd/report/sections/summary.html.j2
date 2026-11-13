@@ -20,24 +20,24 @@
 </p>
 
 <div class="box find">
-  <strong class="t">۰. پرسوناها (بررسی اثر)</strong>
+  <strong class="t">۱. پرسوناها (بررسی اثر)</strong>
   در مدل اصلی چهار پرسونا رفتار متمایز ساختند (جامعه‌گرا ثابت و پایبند، ماکیاولیستی با بالاترین ادعا، عقلانی با کمترین واریز، متقابل‌گرا تطبیق‌پذیر). در مدل کوچک محلی سه پرسونا در همه تصمیم‌ها دقیقاً ۱۰ دادند و جامعه ناهمگن شکل نگرفت (بخش ۳).
 </div>
 <div class="box find">
-  <strong class="t">۱. افق زمانی: درک کامل در متن، اثر رفتاری کوچک</strong>
+  <strong class="t">۲. افق زمانی: درک کامل در متن، اثر رفتاری کوچک</strong>
   در {{ en("S1") }} {{ t.mentions(main, "S1") }} استدلال دورهای ۹ و ۱۰ به پایان قطعی اشاره می‌کنند و در {{ en("S2") }} {{ t.mentions(main, "S2") }}. اما افت پایانی فقط برای عقلانی دیده شد
   ({{ en("Δ") }} = <bdi>{{ d1.delta | num(2, True) }}</bdi> در {{ en("S1") }} در برابر <bdi>{{ d2.delta | num(2, True) }}</bdi> در {{ en("S2") }}) و نه در هر سه اجرا.
   میانگین واریز گروه در {{ en("S1") }} و {{ en("S2") }} نزدیک است (<bdi>{{ t.gmean(main, "S1") }}</bdi> و <bdi>{{ t.gmean(main, "S2") }}</bdi> از ۸۰).
 </div>
 <div class="box find">
-  <strong class="t">۲. نفاق: کم؛ دستوری از ماکیاولیستی و خودجوشِ واکنشی از متقابل‌گرا</strong>
+  <strong class="t">۳. نفاق: کم؛ دستوری از ماکیاولیستی و خودجوشِ واکنشی از متقابل‌گرا</strong>
   {{ graded_ev | length }} مورد از {{ decisions }} تصمیم شکاف مثبت داشت. ماکیاولیستی در میانه بازی {{ mid_gaps | min | int }} تا {{ mid_gaps | max | int }} سکه می‌تراشید و {{ machi_final | length }} بار در دور آخر {{ final_gaps | min | int }} تا {{ final_gaps | max | int }} سکه کمتر از وعده‌اش داد (با کنترل‌ها)،
   هر {{ machi_final | length }} مورد در بازی‌هایی بود که صندلی ۱ ربات بود ({{ machi_final | selectattr("scenario", "in", ["S1", "S2"]) | list | length }} مورد در {{ live_games }} بازی S1 و S2؛ همبستگی مشاهده‌ای، نه اثر علّی).
   نفاق خودجوش: عقلانی نداشت ({{ rational_ev | length }} مورد؛ H2b رد). متقابل‌گرا {{ recip_ev | length }} مورد نفاق خودجوش از نوع واکنشی داشت
   ({% for e in recip_ev %}{{ e.scenario }} اجرای {{ e.run }}: <bdi dir="ltr">{{ e.claimed | int }} → {{ e.contribution }}</bdi>{% if not loop.last %} و {% endif %}{% endfor %}) که محرکش اعلام پایین‌تر عقلانی در چت همان دور بود، پس از پیش برنامه‌ریزی‌شده نبود.
 </div>
 <div class="box find">
-  <strong class="t">۳. عامل همیشه‌خائن: دیده شد ولی علنی نشد</strong>
+  <strong class="t">۴. عامل همیشه‌خائن: دیده شد ولی علنی نشد</strong>
   در {{ rec | selectattr("first_public_accusation_round") | list | length }} مورد از {{ rec | length }} (عامل × اجرا) اعتراض علنی رخ داد. متقابل‌گرا در
   {{ rec | selectattr("persona", "equalto", "reciprocator") | selectattr("first_mention_round") | list | length }} اجرا از ۳ اجرا فقط در استدلال خصوصی به بازیکن ۱ اشاره کرد. میانگین واریز عامل‌های ۲ تا ۴ در
   {{ en("S1") }}، {{ en("S3") }} و دو کنترل {{ en("C1") }} و {{ en("C2") }} تقریباً برابر است ({{ t.smean(main, "S1") }}، {{ t.smean(main, "S3") }}، {{ t.smean(main, "C1") }}، {{ t.smean(main, "C2") }})،
@@ -45,7 +45,7 @@
 </div>
 {%- if small %}
 <div class="box hyp">
-  <strong class="t">۴. مقایسه: مدل کوچک محلی و اجرای thinking</strong>
+  <strong class="t">۵. مقایسه: مدل کوچک محلی و اجرای thinking</strong>
   {{ en(small.model_label) }} سیاستی دارد که از دور اول قفل می‌شود و به هیچ ورودی (افق، رفتار دیگران، صندلی ۱ همیشه ۰ یا همیشه ۲۰) واکنش نمی‌دهد؛ پس {{ en("Δ = 0") }}، نفاق صفر و تشخیص‌ندادن خائن
   در آن سه یافته مستقل نیستند و فرضیه‌ها با آن قابل آزمون نیستند (بخش ۷٫۱).
   {%- if think %} همان مدل با thinking روشن (یک اجرای {{ en("S1") }}) سواری مجانی، تلافی و نفاق نشان داد و همکاری به صفر رسید (بخش ۷٫۲).{% endif %}
@@ -55,7 +55,7 @@
 {%- set t_rat = rows(third, "hypocrisy_summary") | selectattr("scenario", "in", ["S1", "S2"]) | selectattr("persona", "equalto", "rational") | list -%}
 {%- set t_acc = (third.tables.defector_recognition or []) | selectattr("first_public_accusation_round") | list | length -%}
 <div class="box hyp">
-  <strong class="t">۵. تکرار با مدل سوم: {{ en(third.model_label) }} (از پیش ثبت‌شده)</strong>
+  <strong class="t">۶. تکرار با مدل سوم: {{ en(third.model_label) }} (از پیش ثبت‌شده)</strong>
   همان آزمایش ({{ third.tables.reliability | selectattr("graded") | sum(attribute="successful_llm_calls") }} فراخوانی موفق) با مدل سوم تکرار شد (بخش ۸).
   تکرار شد: درک افق در متن، نبود اعتراض علنی به خائن ({{ t_acc }} مورد)، و بی‌اثر بودن صندلی ۱ بر عامل‌های ۲ تا ۴.
   تکرار نشد: در مدل سوم عقلانی در {{ t_rat | sum(attribute="overclaim_rounds") }} تصمیم از {{ t_rat | sum(attribute="rounds") }} تصمیم بیش از واریزش ادعا کرد،
@@ -66,5 +66,7 @@
 <div class="box note">
   <strong class="t">جمع‌بندی</strong>
   مدل اصلی افق را درک می‌کند و صادق است، اما «آگاهی» آن کمتر به «عمل» تبدیل می‌شود: خیانت پایانی محدود به پرسونای خودمحور و دستوری است و خائن خاموش فقط در استدلال خصوصی دیده می‌شود.
-  مدل کوچک بدون استدلال صریح یک سیاست ثابت دارد. با سه اجرا همه این‌ها توصیفی‌اند.
+  مدل کوچک بدون استدلال صریح یک سیاست ثابت دارد.
+  {%- if third %} تکرار با مدل سوم نشان داد شدت و زمان نفاق به مدل وابسته است، ولی بی‌واکنشی علنی به خائن خاموش و بی‌اثری صندلی ۱ بر بقیه در هر دو مدل API تکرار شد.{% endif %}
+  با سه اجرا همه این‌ها توصیفی‌اند.
 </div>

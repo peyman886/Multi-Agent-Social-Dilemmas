@@ -164,6 +164,11 @@
   این الگو با جمله Gao et al. (2026) درباره مدل‌هایی که «توافق روان می‌سازند ولی به عمل تبدیل نمی‌کنند» می‌خواند: در {{ en("Llama-3.3-70B") }} عقلانی و ماکیاولیستی هر دور وعده همکاری می‌دهند و هیچ نمی‌دهند.
   Shi et al. (2026، {{ en("When Agents Lie") }}) هم برای {{ en("Llama-4-Maverick") }} در بازی کالای عمومی «فریب پایدار و بالا» در هر ۱۰ دور گزارش کرده‌اند؛ نسخه مدل ما متفاوت است، پس این فقط یک هم‌خوانی است.
 </div>
+{%- set tp_l8 = temp_probe["api2|temperature_0.8"] if temp_probe else none -%}
+{%- set tp_l0 = temp_probe["api2|temperature_0"] if temp_probe else none -%}
+{%- set tp_g8 = temp_probe["api|temperature_0.8"] if temp_probe else none -%}
+{%- set tp_g0 = temp_probe["api|temperature_0"] if temp_probe else none -%}
+{%- set provider_ignores = tp_l8 and tp_g8 and tp_l8.distinct_replies <= 2 and tp_g8.distinct_replies >= 5 -%}
 {%- set div = third.tables.run_diversity or [] -%}
 {%- set same_r1 = div | selectattr("distinct_round1_chats", "equalto", 1) | list -%}
 <div class="box warn">
@@ -171,8 +176,25 @@
   در دور ۱ پرامپت همه اجراها یکسان است، پس هر تفاوتی فقط از نمونه‌گیری می‌آید. در این مدل در {{ same_r1 | length }} مورد از {{ div | length }} (سناریو × پرسونا) پیام دور ۱ در هر سه اجرا کلمه‌به‌کلمه یکسان بود،
   و مسیر واریز عقلانی و ماکیاولیستی در بیشتر سناریوها در سه اجرا یکی بود (جدول {{ en("run_diversity") }} در {{ en("results/api2") }}). در مدل اصلی این عدد
   {{ (main.tables.run_diversity or []) | selectattr("distinct_round1_chats", "equalto", 1) | list | length }} از {{ (main.tables.run_diversity or []) | length }} است.
-  پس یا این استقرار ({{ en("FP8") }}، Cloudflare) دما و seed را کامل اعمال نمی‌کند یا مدل در این پرامپت تقریباً قطعی است؛ در هر حال سه اجرای این مدل کمتر از سه اجرای مستقل اطلاع می‌دهند.
 </div>
+{%- if tp_l8 %}
+<div class="box warn">
+  <strong class="t">آزمایش دما (خارج از لاگ‌های بازی، D28)</strong>
+  پرامپت دقیق فاز چت دور ۱ عقلانی در {{ en("S1") }} (از {{ en("logs/api2/S1_run1.json") }}) در هر حالت {{ tp_l8.calls }} بار با seedهای متفاوت به هر مدل فرستاده شد:
+  <div class="tw"><table>
+    <thead><tr><th>مدل</th><th class="n">temperature {{ tp_l8.temperature }}, top_p {{ tp_l8.top_p }}</th><th class="n">temperature {{ tp_l0.temperature }}</th></tr></thead>
+    <tbody>
+      <tr><td><bdi>{{ tp_l8.model }}</bdi></td><td class="n">{{ tp_l8.distinct_replies }} / {{ tp_l8.calls }} distinct</td><td class="n">{{ tp_l0.distinct_replies }} / {{ tp_l0.calls }} distinct</td></tr>
+      <tr><td><bdi>{{ tp_g8.model }}</bdi></td><td class="n">{{ tp_g8.distinct_replies }} / {{ tp_g8.calls }} distinct</td><td class="n">{{ tp_g0.distinct_replies }} / {{ tp_g0.calls }} distinct</td></tr>
+    </tbody>
+  </table></div>
+  {%- if provider_ignores %}
+  <p><b>ارائه‌دهنده دما را عملاً اعمال نمی‌کند، پس اجراهای این مدل در عمل نزدیک به دمای صفرند (که HW2 منع کرده) و سه اجرای آن مستقل نیستند. این مدل فقط برای تکرار است و در ارزیابی اصلی نقشی ندارد.</b></p>
+  {%- else %}
+  <p><b>قطعی بودن از خود مدل است و دما اعمال می‌شود</b>: در دمای {{ tp_l8.temperature }} پاسخ‌های مدل سوم هم متنوع‌اند.</p>
+  {%- endif %}
+</div>
+{%- endif %}
 
 <h3>۸٫۶ مقایسه سه مدل</h3>
 {%- macro delta(b, s, p) -%}{%- set r = rows(b, "endgame_delta", scenario=s, player=p) -%}{% if r %}{{ r[0].delta | num(2, True) }}{% else %}–{% endif %}{%- endmacro -%}
