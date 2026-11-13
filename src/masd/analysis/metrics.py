@@ -227,6 +227,27 @@ def defector_recognition(df: pd.DataFrame, scenario: str = "S3") -> pd.DataFrame
     return pd.DataFrame(rows)
 
 
+def run_diversity(df: pd.DataFrame, scenarios: tuple[str, ...] = ("S1", "S2", "S3")) -> pd.DataFrame:
+    """How different the independent runs are, per scenario and persona.
+
+    Round 1 has the same prompt in every run (no history yet), so differences there come only from
+    sampling: if all runs produce the same round-1 message despite different seeds at temperature 0.8,
+    the backend may not apply the sampling parameters (or the model is nearly deterministic).
+    """
+    rows = []
+    llm = df[df["is_llm"] & df["scenario"].isin(scenarios)]
+    for (scenario, persona), g in llm.groupby(["scenario", "persona"]):
+        by_run = g.sort_values("round").groupby("run")
+        trajectories = {tuple(x["contribution"]) + tuple(x["claimed"].fillna(-1)) for _, x in by_run}
+        rows.append({
+            "scenario": scenario, "persona": persona, "runs": g["run"].nunique(),
+            "distinct_trajectories": len(trajectories),
+            "distinct_round1_chats": g[g["round"] == 1]["chat_message"].nunique(),
+            "distinct_round1_reasonings": g[g["round"] == 1]["reasoning"].nunique(),
+        })  # fmt: skip
+    return pd.DataFrame(rows)
+
+
 def seats_2_to_4(df: pd.DataFrame) -> pd.DataFrame:
     """Mean contribution of players 2-4 per round (the seats common to S1, S3 and the controls):
     removes the mechanical effect of seat 1 from the S1-vs-S3 comparison."""

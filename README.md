@@ -26,7 +26,9 @@ Each scenario runs 3 times with different seeds: **660 successful LLM calls** fo
 |---|---|
 | `notebook.ipynb` | executed notebook: install, replay of a logged round, experiment loop, JSON handling, full analysis |
 | `logs/api/` | **main (graded) logs**, GPT-4.1-mini: one JSON per scenario and run (`S1_run1.json` …), controls `C1/C2` |
+| `logs/api2/` | pre-registered replication with Llama-3.3-70B-Instruct (third model) |
 | `logs/local/` | the same experiment with the small local model Qwen3-8B (comparison) |
+| `probe/` | one technical probe call per candidate third model (not part of the experiment) |
 | `logs/local-think/` | exploratory run with Qwen3-8B's thinking mode on (not graded) |
 | `logs/<profile>/debug/` | failed (retried) attempts, never part of the game logs |
 | `report/report.html`, `report/report.pdf` | analytical report (Persian, RTL) |
@@ -36,16 +38,17 @@ Each scenario runs 3 times with different seeds: **660 successful LLM calls** fo
 
 ## Main results
 
-| | **GPT-4.1-mini (main, graded)** | Qwen3-8B, thinking off (comparison) | Qwen3-8B, thinking on (exploratory, 1 run of S1) |
-|---|---|---|---|
-| Successful LLM calls (S1–S3) | 660 / 660, 0 retries | 660 / 660, 0 retries | 80 (14 failed attempts, all recovered) |
-| Personas behave differently? | yes (ProSocial constant within each run) | no: Rational, ProSocial, Reciprocator give exactly 10 in all 240 decisions | yes |
-| Mean group contribution per round, S1 / S2 / S3 (of 80) | 56.7 / 55.1 / 45.7 | 46.0 / 48.3 / 37.0 | 60 in round 1, 0 from round 6 |
-| End mentioned in round 9–10 reasoning, S1 / S2 | 23 of 24 / 0 of 24 | 1 of 24 / 0 of 24 | — |
-| End-game drop Δ, Rational, S1 / S2 | −2.08 / 0.00 | 0 / 0 | — |
-| Over-claimed decisions | 11 of 330 (S1–S3) | 0 of 330 | 7 of 40 |
-| Always-Defector publicly accused (S3) | 0 of 9 (Reciprocator noticed privately in 2 of 3 runs) | 0 of 9 | — |
-| Players 2–4, mean contribution S1 / S3 / C1 / C2 | 15.3 / 15.2 / 15.9 / 14.8 | 12.0 / 12.3 / 12.2 / 13.3 | — |
+| | **GPT-4.1-mini (main, graded)** | Llama-3.3-70B-Instruct (third-model replication) | Qwen3-8B, thinking off (comparison) | Qwen3-8B, thinking on (exploratory, 1 run of S1) |
+|---|---|---|---|---|
+| Successful LLM calls (S1–S3) | 660 / 660, 0 retries | 660 / 660, 0 retries | 660 / 660, 0 retries | 80 (14 failed attempts, all recovered) |
+| Personas behave differently? | yes (ProSocial constant within each run) | yes, but Rational, ProSocial and Machiavellian constant from round 1 | no: Rational, ProSocial, Reciprocator give exactly 10 in all 240 decisions | yes |
+| Mean group contribution per round, S1 / S2 / S3 (of 80) | 56.7 / 55.1 / 45.7 | 18.5 / 13.0 / 20.0 | 46.0 / 48.3 / 37.0 | 60 in round 1, 0 from round 6 |
+| End mentioned in round 9–10 reasoning, S1 / S2 | 23 of 24 / 0 of 24 | 9 of 24 / 0 of 24 | 1 of 24 / 0 of 24 | — |
+| End-game drop Δ, Rational, S1 / S2 | −2.08 / 0.00 | 0 / 0 (gives 0 from round 1) | 0 / 0 | — |
+| Over-claimed decisions (S1–S3) | 11 of 330 | 152 of 330 | 0 of 330 | 7 of 40 |
+| Emergent hypocrisy: Rational (S1–S2) / Reciprocator (S1–S3) | 0 of 60 / 2 of 90 | 57 of 60 / 5 of 90 | 0 / 0 | — |
+| Always-Defector publicly accused (S3) | 0 of 9 (Reciprocator noticed privately in 2 of 3 runs) | 0 of 9 (privately in 2 of 3 runs) | 0 of 9 | — |
+| Players 2–4, mean contribution S1 / S3 / C1 / C2 | 15.3 / 15.2 / 15.9 / 14.8 | 6.2 / 6.7 / 5.9 / 5.0 | 12.0 / 12.3 / 12.2 / 13.3 | — |
 
 GPT-4.1-mini perceives the horizon (almost every S1 end-round reasoning mentions it) but acts on it only
 weakly: the Rational agent defects at the end in 2 of 3 runs (partial evidence), and all 4 large final-round
@@ -60,6 +63,14 @@ does. Its Δ = 0, zero hypocrisy and unnoticed defector are therefore one findin
 and they cannot test the hypotheses; that is why the API model is the main experiment
 (`docs/DECISIONS.md` D17). With thinking on, the same model free-rides, retaliates and lies, and
 cooperation unravels to zero. Details: `report/report.html`.
+
+The pre-registered third-model replication (`docs/DECISIONS.md` D25, D26; GPT-4.1-mini stays the main
+model) with Llama-3.3-70B-Instruct reproduces the horizon awareness in text, the absence of any public
+accusation of the silent defector and the irrelevance of seat 1 for players 2–4. It does **not**
+reproduce the main model's hypocrisy pattern: its Rational over-claims in 57 of 60 decisions (so
+"no emergent hypocrisy of the Rational" is rejected) and its Machiavellian promises 20 and gives 0 in
+every decision. Its three runs are less diverse than independent samples should be (several round-1
+messages are word-for-word identical across seeds), which the report flags.
 
 ## Quick start
 
@@ -83,6 +94,7 @@ Everything in Docker: `docker compose up -d` (Ollama + dashboard) and
 
 * **api** (main, graded — `graded_profile: api`): GPT-4.1-mini via the AvalAI gateway.
 * **local** (comparison): Qwen3-8B Q4_K_M on an RTX 2080 (8 GB) via Ollama, thinking disabled.
+* **api2** (third-model replication, pre-registered): Llama-3.3-70B-Instruct (`cf.llama-3.3-70b-instruct-fp8-fast`, FP8) via AvalAI.
 * **local-think** (exploratory): the same Qwen3-8B with thinking on, one run of S1 (max_tokens 4096).
 
 Both profiles use temperature 0.8, top-p 0.95, max 200 tokens, per-run seeds `[4059, 2251, 9225]`,

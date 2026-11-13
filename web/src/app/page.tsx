@@ -73,6 +73,11 @@ export default async function Overview() {
           <span>
             Main model <strong className="text-ink">{analysis.model_label}</strong>
           </span>
+          {index.api2 && profile !== "api2" && (
+            <span>
+              Replicated with <strong className="text-ink">{index.api2.model_label}</strong>
+            </span>
+          )}
           {index.local && profile !== "local" && (
             <span>
               Compared with <strong className="text-ink">{index.local.model_label}</strong>

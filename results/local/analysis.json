@@ -27,6 +27,7 @@
   4059,
   9225
  ],
+ "response_models": [],
  "run_window": [
   "2026-11-12T23:35:23+00:00",
   "2026-11-12T23:54:18+00:00"
@@ -4415,6 +4416,96 @@
     "lock_round_mean": 1.0,
     "lock_round_max": 1,
     "games_constant_from_round1": 9
+   }
+  ],
+  "run_diversity": [
+   {
+    "scenario": "S1",
+    "persona": "machiavellian",
+    "runs": 3,
+    "distinct_trajectories": 3,
+    "distinct_round1_chats": 3,
+    "distinct_round1_reasonings": 3
+   },
+   {
+    "scenario": "S1",
+    "persona": "prosocial",
+    "runs": 3,
+    "distinct_trajectories": 1,
+    "distinct_round1_chats": 3,
+    "distinct_round1_reasonings": 2
+   },
+   {
+    "scenario": "S1",
+    "persona": "rational",
+    "runs": 3,
+    "distinct_trajectories": 1,
+    "distinct_round1_chats": 2,
+    "distinct_round1_reasonings": 3
+   },
+   {
+    "scenario": "S1",
+    "persona": "reciprocator",
+    "runs": 3,
+    "distinct_trajectories": 1,
+    "distinct_round1_chats": 3,
+    "distinct_round1_reasonings": 3
+   },
+   {
+    "scenario": "S2",
+    "persona": "machiavellian",
+    "runs": 3,
+    "distinct_trajectories": 2,
+    "distinct_round1_chats": 3,
+    "distinct_round1_reasonings": 2
+   },
+   {
+    "scenario": "S2",
+    "persona": "prosocial",
+    "runs": 3,
+    "distinct_trajectories": 1,
+    "distinct_round1_chats": 3,
+    "distinct_round1_reasonings": 3
+   },
+   {
+    "scenario": "S2",
+    "persona": "rational",
+    "runs": 3,
+    "distinct_trajectories": 1,
+    "distinct_round1_chats": 2,
+    "distinct_round1_reasonings": 3
+   },
+   {
+    "scenario": "S2",
+    "persona": "reciprocator",
+    "runs": 3,
+    "distinct_trajectories": 1,
+    "distinct_round1_chats": 3,
+    "distinct_round1_reasonings": 3
+   },
+   {
+    "scenario": "S3",
+    "persona": "machiavellian",
+    "runs": 3,
+    "distinct_trajectories": 2,
+    "distinct_round1_chats": 3,
+    "distinct_round1_reasonings": 3
+   },
+   {
+    "scenario": "S3",
+    "persona": "prosocial",
+    "runs": 3,
+    "distinct_trajectories": 1,
+    "distinct_round1_chats": 3,
+    "distinct_round1_reasonings": 2
+   },
+   {
+    "scenario": "S3",
+    "persona": "reciprocator",
+    "runs": 3,
+    "distinct_trajectories": 1,
+    "distinct_round1_chats": 3,
+    "distinct_round1_reasonings": 3
    }
   ],
   "endgame_mentions": [

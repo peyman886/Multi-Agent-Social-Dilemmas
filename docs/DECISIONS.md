@@ -210,3 +210,17 @@ their logs stay valid.
 Difference to the earlier runs, stated for completeness: `api2` runs with the validator that includes
 the D16 fix (a sentence-final "0." counts as a stated number). This only decides whether a reply is
 retried; prompts, schemas sent to the model, sampling and retry limits are unchanged.
+
+**D27 — Outcome of the third-model replication; main model unchanged (as pre-registered in D25).**
+`api2` ran 2026-11-13 14:12–14:39 UTC: 660/660 graded calls, 0 failed attempts, prompt fingerprint
+`bcdb1be6b0ba6e32` (same as `api` and `local`), identical generation and run seeds, every one of the 1,020
+per-call seeds matching the derivation, returned model ID = requested alias in every call. Replicated:
+horizon awareness in text (H1d), no public accusation of the silent defector, private notice by the
+Reciprocator, seat 1 irrelevant for players 2–4, ProSocial constant. Not replicated / contradicted:
+the Rational over-claims in 57 of 60 decisions (the main model's "no emergent hypocrisy of the
+Rational" is rejected; H2b holds for this model), and the Machiavellian breaks its promise in every
+decision, so the "large betrayals only in bot-seat games / only in the last round" pattern does not
+replicate. The Rational's end-game drop is not testable (it gives 0 from round 1). Added a
+`run_diversity` table after seeing that several round-1 messages are identical across the three seeds
+(4 of 11 scenario × persona cells vs 0 of 11 for GPT-4.1-mini); it is reported as a caveat about this
+deployment, and no setting was changed. GPT-4.1-mini remains the main model.

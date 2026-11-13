@@ -27,6 +27,34 @@
   ],
   "graded": true
  },
+ "api2": {
+  "model_label": "Llama-3.3-70B-Instruct (FP8, AvalAI API)",
+  "scenarios": [
+   "C1",
+   "C2",
+   "S1",
+   "S2",
+   "S3"
+  ],
+  "runs": [
+   "C1_run1",
+   "C1_run2",
+   "C1_run3",
+   "C2_run1",
+   "C2_run2",
+   "C2_run3",
+   "S1_run1",
+   "S1_run2",
+   "S1_run3",
+   "S2_run1",
+   "S2_run2",
+   "S2_run3",
+   "S3_run1",
+   "S3_run2",
+   "S3_run3"
+  ],
+  "graded": false
+ },
  "local": {
   "model_label": "Qwen3-8B (Q4_K_M, local GPU, thinking off)",
   "scenarios": [

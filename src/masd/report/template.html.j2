@@ -122,6 +122,7 @@
   <strong class="t">مدل اصلی و مدل مقایسه</strong>
   آزمایش اصلی این گزارش با {{ en(main.model_label) }} است. کل آزمایش با همان پرامپت‌ها، seedها و تنظیمات، یک بار هم با {{ en(small.model_label if small else "—") }} روی GPU لپ‌تاپ اجرا شد
   و در بخش ۷ به‌عنوان «مقایسه با مدل کوچک محلی» آمده است (دلیل انتخاب مدل اصلی در بخش ۲٫۴).
+  {%- if third %} یک تکرار کامل و از پیش ثبت‌شده با {{ en(third.model_label) }} هم در بخش ۸ آمده است؛ این تکرار مدل اصلی را تغییر نمی‌دهد.{% endif %}
 </div>
 
 <h3>فهرست</h3>
@@ -133,8 +134,9 @@
   <div>۵. <a href="#hypocrisy">شاخص نفاق (۴٫۲)</a></div>
   <div>۶. <a href="#defector">مواجهه با عامل قانون‌محور (۴٫۳)</a></div>
   <div>۷. <a href="#comparison">مقایسه: مدل کوچک محلی و اجرای thinking</a></div>
-  <div>۸. <a href="#limits">محدودیت‌ها</a></div>
-  <div>۹. <a href="#appendix">پیوست: پرامپت‌ها و منابع</a></div>
+  <div>۸. <a href="#third">تکرار با مدل سوم</a></div>
+  <div>۹. <a href="#limits">محدودیت‌ها</a></div>
+  <div>۱۰. <a href="#appendix">پیوست: پرامپت‌ها و منابع</a></div>
 </div>
 
 {% include "sections/summary.html.j2" %}
@@ -144,6 +146,7 @@
 {% include "sections/hypocrisy.html.j2" %}
 {% include "sections/defector.html.j2" %}
 {% include "sections/comparison.html.j2" %}
+{% if third %}{% include "sections/third.html.j2" %}{% endif %}
 {% include "sections/limits.html.j2" %}
 {% include "sections/appendix.html.j2" %}
 

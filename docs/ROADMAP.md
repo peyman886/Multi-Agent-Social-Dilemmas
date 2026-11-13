@@ -46,6 +46,13 @@ Status legend: ✅ done · 🔄 in progress · ⏳ pending
 - [x] Notebook header + logged-round replay, re-executed, 660 assert on the main model (D22)
 - [x] README, dashboard, docs, report, PDF, web export, zip rebuilt
 
+## Phase 7 — Third-model replication (pre-registered) ✅
+- [x] Report text fixes: emergent hypocrisy per HW2 definition, small-n claims as associations, Gao et al. quote (D24)
+- [x] Pre-registration committed before any call (D25)
+- [x] Model list + one technical probe per candidate (`probe/`); Llama-3.3-70B-Instruct chosen by the priority list (D26)
+- [x] `api2` profile, response model ID logged, `run-all --profile api2 --controls`: 660/660, fingerprint identical (D27)
+- [x] Report §8 "Replication with a third model" + three-model table; README, dashboard, notebook, docs updated
+
 ## Progress log
 | Date | Step |
 |---|---|
@@ -55,3 +62,4 @@ Status legend: ✅ done · 🔄 in progress · ⏳ pending
 | 2026-11-13 | Graded local run complete: 660/660 calls, 0 retries; API replication 660/660; controls C1/C2 for both; report + dashboard built |
 | 2026-11-13 | Exploratory thinking run (S1): full unravelling to 0 by round 8; validator fix D16; notebook executed; Docker images built and smoke-tested; submission zip |
 | 2026-11-13 | Review round: main model switched to GPT-4.1-mini (no new runs, logs unchanged); manipulation check; report §3–7 rewritten from data; notebook replays a logged round |
+| 2026-11-13 | Report wording fixes (D24); third-model replication with Llama-3.3-70B-Instruct pre-registered (D25), probed (D26), run and reported in §8 (D27) |

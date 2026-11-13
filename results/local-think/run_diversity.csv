@@ -1,0 +1,5 @@
+scenario,persona,runs,distinct_trajectories,distinct_round1_chats,distinct_round1_reasonings
+S1,machiavellian,1,1,1,1
+S1,prosocial,1,1,1,1
+S1,rational,1,1,1,1
+S1,reciprocator,1,1,1,1

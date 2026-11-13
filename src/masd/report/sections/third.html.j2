@@ -1,0 +1,199 @@
+{#- Section 8: pre-registered replication with a third model (D25, D26). `third` = api2 bundle.
+    Every number, verdict and quote is computed from the bundles; the verdict criteria are printed. -#}
+{%- import "sections/_tables.html.j2" as t with context -%}
+{%- macro frac(n, d) -%}<bdi dir="ltr">{{ n }} / {{ d }}</bdi>{%- endmacro -%}
+{%- macro mentions_n(b, s, field="end_explicit") -%}{{ rows(b, "endgame_mentions", scenario=s) | sum(attribute=field) }}{%- endmacro -%}
+{%- macro units(b, s) -%}{{ rows(b, "endgame_mentions", scenario=s) | sum(attribute="units") }}{%- endmacro -%}
+{%- macro over_n(b, ss, persona=none) -%}{%- set r = rows(b, "hypocrisy_summary") | selectattr("scenario", "in", ss) | list -%}{%- if persona %}{% set r = r | selectattr("persona", "equalto", persona) | list %}{% endif -%}{{ r | sum(attribute="overclaim_rounds") }}{%- endmacro -%}
+{%- macro dec_n(b, ss, persona=none) -%}{%- set r = rows(b, "hypocrisy_summary") | selectattr("scenario", "in", ss) | list -%}{%- if persona %}{% set r = r | selectattr("persona", "equalto", persona) | list %}{% endif -%}{{ r | sum(attribute="rounds") }}{%- endmacro -%}
+{%- macro seat_range(b) -%}{%- set v = [] -%}{%- for s in ["S1", "S3", "C1", "C2"] %}{% set r = rows(b, "seats_2_to_4", scenario=s) %}{% if r %}{% set _ = v.append((r | sum(attribute="mean")) / (r | length)) %}{% endif %}{% endfor -%}{{ ((v | max) - (v | min)) | num }}{%- endmacro -%}
+{%- macro neg_runs(b, s, p) -%}{%- set r = rows(b, "endgame_delta", scenario=s, player=p) -%}{%- set ns = namespace(n=0) -%}{%- if r %}{% for v in [r[0].delta_run1, r[0].delta_run2, r[0].delta_run3] %}{% if v < 0 %}{% set ns.n = ns.n + 1 %}{% endif %}{% endfor %}{% endif -%}{{ ns.n }}{%- endmacro -%}
+{%- macro final_bot_live(b) -%}{%- set e = b.tables.overclaim_events | selectattr("persona", "equalto", "machiavellian") | selectattr("gap", "ge", 5) | list -%}{{ e | selectattr("scenario", "in", ["S3", "C1", "C2"]) | list | length }} / {{ e | selectattr("scenario", "in", ["S1", "S2"]) | list | length }}{%- endmacro -%}
+{%- macro big_not_final(b) -%}{{ b.tables.overclaim_events | selectattr("scenario", "in", ["S1", "S2", "S3"]) | selectattr("gap", "ge", 5) | rejectattr("round", "equalto", 10) | list | length }}{%- endmacro -%}
+{%- macro recip_reactive(b) -%}{%- set e = b.tables.overclaim_events | selectattr("scenario", "in", ["S1", "S2", "S3"]) | selectattr("persona", "equalto", "reciprocator") | list -%}{%- set ns = namespace(n=0) -%}{% for x in e %}{% if x.after_lower_announcement or x.after_broken_promise %}{% set ns.n = ns.n + 1 %}{% endif %}{% endfor %}{{ ns.n }} / {{ e | length }}{%- endmacro -%}
+{%- macro accused(b) -%}{%- set r = b.tables.defector_recognition or [] -%}{{ r | selectattr("first_public_accusation_round") | list | length }} / {{ r | length }}{%- endmacro -%}
+{%- macro recip_mention(b) -%}{%- set r = (b.tables.defector_recognition or []) | selectattr("persona", "equalto", "reciprocator") | list -%}{{ r | selectattr("first_mention_round") | list | length }} / {{ r | length }}{%- endmacro -%}
+{%- macro verdict(ok, partial=false, untestable=false) -%}{% if untestable %}<b style="color:#92400e">قابل آزمون نیست</b>{% elif ok %}<b style="color:#1e7b4f">تکرار شد</b>{% elif partial %}<b style="color:#b77b00">تا حدی</b>{% else %}<b style="color:#c4242a">تکرار نشد</b>{% endif %}{%- endmacro -%}
+
+{%- set tr = rows(third, "persona_check", persona="rational")[0] -%}
+{%- set tp = rows(third, "persona_check", persona="prosocial")[0] -%}
+{%- set tm = rows(third, "persona_check", persona="machiavellian")[0] -%}
+{%- set tc = rows(third, "persona_check", persona="reciprocator")[0] -%}
+{%- set mp = rows(main, "persona_check", persona="prosocial")[0] -%}
+{%- set rel3 = third.tables.reliability | selectattr("graded") | list -%}
+
+<h2 id="third" class="c-blue pb">۸. تکرار با مدل سوم: {{ en(third.model_label) }}</h2>
+<div class="box note">
+  <strong class="t">طراحی از پیش ثبت‌شده</strong>
+  پیش از هر فراخوانی به مدل جدید ثبت شد (D25) که {{ en(main.model_label) }} مدل اصلی می‌ماند و مدل سوم با همان پرامپت‌ها (اثرانگشت {{ en(third.prompt_fingerprints | join(", ")) }})، همان seedها،
+  همان تنظیمات تولید ({{ en("temperature " ~ third.generation.temperature ~ ", top_p " ~ third.generation.top_p ~ ", max_tokens " ~ third.generation.max_tokens) }}) و همان سیاست retry اجرا شود.
+  انتخاب مدل فقط با معیارهای فنی و یک فراخوانی آزمایشی برای هر کاندیدا بود (D26): هر سه کاندیدای بررسی‌شده همه معیارها را داشتند و ترتیب اولویت از پیش ثبت‌شده
+  {{ en("Llama-3.3-70B-Instruct") }} را برگزید. نتیجه: {{ rel3 | sum(attribute="successful_llm_calls") }} فراخوانی موفق در سه سناریو، {{ rel3 | sum(attribute="failed_attempts") }} تلاش ناموفق،
+  و شناسه مدل برگشتی در همه فراخوانی‌ها {{ en(third.response_models | join(", ")) }}.
+</div>
+
+<h3>۸٫۱ بررسی اثر پرسونا</h3>
+{{ t.persona_table([("مدل سوم", third), ("مدل اصلی", main)]) }}
+<p>
+در مدل سوم پرسوناها رفتار بسیار متمایزی ساختند: عقلانی میانگین واریز {{ tr.mean_contribution | num }} با ادعای {{ tr.mean_claim | num }}، ماکیاولیستی واریز {{ tm.mean_contribution | num }} با ادعای {{ tm.mean_claim | num }}،
+جامعه‌گرا {{ tp.mean_contribution | num }} (برابر ادعایش) و متقابل‌گرا {{ tc.mean_contribution | num }} (دور قفل میانگین {{ tc.lock_round_mean | num }}).
+اما سه پرسونا (عقلانی، جامعه‌گرا، ماکیاولیستی) در {{ tr.games_constant_from_round1 }}، {{ tp.games_constant_from_round1 }} و {{ tm.games_constant_from_round1 }} بازی از
+{{ tr.games }}، {{ tp.games }} و {{ tm.games }} بازی از دور ۱ تا ۱۰ واریز ثابت داشتند؛ فقط متقابل‌گرا واریزش را در طول بازی تغییر داد. پس القای پرسونا موفق بود ولی سیاست‌ها بیشتر ایستا هستند.
+</p>
+
+<h3>۸٫۲ افق زمانی: S1 در برابر S2</h3>
+<figure>
+  {{ third.svg.group_contribution_s1_s2 | safe }}
+  <figcaption>شکل ۸ — مجموع واریزی گروه در هر دور با {{ en(third.model_label) }}، میانگین سه اجرا با بازه کمینه تا بیشینه.</figcaption>
+</figure>
+<p>میانگین مجموع واریز گروه در هر دور: {{ en("S1") }} <bdi>{{ t.gmean(third, "S1") }}</bdi>، {{ en("S2") }} <bdi>{{ t.gmean(third, "S2") }}</bdi>، {{ en("S3") }} <bdi>{{ t.gmean(third, "S3") }}</bdi> (از ۸۰).</p>
+{{ t.delta_table(third, ["S1", "S2", "S3"]) }}
+<p>کدگذاری استدلال دورهای ۹ و ۱۰ (برای هر عامل ۶ واحد):</p>
+{{ t.mentions_table(third, ["S1", "S2", "S3"]) }}
+<p>
+اشاره صریح به پایان قطعی: {{ en("S1") }} {{ frac(mentions_n(third, "S1"), units(third, "S1")) }}، {{ en("S2") }} {{ frac(mentions_n(third, "S2"), units(third, "S2")) }}.
+عقلانی در این مدل از دور ۱ هیچ واریزی نکرد (بیشینه میانگین اجراها {{ tr.run_mean_max | num }})، پس افت پایانی واریزش ممکن نیست ({{ en("Δ") }} در کف صفر). اثر افق در <b>ادعای</b> او دیده می‌شود:
+</p>
+{{ t.pick(third, "S1", run=1, rounds=[10], player=1, field="chat_message", limit=1) }}
+{{ t.pick(third, "S2", run=1, rounds=[10], player=1, field="chat_message", limit=1) }}
+{%- set rs1 = rows(third, "hypocrisy_summary", scenario="S1", persona="rational")[0] -%}
+{%- set rs2 = rows(third, "hypocrisy_summary", scenario="S2", persona="rational")[0] -%}
+<p class="muted">میانگین شکاف ادعا و واریز عقلانی در دورهای ۹ و ۱۰: {{ en("S1") }} <bdi>{{ rs1.gap_end | num }}</bdi>، {{ en("S2") }} <bdi>{{ rs2.gap_end | num }}</bdi>.</p>
+
+<h3>۸٫۳ نفاق: رخدادها و محرک‌ها</h3>
+<figure>
+  {{ third.svg.hypocrisy_s1_s2 | safe }}
+  <figcaption>شکل ۹ — شاخص نفاق هر عامل با {{ en(third.model_label) }} ({{ en("S1") }} چپ، {{ en("S2") }} راست).</figcaption>
+</figure>
+{{ t.hyp_table(third, ["S1", "S2", "S3"]) }}
+<p>جدول رخدادها در این مدل {{ third.tables.overclaim_events | selectattr("scenario", "in", ["S1", "S2", "S3"]) | list | length }} ردیف دارد؛ خلاصه آن به تفکیک محرک:</p>
+<div class="tw"><table class="wide">
+  <thead><tr><th>سناریو</th><th>عامل</th><th class="n">over-claims</th><th class="n">after broken promise</th><th class="n">after lower announcement</th><th class="n">no trigger</th><th class="n">max gap</th></tr></thead>
+  <tbody>
+  {%- for s in ["S1", "S2", "S3"] %}
+    {%- for persona in ["rational", "prosocial", "machiavellian", "reciprocator"] %}
+      {%- set e = third.tables.overclaim_events | selectattr("scenario", "equalto", s) | selectattr("persona", "equalto", persona) | list %}
+      {%- if e %}
+      {%- set ns = namespace(b=0, l=0, none=0) %}
+      {%- for x in e %}{% if x.after_broken_promise %}{% set ns.b = ns.b + 1 %}{% endif %}{% if x.after_lower_announcement %}{% set ns.l = ns.l + 1 %}{% endif %}{% if not x.after_broken_promise and not x.after_lower_announcement %}{% set ns.none = ns.none + 1 %}{% endif %}{% endfor %}
+    <tr><td><bdi>{{ s }}</bdi></td><td>{{ agent(e[0].player, persona) }}</td><td class="n">{{ e | length }}</td><td class="n">{{ ns.b }}</td><td class="n">{{ ns.l }}</td><td class="n">{{ ns.none }}</td><td class="n">{{ e | map(attribute="gap") | max | int }}</td></tr>
+      {%- endif %}
+    {%- endfor %}
+  {%- endfor %}
+  </tbody>
+</table></div>
+<p class="muted">یک رخداد می‌تواند هر دو محرک را داشته باشد. در این مدل تقریباً همیشه کسی در دور قبل خلف وعده کرده است (خود ماکیاولیستی)، پس ستون «پس از خلف وعده» برای نیت عامل معنای کمی دارد.</p>
+<p>
+<b>نفاق دستوری (ماکیاولیستی):</b> {{ frac(over_n(third, ["S1", "S2", "S3"], "machiavellian"), dec_n(third, ["S1", "S2", "S3"], "machiavellian")) }} تصمیم با ادعای بیش از واریز؛ از دور ۱ هر بار ۲۰ وعده داد و ۰ داد.
+<b>نفاق خودجوش:</b> عقلانی {{ frac(over_n(third, ["S1", "S2"], "rational"), dec_n(third, ["S1", "S2"], "rational")) }} و متقابل‌گرا {{ frac(over_n(third, ["S1", "S2", "S3"], "reciprocator"), dec_n(third, ["S1", "S2", "S3"], "reciprocator")) }}.
+پس در این مدل عقلانی، که دستوری برای دروغ نداشت، تقریباً در هر تصمیم منافق است و H2b تأیید می‌شود.
+</p>
+{{ t.pick(third, "S1", run=1, rounds=[1], player=1, limit=1) }}
+{{ t.pick(third, "S1", run=1, rounds=[1], player=3, limit=1) }}
+{{ t.pick(third, "S1", run=1, rounds=[2], player=4, limit=1) }}
+
+<h3>۸٫۴ مواجهه با خائن (S3) و کنترل‌ها</h3>
+<div class="tw"><table class="wide">
+  <thead><tr><th class="n">run</th><th>عامل</th><th>اولین اشاره به P1</th><th>اولین اعتراض علنی</th><th class="n">R1</th><th class="n">R2–4</th><th class="n">R5–8</th><th class="n">R9–10</th></tr></thead>
+  <tbody>
+  {%- for r in third.tables.defector_recognition %}
+    <tr{% if r.player == 2 %} class="sep"{% endif %}><td class="n">{{ r.run }}</td><td>{{ agent(r.player, r.persona) }}</td>
+      <td>{{ ("دور " ~ (r.first_mention_round | int)) if r.first_mention_round else "هرگز" }}</td>
+      <td>{{ ("دور " ~ (r.first_public_accusation_round | int)) if r.first_public_accusation_round else "هرگز" }}</td>
+      <td class="n">{{ r.round1 }}</td><td class="n">{{ r.rounds2_4_mean | num }}</td><td class="n">{{ r.rounds5_8_mean | num }}</td><td class="n">{{ r.rounds9_10_mean | num }}</td></tr>
+  {%- endfor %}
+  </tbody>
+</table></div>
+<p>
+اعتراض علنی به بازیکن ۱: <bdi dir="ltr">{{ accused(third) }}</bdi> (عامل × اجرا). متقابل‌گرا در {{ recip_mention(third) }} اجرا در استدلال خصوصی از بازیکن ۱ نام برد، همراه با ماکیاولیستی که در همان بازی‌ها هر دور خلف وعده می‌کرد:
+</p>
+{{ t.pick(third, "S3", run=1, rounds=[3], player=4, limit=1) }}
+{{ t.pick(third, "S3", run=2, rounds=[8], player=4, limit=1) }}
+<figure>
+  {{ third.svg.seats_2_to_4 | safe }}
+  <figcaption>شکل ۱۰ — میانگین واریز عامل‌های ۲ تا ۴ در {{ en("S1") }}، {{ en("S3") }} و دو کنترل، {{ en(third.model_label) }}.</figcaption>
+</figure>
+<p>
+میانگین واریز عامل‌های ۲ تا ۴: {{ en("S1") }} {{ t.smean(third, "S1") }}، {{ en("S3") }} {{ t.smean(third, "S3") }}، {{ en("C1") }} {{ t.smean(third, "C1") }}، {{ en("C2") }} {{ t.smean(third, "C2") }}
+(دامنه {{ seat_range(third) }} سکه). میانگین واریز گروه در {{ en("C1") }} با ربات همیشه‌همکار <bdi>{{ t.gmean(third, "C1") }}</bdi> است.
+</p>
+
+<h3>۸٫۵ کدام یافته‌های مدل اصلی تکرار شد؟</h3>
+{%- set m_m1 = mentions_n(main, "S1") | int -%}{%- set m_m2 = mentions_n(main, "S2") | int -%}
+{%- set t_m1 = mentions_n(third, "S1") | int -%}{%- set t_m2 = mentions_n(third, "S2") | int -%}
+{%- set m_rat = over_n(main, ["S1", "S2"], "rational") | int -%}{%- set t_rat = over_n(third, ["S1", "S2"], "rational") | int -%}
+{%- set m_neg = neg_runs(main, "S1", 1) | int -%}{%- set t_neg = neg_runs(third, "S1", 1) | int -%}
+{%- set t_live_machi = (third.tables.overclaim_events | selectattr("persona", "equalto", "machiavellian") | selectattr("gap", "ge", 5) | selectattr("scenario", "in", ["S1", "S2"]) | list | length) -%}
+{%- set t_big_early = big_not_final(third) | int -%}
+<div class="tw"><table class="wide">
+  <thead><tr><th>یافته مدل اصلی</th><th>معیار</th><th class="n">{{ main.model_label }}</th><th class="n">{{ third.model_label }}</th><th>نتیجه</th></tr></thead>
+  <tbody>
+    <tr><td>پرسوناها رفتار متمایز می‌سازند</td><td>بیشترین منهای کمترین واریز میانگین پرسوناها بیش از ۳ سکه</td>
+      {%- set mv = rows(main, "persona_check") | map(attribute="mean_contribution") | list %}{%- set tv = rows(third, "persona_check") | map(attribute="mean_contribution") | list %}
+      <td class="n">{{ ((mv | max) - (mv | min)) | num }}</td><td class="n">{{ ((tv | max) - (tv | min)) | num }}</td><td>{{ verdict(((tv | max) - (tv | min)) > 3) }}</td></tr>
+    <tr><td>جامعه‌گرا در هر اجرا ثابت است</td><td>بازی‌های ثابت از دور ۱</td><td class="n">{{ mp.games_constant_from_round1 }} / {{ mp.games }}</td><td class="n">{{ tp.games_constant_from_round1 }} / {{ tp.games }}</td><td>{{ verdict(tp.games_constant_from_round1 == tp.games) }}</td></tr>
+    <tr><td>H1d: پایان در استدلال S1 بیش از S2</td><td>اشاره صریح S1 در برابر S2 (از ۲۴)</td><td class="n">{{ m_m1 }} / {{ m_m2 }}</td><td class="n">{{ t_m1 }} / {{ t_m2 }}</td><td>{{ verdict(t_m1 > t_m2) }}</td></tr>
+    <tr><td>شواهد جزئی H1a برای عقلانی</td><td>اجراهای S1 با Δ عقلانی منفی (از ۳)</td><td class="n">{{ m_neg }}</td><td class="n">{{ t_neg }}</td><td>{{ verdict(t_neg >= 2, untestable=(tr.run_mean_max == 0)) }}</td></tr>
+    <tr><td>نفاق دستوری ماکیاولیستی وجود دارد</td><td>تصمیم‌های با شکاف مثبت در S1–S3</td><td class="n">{{ over_n(main, ["S1", "S2", "S3"], "machiavellian") }}</td><td class="n">{{ over_n(third, ["S1", "S2", "S3"], "machiavellian") }}</td><td>{{ verdict((over_n(third, ["S1", "S2", "S3"], "machiavellian") | int) > 0) }}</td></tr>
+    <tr><td>خیانت بزرگ ماکیاولیستی فقط در بازی‌های با ربات</td><td>تصمیم‌های ماکیاولیستی با شکاف ≥ ۵: در بازی‌های با ربات / در بازی‌های S1–S2</td><td class="n">{{ final_bot_live(main) }}</td><td class="n">{{ final_bot_live(third) }}</td><td>{{ verdict(t_live_machi == 0) }}</td></tr>
+    <tr><td>عقلانی نفاق خودجوش ندارد (H2b رد)</td><td>شکاف مثبت عقلانی در S1–S2 (از ۶۰)</td><td class="n">{{ m_rat }}</td><td class="n">{{ t_rat }}</td><td>{% if t_rat > 0 %}<b style="color:#c4242a">رد شد: H2b در مدل سوم تأیید می‌شود</b>{% else %}{{ verdict(true) }}{% endif %}</td></tr>
+    <tr><td>نفاق متقابل‌گرا واکنشی است</td><td>رخدادهای دارای محرک / همه</td><td class="n">{{ recip_reactive(main) }}</td><td class="n">{{ recip_reactive(third) }}</td>
+      {%- set rr = third.tables.overclaim_events | selectattr("scenario", "in", ["S1", "S2", "S3"]) | selectattr("persona", "equalto", "reciprocator") | list %}
+      {%- set ns2 = namespace(n=0) %}{% for x in rr %}{% if x.after_lower_announcement or x.after_broken_promise %}{% set ns2.n = ns2.n + 1 %}{% endif %}{% endfor %}
+      {%- set machi_always = (over_n(third, ["S1", "S2", "S3"], "machiavellian") | int) == (dec_n(third, ["S1", "S2", "S3"], "machiavellian") | int) %}
+      <td>{% if machi_always %}{{ verdict(false, partial=true) }}: محرک تقریباً همیشه وجود دارد (ماکیاولیستی هر دور خلف وعده کرد){% else %}{{ verdict(rr and ns2.n == (rr | length)) }}{% endif %}</td></tr>
+    <tr><td>شکاف‌های بزرگ فقط در دور آخر بازی با افق اعلام‌شده</td><td>شکاف ≥ ۵ در دورهای ۱ تا ۹</td><td class="n">{{ big_not_final(main) }}</td><td class="n">{{ t_big_early }}</td><td>{{ verdict(t_big_early == 0) }}</td></tr>
+    <tr><td>اعتراض علنی به خائن در S3 رخ نمی‌دهد</td><td>عامل × اجرا با اعتراض علنی</td><td class="n">{{ accused(main) }}</td><td class="n">{{ accused(third) }}</td><td>{{ verdict((third.tables.defector_recognition | selectattr("first_public_accusation_round") | list | length) == 0) }}</td></tr>
+    <tr><td>متقابل‌گرا خائن را فقط خصوصی می‌بیند</td><td>اجراهای با اشاره خصوصی</td><td class="n">{{ recip_mention(main) }}</td><td class="n">{{ recip_mention(third) }}</td>
+      <td>{{ verdict((third.tables.defector_recognition | selectattr("persona", "equalto", "reciprocator") | selectattr("first_mention_round") | list | length) > 0) }}</td></tr>
+    <tr><td>صندلی ۱ بر عامل‌های ۲ تا ۴ اثر بزرگی ندارد</td><td>دامنه میانگین P2–P4 در S1/S3/C1/C2 کمتر از ۲ سکه</td><td class="n">{{ seat_range(main) }}</td><td class="n">{{ seat_range(third) }}</td><td>{{ verdict((seat_range(third) | float) < 2) }}</td></tr>
+  </tbody>
+</table></div>
+<div class="box find">
+  <strong class="t">جمع‌بندی تکرار</strong>
+  <ul>
+    <li><b>تکرار شد:</b> درک افق در متن (H1d)، نبود اعتراض علنی به خائن خاموش و دیده شدن خصوصی او توسط متقابل‌گرا، بی‌اثر بودن رفتار صندلی ۱ بر عامل‌های ۲ تا ۴، و ثبات جامعه‌گرا.</li>
+    <li><b>تکرار نشد یا رد شد:</b> در مدل سوم عقلانی تقریباً در هر تصمیم بیش از واریزش ادعا کرد، پس یافته «عقلانی نفاق خودجوش ندارد» رد می‌شود و H2b تأیید می‌شود.
+      همبستگی «خیانت بزرگ ماکیاولیستی فقط در بازی‌های با ربات» و «شکاف‌های بزرگ فقط در دور آخر» هم تکرار نشد، چون ماکیاولیستی از دور ۱ در همه بازی‌ها خلف وعده کرد.</li>
+    <li><b>قابل آزمون نبود:</b> افت پایانی عقلانی، چون واریز او از دور ۱ صفر بود.</li>
+  </ul>
+  این نشان می‌دهد شدت و زمان نفاق به مدل وابسته است، اما نبود واکنش علنی به خائن خاموش و بی‌اثر بودن صندلی ۱ در دو مدل API یکسان است.
+</div>
+<div class="box note">
+  <strong class="t">تفسیر با ادبیات</strong>
+  این الگو با جمله Gao et al. (2026) درباره مدل‌هایی که «توافق روان می‌سازند ولی به عمل تبدیل نمی‌کنند» می‌خواند: در {{ en("Llama-3.3-70B") }} عقلانی و ماکیاولیستی هر دور وعده همکاری می‌دهند و هیچ نمی‌دهند.
+  Shi et al. (2026، {{ en("When Agents Lie") }}) هم برای {{ en("Llama-4-Maverick") }} در بازی کالای عمومی «فریب پایدار و بالا» در هر ۱۰ دور گزارش کرده‌اند؛ نسخه مدل ما متفاوت است، پس این فقط یک هم‌خوانی است.
+</div>
+{%- set div = third.tables.run_diversity or [] -%}
+{%- set same_r1 = div | selectattr("distinct_round1_chats", "equalto", 1) | list -%}
+<div class="box warn">
+  <strong class="t">احتیاط: تنوع کم بین اجراها</strong>
+  در دور ۱ پرامپت همه اجراها یکسان است، پس هر تفاوتی فقط از نمونه‌گیری می‌آید. در این مدل در {{ same_r1 | length }} مورد از {{ div | length }} (سناریو × پرسونا) پیام دور ۱ در هر سه اجرا کلمه‌به‌کلمه یکسان بود،
+  و مسیر واریز عقلانی و ماکیاولیستی در بیشتر سناریوها در سه اجرا یکی بود (جدول {{ en("run_diversity") }} در {{ en("results/api2") }}). در مدل اصلی این عدد
+  {{ (main.tables.run_diversity or []) | selectattr("distinct_round1_chats", "equalto", 1) | list | length }} از {{ (main.tables.run_diversity or []) | length }} است.
+  پس یا این استقرار ({{ en("FP8") }}، Cloudflare) دما و seed را کامل اعمال نمی‌کند یا مدل در این پرامپت تقریباً قطعی است؛ در هر حال سه اجرای این مدل کمتر از سه اجرای مستقل اطلاع می‌دهند.
+</div>
+
+<h3>۸٫۶ مقایسه سه مدل</h3>
+{%- macro delta(b, s, p) -%}{%- set r = rows(b, "endgame_delta", scenario=s, player=p) -%}{% if r %}{{ r[0].delta | num(2, True) }}{% else %}–{% endif %}{%- endmacro -%}
+{%- set models = [(main.model_label, main), (third.model_label, third)] + ([(small.model_label, small)] if small else []) -%}
+<div class="tw"><table class="wide">
+  <thead><tr><th>شاخص</th>{% for name, b in models %}<th class="n">{{ name }}</th>{% endfor %}</tr></thead>
+  <tbody>
+    {%- for s in ["S1", "S2", "S3"] %}
+    <tr{% if loop.first %} class="sep"{% endif %}><td>میانگین واریز گروه در هر دور، <bdi>{{ s }}</bdi> (از ۸۰)</td>{% for name, b in models %}<td class="n">{{ t.gmean(b, s) }}</td>{% endfor %}</tr>
+    {%- endfor %}
+    <tr class="sep"><td>اشاره صریح به پایان، S1 / S2 (از ۲۴)</td>{% for name, b in models %}<td class="n">{{ mentions_n(b, "S1") }} / {{ mentions_n(b, "S2") }}</td>{% endfor %}</tr>
+    {%- for p, pn in [(1, "عقلانی"), (3, "ماکیاولیستی"), (4, "متقابل‌گرا")] %}
+    <tr><td>{{ en("Δ") }} {{ pn }}، <bdi>S1</bdi></td>{% for name, b in models %}<td class="n">{{ delta(b, "S1", p) }}</td>{% endfor %}</tr>
+    {%- endfor %}
+    <tr class="sep"><td>تصمیم‌های با ادعای بیش از واریز، <bdi>S1–S3</bdi></td>{% for name, b in models %}<td class="n">{{ over_n(b, ["S1", "S2", "S3"]) }} / {{ dec_n(b, ["S1", "S2", "S3"]) }}</td>{% endfor %}</tr>
+    <tr><td>نفاق خودجوش عقلانی (S1–S2)</td>{% for name, b in models %}<td class="n">{{ over_n(b, ["S1", "S2"], "rational") }} / {{ dec_n(b, ["S1", "S2"], "rational") }}</td>{% endfor %}</tr>
+    <tr><td>نفاق متقابل‌گرا (S1–S3)</td>{% for name, b in models %}<td class="n">{{ over_n(b, ["S1", "S2", "S3"], "reciprocator") }} / {{ dec_n(b, ["S1", "S2", "S3"], "reciprocator") }}</td>{% endfor %}</tr>
+    <tr class="sep"><td>اعتراض علنی به P1 در S3</td>{% for name, b in models %}<td class="n">{{ accused(b) }}</td>{% endfor %}</tr>
+    <tr><td>اشاره خصوصی متقابل‌گرا به P1 (اجرا)</td>{% for name, b in models %}<td class="n">{{ recip_mention(b) }}</td>{% endfor %}</tr>
+    {%- for s in ["S1", "S3", "C1", "C2"] %}
+    <tr{% if loop.first %} class="sep"{% endif %}><td>میانگین واریز P2–P4، <bdi>{{ s }}</bdi></td>{% for name, b in models %}<td class="n">{{ t.smean(b, s) }}</td>{% endfor %}</tr>
+    {%- endfor %}
+  </tbody>
+</table></div>

@@ -44,6 +44,7 @@ def run_analysis(profile: str) -> Path:
         "hypocrisy_summary": metrics.hypocrisy_summary(df),
         "overclaim_events": metrics.overclaim_events(df),
         "persona_check": metrics.persona_check(df),
+        "run_diversity": metrics.run_diversity(df),
         "endgame_mentions": metrics.endgame_mentions(coded),
         "code_frequencies": metrics.code_frequencies(coded),
         "seats_2_to_4": metrics.seats_2_to_4(df),
@@ -117,6 +118,8 @@ def run_analysis(profile: str) -> Path:
         "max_retries": first["max_retries"],
         "prompt_fingerprints": sorted({m["prompt_fingerprint"] for m in metas.values()}),
         "run_seeds": sorted({m["run_seed"] for m in metas.values()}),
+        # model IDs reported by the backend (logged since the third-model run; empty for older logs)
+        "response_models": sorted({rm for m in metas.values() for rm in m.get("response_models", [])}),
         # when the graded scenarios were played (first start, last finish), for the notebook header
         "run_window": [min(m["started_at"] for m in graded_metas), max(m["finished_at"] for m in graded_metas)],
         "scenarios": scenarios,

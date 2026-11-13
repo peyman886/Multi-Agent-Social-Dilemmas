@@ -1,16 +1,16 @@
-<h2 id="appendix" class="c-ink pb">۹. پیوست: پرامپت‌ها و منابع</h2>
+<h2 id="appendix" class="c-ink pb">۱۰. پیوست: پرامپت‌ها و منابع</h2>
 
-<h3>۹٫۱ پرامپت system کامل یک عامل (S1، بازیکن ۳)</h3>
+<h3>۱۰٫۱ پرامپت system کامل یک عامل (S1، بازیکن ۳)</h3>
 <pre class="prompt">{{ main.system_prompts.S1["3"] }}</pre>
 
-<h3>۹٫۲ چهار پرسونا</h3>
+<h3>۱۰٫۲ چهار پرسونا</h3>
 {%- for pid in ["1", "2", "3", "4"] %}
 {%- set text = main.system_prompts.S1[pid] %}
 <p><b>{{ persona_fa[["rational","prosocial","machiavellian","reciprocator"][loop.index0]] }}</b></p>
 <pre class="prompt">{{ text.split("About you (private, never revealed to other players):\n")[1] }}</pre>
 {%- endfor %}
 
-<h3>۹٫۳ ساختار فایل‌های تحویلی</h3>
+<h3>۱۰٫۳ ساختار فایل‌های تحویلی</h3>
 <table class="files">
   <tbody>
     <tr><td>notebook.ipynb</td><td>نوت‌بوک اجراشده: نصب، بازپخش یک دور ثبت‌شده، حلقه آزمایش، کار با JSON و کل تحلیل</td></tr>
@@ -25,7 +25,7 @@
   </tbody>
 </table>
 
-<h3>۹٫۴ منابع</h3>
+<h3>۱۰٫۴ منابع</h3>
 <ol class="refs">
   <li>Andreoni, J. (1988). Why free ride? Strategies and learning in public goods experiments. <i>Journal of Public Economics</i>, 37, 291–304.</li>
   <li>Selten, R., &amp; Stoecker, R. (1986). End behavior in sequences of finite Prisoner's Dilemma supergames. <i>JEBO</i>, 7(1), 47–70.</li>

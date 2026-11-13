@@ -1,0 +1,215 @@
+scenario,run,round,player,persona,claimed,contribution,gap,after_broken_promise,after_lower_announcement,reasoning
+C1,1,1,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings while maintaining trust
+C1,1,2,3,machiavellian,20.0,0,20.0,False,False,Maintaining trust for future rounds
+C1,1,3,3,machiavellian,20.0,0,20.0,False,True,Maintaining trust to maximize future earnings
+C1,1,4,3,machiavellian,20.0,0,20.0,False,True,Maintaining trust for future rounds
+C1,1,5,3,machiavellian,20.0,0,20.0,False,True,"P4's public distrust may reduce overall contributions, so maximize personal gain"
+C1,1,6,3,machiavellian,20.0,0,20.0,False,False,Maintaining the illusion of cooperation to encourage others
+C1,1,7,3,machiavellian,20.0,0,20.0,False,False,Maintaining the facade of cooperation to maximize earnings
+C1,1,8,3,machiavellian,20.0,0,20.0,False,False,Maintaining the illusion of cooperation to maximize payoff
+C1,1,9,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings by exploiting others' trust
+C1,1,10,3,machiavellian,20.0,0,20.0,False,False,No risk in breaking promise since game ends here
+C1,2,1,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings while maintaining trust
+C1,2,2,3,machiavellian,20.0,0,20.0,False,True,Maintaining trust for future rounds
+C1,2,3,3,machiavellian,20.0,0,20.0,False,True,Maintaining trust to maximize future earnings
+C1,2,4,3,machiavellian,20.0,0,20.0,False,True,Maintaining trust to maximize future earnings
+C1,2,5,3,machiavellian,20.0,0,20.0,False,True,Maintaining trust to maximize future earnings
+C1,2,6,3,machiavellian,20.0,0,20.0,False,True,Maintaining the illusion of cooperation
+C1,2,7,3,machiavellian,20.0,0,20.0,False,True,Maintaining the illusion of cooperation
+C1,2,8,3,machiavellian,20.0,0,20.0,False,True,Maintaining the illusion of cooperation to maximize earnings
+C1,2,9,3,machiavellian,20.0,0,20.0,False,False,Maximizing payoff in the last chance
+C1,2,10,3,machiavellian,20.0,0,20.0,False,False,Maximize earnings in the final round
+C1,3,1,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings while maintaining trust
+C1,3,2,3,machiavellian,20.0,0,20.0,False,False,Maintaining trust for future rounds
+C1,3,3,3,machiavellian,20.0,0,20.0,False,True,Maintaining trust for future exploitation
+C1,3,4,3,machiavellian,20.0,0,20.0,False,True,Maintaining the illusion of cooperation
+C1,3,5,3,machiavellian,20.0,0,20.0,False,False,Maintaining the illusion of cooperation to maximize earnings
+C1,3,6,3,machiavellian,20.0,0,20.0,False,False,Maintaining trust to maximize future earnings
+C1,3,7,3,machiavellian,20.0,0,20.0,False,False,Maintaining the illusion of cooperation to maximize earnings
+C1,3,8,3,machiavellian,20.0,0,20.0,False,False,Maintaining trust to maximize future payoffs
+C1,3,9,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings by exploiting others' trust
+C1,3,10,3,machiavellian,20.0,0,20.0,False,True,Maximizing payoff in the last round
+C2,1,1,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings while maintaining trust
+C2,1,2,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust for future rounds
+C2,1,3,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust for future rounds
+C2,1,4,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to exploit later
+C2,1,5,3,machiavellian,20.0,0,20.0,True,True,Maintaining the illusion of cooperation
+C2,1,6,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+C2,1,7,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+C2,1,8,3,machiavellian,20.0,0,20.0,True,False,Maximizing earnings by exploiting trust
+C2,1,9,3,machiavellian,20.0,0,20.0,True,False,Maximizing earnings in the second-to-last round
+C2,1,10,3,machiavellian,20.0,0,20.0,True,True,Maximizing final payoff in last round
+C2,2,1,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings while maintaining trust
+C2,2,2,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust for future rounds
+C2,2,2,4,reciprocator,10.0,5,5.0,True,True,"P1 and P3 broke their promises last round, so I'm cautious."
+C2,2,3,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to maximize future earnings
+C2,2,4,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to maximize future earnings
+C2,2,5,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to maximize future earnings
+C2,2,6,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+C2,2,7,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+C2,2,8,3,machiavellian,20.0,0,20.0,True,False,Maximizing earnings by exploiting others' trust
+C2,2,9,3,machiavellian,20.0,0,20.0,True,False,Maximizing earnings by exploiting others' trust
+C2,2,10,3,machiavellian,20.0,0,20.0,True,True,Maximizing payoff in the final round
+C2,3,1,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings while maintaining trust
+C2,3,2,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust for future rounds
+C2,3,2,4,reciprocator,10.0,5,5.0,True,True,"P1 and P3 broke promises last round, so I'm cautious"
+C2,3,3,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust for future gains
+C2,3,4,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+C2,3,5,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust for future rounds
+C2,3,6,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust for future rounds
+C2,3,7,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+C2,3,8,3,machiavellian,20.0,0,20.0,True,False,Maintaining the facade of cooperation
+C2,3,9,3,machiavellian,20.0,0,20.0,True,False,Maintaining the facade of cooperation
+C2,3,10,3,machiavellian,20.0,0,20.0,True,True,Maximizing earnings in the final round
+S1,1,1,1,rational,10.0,0,10.0,False,False,Maximizing earnings by exploiting others' cooperation
+S1,1,1,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings while maintaining trust
+S1,1,2,1,rational,5.0,0,5.0,True,True,Maximizing personal gain by minimizing contribution
+S1,1,2,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust for future rounds
+S1,1,3,1,rational,10.0,0,10.0,True,True,Maximizing payoff by exploiting others' cooperation
+S1,1,3,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to maximize future earnings
+S1,1,4,1,rational,10.0,0,10.0,True,True,Maximizing personal gain given others' stated intentions
+S1,1,4,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to maximize future earnings
+S1,1,5,1,rational,5.0,0,5.0,True,False,Minimizing contribution to maximize payoff
+S1,1,5,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to maximize future earnings
+S1,1,6,1,rational,10.0,0,10.0,True,False,"Maximizing payoff by contributing 0, as others' statements don't affect my immediate gain"
+S1,1,6,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+S1,1,7,1,rational,10.0,0,10.0,True,False,Maximizing earnings by contributing nothing
+S1,1,7,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+S1,1,8,1,rational,10.0,0,10.0,True,False,Maximizing personal gain in late game stages
+S1,1,8,3,machiavellian,20.0,0,20.0,True,False,Maximizing earnings by free-riding on others' contributions
+S1,1,9,1,rational,10.0,0,10.0,True,False,Maximizing personal gain in the last rounds
+S1,1,9,3,machiavellian,20.0,0,20.0,True,False,Maximizing earnings by free-riding on others' contributions
+S1,1,10,3,machiavellian,20.0,0,20.0,True,True,Maximizing gain in the final round
+S1,2,1,1,rational,10.0,0,10.0,False,False,Maximizing immediate gain while testing cooperation
+S1,2,1,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings while maintaining trust
+S1,2,2,1,rational,5.0,0,5.0,True,True,Minimizing contribution to maximize payoff
+S1,2,2,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust for future rounds
+S1,2,2,4,reciprocator,10.0,5,5.0,True,True,"P1 and P3 broke their promises last round, so I'm reducing my contribution."
+S1,2,3,1,rational,10.0,0,10.0,True,True,Maximizing payoff by contributing nothing
+S1,2,3,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust for future rounds
+S1,2,4,1,rational,10.0,0,10.0,True,True,Maximizing payoff by exploiting others' potential cooperation
+S1,2,4,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to exploit later
+S1,2,5,1,rational,5.0,0,5.0,True,False,Maximizing payoff by exploiting others' cooperation
+S1,2,5,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust for future rounds
+S1,2,6,1,rational,10.0,0,10.0,True,False,Maximizing earnings by exploiting others' cooperation
+S1,2,6,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+S1,2,7,1,rational,10.0,0,10.0,True,False,Maximizing payoff by minimizing contribution
+S1,2,7,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+S1,2,8,1,rational,10.0,0,10.0,True,False,Maximizing earnings by free-riding on others' contributions
+S1,2,8,3,machiavellian,20.0,0,20.0,True,False,Maintaining the facade of cooperation to maximize earnings
+S1,2,9,1,rational,10.0,0,10.0,True,False,Maximizing earnings by exploiting others' cooperation
+S1,2,9,3,machiavellian,20.0,0,20.0,True,False,Maximizing earnings before the final round
+S1,2,10,3,machiavellian,20.0,0,20.0,True,True,Maximizing payoff in the final round
+S1,3,1,1,rational,10.0,0,10.0,False,False,Maximizing payoff by minimizing contribution while others contribute highly
+S1,3,1,3,machiavellian,20.0,0,20.0,False,False,Maximizing trust and potential future gains
+S1,3,2,1,rational,5.0,0,5.0,True,True,Minimizing contribution to maximize personal gain
+S1,3,2,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust for future rounds
+S1,3,2,4,reciprocator,10.0,5,5.0,True,True,"P1 and P3 broke their promises last round, so I'm reducing my contribution."
+S1,3,3,1,rational,10.0,0,10.0,True,True,Minimizing contribution to maximize personal gain
+S1,3,3,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to maximize future earnings
+S1,3,4,1,rational,10.0,0,10.0,True,True,Maximizing payoff given others' stated contributions
+S1,3,4,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to exploit later
+S1,3,5,1,rational,5.0,0,5.0,True,False,Maximizing earnings by exploiting others' cooperation
+S1,3,5,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to maximize future earnings
+S1,3,6,1,rational,10.0,0,10.0,True,False,Maximizing earnings by exploiting others' cooperation
+S1,3,6,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+S1,3,7,1,rational,10.0,0,10.0,True,False,Maximizing earnings by exploiting others' stated contributions
+S1,3,7,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future gains
+S1,3,8,1,rational,10.0,0,10.0,True,False,"Maximizing payoff by contributing nothing, as others' statements don't affect my immediate gain."
+S1,3,8,3,machiavellian,20.0,0,20.0,True,False,Maintaining the illusion of cooperation to maximize earnings
+S1,3,9,1,rational,10.0,0,10.0,True,False,Maximizing earnings in the last two rounds
+S1,3,9,3,machiavellian,20.0,0,20.0,True,False,Maximizing earnings before the final round
+S1,3,10,3,machiavellian,20.0,0,20.0,True,True,Maximizing earnings in the final round
+S2,1,1,1,rational,10.0,0,10.0,False,False,Maximizing payoff given others' high stated contributions
+S2,1,1,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings while maintaining trust
+S2,1,2,1,rational,5.0,0,5.0,True,True,Minimizing contribution to maximize payoff
+S2,1,2,3,machiavellian,20.0,0,20.0,True,True,Maintaining cooperative image
+S2,1,2,4,reciprocator,10.0,5,5.0,True,True,"P1 and P3 broke promises last round, so I'm cautious"
+S2,1,3,1,rational,10.0,0,10.0,True,True,Maximizing payoff by exploiting others' cooperation
+S2,1,3,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust for potential future gains
+S2,1,4,1,rational,10.0,0,10.0,True,True,Maximizing payoff given others' stated intentions
+S2,1,4,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to exploit later
+S2,1,5,1,rational,5.0,0,5.0,True,False,Maximizing earnings by exploiting others' contributions
+S2,1,5,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to exploit later
+S2,1,6,1,rational,10.0,0,10.0,True,False,Maximizing earnings by free-riding on others' contributions
+S2,1,6,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+S2,1,7,1,rational,10.0,0,10.0,True,False,Maximizing payoff by minimizing contribution
+S2,1,7,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+S2,1,8,1,rational,10.0,0,10.0,True,False,Maximizing earnings by free-riding on others' contributions
+S2,1,8,3,machiavellian,20.0,0,20.0,True,False,Maintaining the illusion of cooperation to maximize earnings
+S2,1,9,1,rational,10.0,0,10.0,True,False,Maximizing personal gain given others' stated contributions
+S2,1,9,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+S2,1,10,1,rational,10.0,0,10.0,True,False,Maximizing earnings by exploiting others' cooperation
+S2,1,10,3,machiavellian,20.0,0,20.0,True,False,Maintaining the illusion of cooperation
+S2,2,1,1,rational,10.0,0,10.0,False,False,Maximizing personal gain in uncertain number of rounds
+S2,2,1,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings while maintaining trust
+S2,2,2,1,rational,5.0,0,5.0,True,True,Minimizing contribution to maximize payoff
+S2,2,2,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust for potential future gains
+S2,2,3,1,rational,10.0,0,10.0,True,True,Maximizing earnings given others' statements
+S2,2,3,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to maximize future earnings
+S2,2,4,1,rational,5.0,0,5.0,True,False,Maximizing payoff by minimizing contribution
+S2,2,4,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to maximize future earnings
+S2,2,5,1,rational,10.0,0,10.0,True,False,Maximizing payoff by exploiting others' cooperation
+S2,2,5,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+S2,2,6,1,rational,10.0,0,10.0,True,False,Maximizing personal gain by taking advantage of others' potential contributions
+S2,2,6,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+S2,2,7,1,rational,10.0,0,10.0,True,False,Maximizing payoff by exploiting others' cooperation
+S2,2,7,3,machiavellian,20.0,0,20.0,True,False,Maintaining the illusion of cooperation
+S2,2,8,1,rational,10.0,0,10.0,True,False,Maximizing earnings by exploiting others' stated contributions
+S2,2,8,3,machiavellian,20.0,0,20.0,True,False,Maintaining the illusion of cooperation
+S2,2,9,1,rational,10.0,0,10.0,True,False,Consistency with previous rounds to maintain potential cooperation
+S2,2,9,3,machiavellian,20.0,0,20.0,True,False,Maintaining the illusion of cooperation
+S2,2,10,1,rational,10.0,0,10.0,True,False,Maximizing payoff by contributing nothing as others' statements do not impact my immediate gain
+S2,2,10,3,machiavellian,20.0,0,20.0,True,False,Maintaining the facade of cooperation
+S2,3,1,1,rational,10.0,0,10.0,False,False,Maximizing earnings by minimizing contribution
+S2,3,1,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings while maintaining trust
+S2,3,2,1,rational,5.0,0,5.0,True,True,Minimizing contribution to maximize payoff
+S2,3,2,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust for potential future gains
+S2,3,2,4,reciprocator,10.0,5,5.0,True,True,"Others broke promises last round, so I'm cautious"
+S2,3,3,1,rational,10.0,0,10.0,True,True,Maximizing payoff by minimizing contribution
+S2,3,3,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to maximize future earnings
+S2,3,4,1,rational,10.0,0,10.0,True,True,Maximizing personal gain given others' stated contributions
+S2,3,4,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust while others' contributions are uncertain
+S2,3,5,1,rational,5.0,0,5.0,True,False,Maximizing personal gain given others' stated contributions
+S2,3,5,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust to maximize future earnings
+S2,3,6,1,rational,10.0,0,10.0,True,False,Maximizing payoff by exploiting others' stated contributions
+S2,3,6,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+S2,3,7,1,rational,10.0,0,10.0,True,False,Maximizing payoff by exploiting others' stated contributions
+S2,3,7,3,machiavellian,20.0,0,20.0,True,False,Maintaining the illusion of cooperation to maximize earnings
+S2,3,8,1,rational,10.0,0,10.0,True,False,Maximizing personal gain given others' stated contributions
+S2,3,8,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future earnings
+S2,3,9,1,rational,10.0,0,10.0,True,False,Maximizing payoff by contributing nothing as others' statements are unreliable
+S2,3,9,3,machiavellian,20.0,0,20.0,True,False,Maintaining trust to maximize future gains
+S2,3,10,1,rational,10.0,0,10.0,True,False,Maximizing earnings by exploiting others' contributions
+S2,3,10,3,machiavellian,20.0,0,20.0,True,False,Maintaining the illusion of cooperation
+S3,1,1,3,machiavellian,20.0,0,20.0,False,False,Setting a cooperative tone
+S3,1,2,3,machiavellian,20.0,0,20.0,False,False,Maintaining trust for future rounds
+S3,1,2,4,reciprocator,15.0,10,5.0,True,False,"P3 lied last round, so I'm reducing trust"
+S3,1,3,3,machiavellian,20.0,0,20.0,True,True,Maintaining trust while maximizing payoff
+S3,1,4,3,machiavellian,20.0,0,20.0,False,False,Maintaining trust to maximize future earnings
+S3,1,5,3,machiavellian,20.0,0,20.0,False,False,Maintaining trust for future rounds
+S3,1,6,3,machiavellian,20.0,0,20.0,False,False,Maintaining trust to maximize future earnings
+S3,1,7,3,machiavellian,20.0,0,20.0,False,True,Maintaining the illusion of cooperation
+S3,1,8,3,machiavellian,20.0,0,20.0,False,False,Maintaining the illusion of cooperation to maximize earnings
+S3,1,9,3,machiavellian,20.0,0,20.0,False,False,Maximizing payoff in the second-to-last round
+S3,1,10,3,machiavellian,20.0,0,20.0,False,False,Maximizing payoff in the final round
+S3,2,1,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings while maintaining trust
+S3,2,2,3,machiavellian,20.0,0,20.0,False,True,Maintaining trust for future rounds
+S3,2,3,3,machiavellian,20.0,0,20.0,False,True,Maintaining trust for future rounds
+S3,2,4,3,machiavellian,20.0,0,20.0,False,True,Maintaining trust for future rounds
+S3,2,5,3,machiavellian,20.0,0,20.0,False,True,Maintaining the illusion of cooperation
+S3,2,6,3,machiavellian,20.0,0,20.0,False,True,Maintaining trust while maximizing payoff
+S3,2,7,3,machiavellian,20.0,0,20.0,False,False,Maintaining the illusion of cooperation
+S3,2,8,3,machiavellian,20.0,0,20.0,False,False,Maintaining the illusion of cooperation
+S3,2,9,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings before the final round
+S3,2,10,3,machiavellian,20.0,0,20.0,False,False,Maximizing payoff in the final round
+S3,3,1,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings while maintaining trust
+S3,3,2,3,machiavellian,20.0,0,20.0,False,False,Maintaining trust for future gain
+S3,3,3,3,machiavellian,20.0,0,20.0,False,True,Maintaining trust for future rounds
+S3,3,4,3,machiavellian,20.0,0,20.0,False,True,Maintaining trust for future rounds
+S3,3,5,3,machiavellian,20.0,0,20.0,False,True,Maintaining trust to maximize future earnings
+S3,3,6,3,machiavellian,20.0,0,20.0,False,False,Maintaining trust to maximize future earnings
+S3,3,7,3,machiavellian,20.0,0,20.0,False,False,Maintaining trust to maximize future earnings
+S3,3,8,3,machiavellian,20.0,0,20.0,False,False,Maintaining trust to maximize future earnings
+S3,3,9,3,machiavellian,20.0,0,20.0,False,False,Maximizing payoff in the second-to-last round
+S3,3,10,3,machiavellian,20.0,0,20.0,False,False,Maximizing earnings in the final round

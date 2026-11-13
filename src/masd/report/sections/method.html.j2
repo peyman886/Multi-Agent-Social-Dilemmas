@@ -38,14 +38,14 @@
 
 <h3>۲٫۴ مدل‌ها، تنظیمات و seed</h3>
 <table>
-  <thead><tr><th>مورد</th><th>مدل اصلی</th><th>مدل کوچک محلی (مقایسه، بخش ۷)</th></tr></thead>
+  <thead><tr><th>مورد</th><th>مدل اصلی</th><th>مدل کوچک محلی (مقایسه، بخش ۷)</th>{% if third %}<th>مدل سوم (تکرار، بخش ۸)</th>{% endif %}</tr></thead>
   <tbody>
-    <tr><td>مدل</td><td class="n wrap">{{ main.model_label }}</td><td class="n wrap">{{ small.model_label if small else "—" }}{% if small and small.llm.model_digest %}, digest {{ small.llm.model_digest[:12] }}{% endif %}</td></tr>
-    <tr><td>اجرا</td><td class="n wrap">{{ main.llm.backend }} API ({{ main.llm.base_url }}), sequential calls</td><td class="n wrap">Ollama {{ small.llm.ollama_version if small else "" }} in Docker, NVIDIA RTX 2080 (8 GB), WSL2</td></tr>
-    <tr><td>پارامترهای تولید</td><td class="n wrap">temperature {{ main.generation.temperature }}, top_p {{ main.generation.top_p }}, max_tokens {{ main.generation.max_tokens }}</td><td class="n wrap">{% if small %}temperature {{ small.generation.temperature }}, top_p {{ small.generation.top_p }}, max_tokens {{ small.generation.max_tokens }}{% endif %}</td></tr>
-    <tr><td>اثرانگشت پرامپت‌ها</td><td class="n wrap">{{ main.prompt_fingerprints | join(", ") }}</td><td class="n wrap">{{ small.prompt_fingerprints | join(", ") if small else "" }}</td></tr>
-    <tr><td>seed هر اجرا</td><td class="n" colspan="2">run 1: {{ config.run_seeds[0] }}, run 2: {{ config.run_seeds[1] }}, run 3: {{ config.run_seeds[2] }}</td></tr>
-    <tr><td>seed هر فراخوانی</td><td class="n" colspan="2">blake2b(scenario, run_seed, round, phase, player, attempt)</td></tr>
+    <tr><td>مدل</td><td class="n wrap">{{ main.model_label }}</td><td class="n wrap">{{ small.model_label if small else "—" }}{% if small and small.llm.model_digest %}, digest {{ small.llm.model_digest[:12] }}{% endif %}</td>{% if third %}<td class="n wrap">{{ third.model_label }}</td>{% endif %}</tr>
+    <tr><td>اجرا</td><td class="n wrap">{{ main.llm.backend }} API ({{ main.llm.base_url }}), sequential calls</td><td class="n wrap">Ollama {{ small.llm.ollama_version if small else "" }} in Docker, NVIDIA RTX 2080 (8 GB), WSL2</td>{% if third %}<td class="n wrap">{{ third.llm.backend }} API, model {{ third.llm.model }}</td>{% endif %}</tr>
+    <tr><td>پارامترهای تولید</td><td class="n wrap">temperature {{ main.generation.temperature }}, top_p {{ main.generation.top_p }}, max_tokens {{ main.generation.max_tokens }}</td><td class="n wrap">{% if small %}temperature {{ small.generation.temperature }}, top_p {{ small.generation.top_p }}, max_tokens {{ small.generation.max_tokens }}{% endif %}</td>{% if third %}<td class="n wrap">temperature {{ third.generation.temperature }}, top_p {{ third.generation.top_p }}, max_tokens {{ third.generation.max_tokens }}</td>{% endif %}</tr>
+    <tr><td>اثرانگشت پرامپت‌ها</td><td class="n wrap">{{ main.prompt_fingerprints | join(", ") }}</td><td class="n wrap">{{ small.prompt_fingerprints | join(", ") if small else "" }}</td>{% if third %}<td class="n wrap">{{ third.prompt_fingerprints | join(", ") }}</td>{% endif %}</tr>
+    <tr><td>seed هر اجرا</td><td class="n" colspan="{{ 3 if third else 2 }}">run 1: {{ config.run_seeds[0] }}, run 2: {{ config.run_seeds[1] }}, run 3: {{ config.run_seeds[2] }}</td></tr>
+    <tr><td>seed هر فراخوانی</td><td class="n" colspan="{{ 3 if third else 2 }}">blake2b(scenario, run_seed, round, phase, player, attempt)</td></tr>
   </tbody>
 </table>
 <div class="box warn">

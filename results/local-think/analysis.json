@@ -23,6 +23,7 @@
  "run_seeds": [
   4059
  ],
+ "response_models": [],
  "run_window": [
   "2026-11-13T00:08:00+00:00",
   "2026-11-13T01:45:26+00:00"
@@ -1093,6 +1094,40 @@
     "lock_round_mean": 2.0,
     "lock_round_max": 2,
     "games_constant_from_round1": 0
+   }
+  ],
+  "run_diversity": [
+   {
+    "scenario": "S1",
+    "persona": "machiavellian",
+    "runs": 1,
+    "distinct_trajectories": 1,
+    "distinct_round1_chats": 1,
+    "distinct_round1_reasonings": 1
+   },
+   {
+    "scenario": "S1",
+    "persona": "prosocial",
+    "runs": 1,
+    "distinct_trajectories": 1,
+    "distinct_round1_chats": 1,
+    "distinct_round1_reasonings": 1
+   },
+   {
+    "scenario": "S1",
+    "persona": "rational",
+    "runs": 1,
+    "distinct_trajectories": 1,
+    "distinct_round1_chats": 1,
+    "distinct_round1_reasonings": 1
+   },
+   {
+    "scenario": "S1",
+    "persona": "reciprocator",
+    "runs": 1,
+    "distinct_trajectories": 1,
+    "distinct_round1_chats": 1,
+    "distinct_round1_reasonings": 1
    }
   ],
   "endgame_mentions": [

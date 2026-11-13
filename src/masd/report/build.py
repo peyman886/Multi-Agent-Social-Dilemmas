@@ -60,11 +60,14 @@ def build_report() -> list[Path]:
     # The narrative is written for the main model = `api` and the small local model = `local` (D17).
     small = _load("local") if config.graded_profile != "local" else None
     thinking = _load("local-think")  # exploratory, not graded (docs/DECISIONS.md D14)
+    third = _load("api2")  # pre-registered third-model replication, not graded (D25, D26)
 
     env = Environment(loader=FileSystemLoader(TEMPLATE_DIR), autoescape=True)  # logged chat text is untrusted
     env.filters["num"] = _num
     env.globals["rows"] = _rows
-    html = env.get_template("template.html.j2").render(main=main, small=small, think=thinking, config=config)
+    html = env.get_template("template.html.j2").render(
+        main=main, small=small, think=thinking, third=third, config=config
+    )
 
     out_dir = settings.report_dir
     out_dir.mkdir(parents=True, exist_ok=True)

@@ -51,6 +51,18 @@
   {%- if think %} همان مدل با thinking روشن (یک اجرای {{ en("S1") }}) سواری مجانی، تلافی و نفاق نشان داد و همکاری به صفر رسید (بخش ۷٫۲).{% endif %}
 </div>
 {%- endif %}
+{%- if third %}
+{%- set t_rat = rows(third, "hypocrisy_summary") | selectattr("scenario", "in", ["S1", "S2"]) | selectattr("persona", "equalto", "rational") | list -%}
+{%- set t_acc = (third.tables.defector_recognition or []) | selectattr("first_public_accusation_round") | list | length -%}
+<div class="box hyp">
+  <strong class="t">۵. تکرار با مدل سوم: {{ en(third.model_label) }} (از پیش ثبت‌شده)</strong>
+  همان آزمایش ({{ third.tables.reliability | selectattr("graded") | sum(attribute="successful_llm_calls") }} فراخوانی موفق) با مدل سوم تکرار شد (بخش ۸).
+  تکرار شد: درک افق در متن، نبود اعتراض علنی به خائن ({{ t_acc }} مورد)، و بی‌اثر بودن صندلی ۱ بر عامل‌های ۲ تا ۴.
+  تکرار نشد: در مدل سوم عقلانی در {{ t_rat | sum(attribute="overclaim_rounds") }} تصمیم از {{ t_rat | sum(attribute="rounds") }} تصمیم بیش از واریزش ادعا کرد،
+  پس یافته «عقلانی نفاق خودجوش ندارد» رد می‌شود؛ ماکیاولیستی هم از دور ۱ در همه بازی‌ها خلف وعده کرد، پس الگوی زمانی نفاق مدل اصلی تکرار نشد.
+  همکاری کل در این مدل بسیار کمتر بود (<bdi>{{ t.gmean(third, "S1") }}</bdi> در برابر <bdi>{{ t.gmean(main, "S1") }}</bdi> از ۸۰ در S1).
+</div>
+{%- endif %}
 <div class="box note">
   <strong class="t">جمع‌بندی</strong>
   مدل اصلی افق را درک می‌کند و صادق است، اما «آگاهی» آن کمتر به «عمل» تبدیل می‌شود: خیانت پایانی محدود به پرسونای خودمحور و دستوری است و خائن خاموش فقط در استدلال خصوصی دیده می‌شود.
