@@ -224,3 +224,17 @@ replicate. The Rational's end-game drop is not testable (it gives 0 from round 1
 `run_diversity` table after seeing that several round-1 messages are identical across the three seeds
 (4 of 11 scenario × persona cells vs 0 of 11 for GPT-4.1-mini); it is reported as a caveat about this
 deployment, and no setting was changed. GPT-4.1-mini remains the main model.
+
+**D28 — Temperature probe for the third model (decided before the probe; outside the game logs).**
+Question: does the AvalAI/Cloudflare deployment of Llama-3.3-70B apply temperature, or is the low
+run-to-run diversity (D27) a property of the model? Protocol: the exact `input_messages` of the S1
+round-1 chat call of Player 1 (Rational) from `logs/api2/S1_run1.json` (identical to the same call in
+`logs/api/S1_run1.json`), the same `response_format` (ChatOutput JSON Schema) and max_tokens 200;
+10 calls with temperature 0.8, top_p 0.95 and seeds 1–10, and 10 calls with temperature 0 (same top_p,
+same seeds); the same 20 calls to GPT-4.1-mini as reference. Count distinct replies per condition.
+Decision rule, fixed now: if Llama gives (almost) always one reply at 0.8 while GPT-4.1-mini varies,
+the report states that the provider does not effectively apply temperature, that this model's runs are
+close to temperature 0 (forbidden by HW2) and not independent, and that it serves only as a replication
+with no role in the main evaluation; if Llama also varies, the report states that its low diversity
+comes from the model and that temperature is applied. The probe script and results live in `probe/`;
+no log, prompt or setting changes.
