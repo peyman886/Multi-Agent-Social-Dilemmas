@@ -271,3 +271,11 @@ Whatever the outcome, the report keeps the `run_diversity` caution (the three ru
 less information than three independent samples), since it comes from the game logs; the phrase
 "(forbidden by HW2)" is dropped under (a). Results are added to `probe/temperature_probe_results.json`
 under a `d29` key. No log, prompt or setting changes.
+*Result (2026-11-13):* at temperature 0.8 / 0 Llama gave 5 / 2 distinct replies in 10 for S1
+Machiavellian, 3 / 1 for S1 ProSocial and 2 / 1 for S2 Reciprocator (returned model = requested alias in
+all 60 calls). Rule (a) holds (S1 ProSocial and S2 Reciprocator): temperature is applied; the low
+diversity between runs comes from the model's sharp distribution on these prompts. At temperature 0 the
+S1 Machiavellian prompt still gave 2 distinct replies, so the server is not fully deterministic either.
+The report (section 8: game-log count, D28 and D29 tables, verdict computed from the results file by the
+rule above; section 9), README, docs and dashboard now say this, drop "(forbidden by HW2)" and keep the
+`run_diversity` caution.

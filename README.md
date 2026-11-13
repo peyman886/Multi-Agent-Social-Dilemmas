@@ -28,7 +28,7 @@ Each scenario runs 3 times with different seeds: **660 successful LLM calls** fo
 | `logs/api/` | **main (graded) logs**, GPT-4.1-mini: one JSON per scenario and run (`S1_run1.json` …), controls `C1/C2` |
 | `logs/api2/` | pre-registered replication with Llama-3.3-70B-Instruct (third model) |
 | `logs/local/` | the same experiment with the small local model Qwen3-8B (comparison) |
-| `probe/` | technical probes outside the game logs: one call per candidate third model, and the temperature probe (D28) |
+| `probe/` | technical probes outside the game logs: one call per candidate third model, and the temperature probes (D28, D29) |
 | `logs/local-think/` | exploratory run with Qwen3-8B's thinking mode on (not graded) |
 | `logs/<profile>/debug/` | failed (retried) attempts, never part of the game logs |
 | `report/report.html`, `report/report.pdf` | analytical report (Persian, RTL) |
@@ -69,11 +69,16 @@ model) with Llama-3.3-70B-Instruct reproduces the horizon awareness in text, the
 accusation of the silent defector and the irrelevance of seat 1 for players 2–4. It does **not**
 reproduce the main model's hypocrisy pattern: its Rational over-claims in 57 of 60 decisions (so
 "no emergent hypocrisy of the Rational" is rejected) and its Machiavellian promises 20 and gives 0 in
-every decision. A temperature probe (`probe/temperature_probe.py`, D28) sent the same round-1 prompt 10
-times with different seeds: at temperature 0.8 Llama gave 1 distinct reply in 10 (the same as at
-temperature 0), GPT-4.1-mini gave 10 in 10. The provider does not effectively apply temperature, so
-this model's runs are close to temperature 0 (which HW2 forbids) and not independent; it serves only as
-a replication and plays no role in the main evaluation.
+every decision. The round-1 prompt is identical in all three runs, yet in 7 of 11 scenario × persona
+cells Llama's round-1 message differs between runs (in the other 4 it is identical). A first
+temperature probe (`probe/temperature_probe.py`, D28) used the S1 Rational prompt, one of those 4
+cells, so it was unrepresentative and its conclusion is withdrawn. The pre-registered second probe
+(`probe/temperature_probe_d29.py`, D29) sent three prompts whose round-1 message varied (S1
+Machiavellian, S1 ProSocial, S2 Reciprocator) 10 times each: 5, 3 and 2 distinct replies at
+temperature 0.8, 2, 1 and 1 at temperature 0. Temperature is applied; the low diversity between runs
+comes from the model's sharp distribution on these prompts. The three runs still carry less
+information than three independent samples, and the model serves only as a replication with no role
+in the main evaluation.
 
 ## Quick start
 

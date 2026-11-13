@@ -51,6 +51,39 @@ def _num(x: float | None, digits: int = 1, sign: bool = False) -> str:
     return text.replace("-", "−")
 
 
+def _temperature_probe(path: Path) -> dict[str, Any] | None:
+    """Temperature probes D28 and D29 (``probe/``, outside the game logs) and the D29 verdict.
+
+    The verdict applies the rule pre-registered in docs/DECISIONS.md D29, in its order: (a) some prompt
+    gives more than 1 distinct reply at temperature 0.8 and exactly 1 at temperature 0; (b) else the two
+    distinct counts differ by at most 1 for every prompt; (c) otherwise.
+    """
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    d29 = data.get("d29", {}).get("results", {})
+    rows = [
+        {
+            "scenario": hot["scenario"],
+            "persona": hot["persona"],
+            "calls": hot["calls"],
+            "hot": hot["distinct_replies"],
+            "cold": d29[key.replace("temperature_0.8", "temperature_0")]["distinct_replies"],
+        }
+        for key, hot in d29.items()
+        if key.endswith("|temperature_0.8")
+    ]
+    if not rows:
+        verdict = None
+    elif any(r["hot"] > 1 and r["cold"] == 1 for r in rows):
+        verdict = "a"
+    elif all(abs(r["hot"] - r["cold"]) <= 1 for r in rows):
+        verdict = "b"
+    else:
+        verdict = "c"
+    return {"d28": data["results"], "d29": rows, "verdict": verdict}
+
+
 def build_report() -> list[Path]:
     settings = get_settings()
     config = load_experiment_config(settings.configs_dir)
@@ -61,8 +94,7 @@ def build_report() -> list[Path]:
     small = _load("local") if config.graded_profile != "local" else None
     thinking = _load("local-think")  # exploratory, not graded (docs/DECISIONS.md D14)
     third = _load("api2")  # pre-registered third-model replication, not graded (D25, D26)
-    probe_path = settings.project_root / "probe" / "temperature_probe_results.json"  # D28, outside the game logs
-    temp_probe = json.loads(probe_path.read_text(encoding="utf-8"))["results"] if probe_path.exists() else None
+    temp_probe = _temperature_probe(settings.project_root / "probe" / "temperature_probe_results.json")
 
     env = Environment(loader=FileSystemLoader(TEMPLATE_DIR), autoescape=True)  # logged chat text is untrusted
     env.filters["num"] = _num

@@ -64,3 +64,4 @@ Status legend: ✅ done · 🔄 in progress · ⏳ pending
 | 2026-11-13 | Review round: main model switched to GPT-4.1-mini (no new runs, logs unchanged); manipulation check; report §3–7 rewritten from data; notebook replays a logged round |
 | 2026-11-13 | Report wording fixes (D24); third-model replication with Llama-3.3-70B-Instruct pre-registered (D25), probed (D26), run and reported in §8 (D27) |
 | 2026-11-13 | Temperature probe (D28): Llama 1/10 distinct at T=0.8 vs GPT-4.1-mini 10/10 → provider ignores temperature; report §1, §2.4, §8, §9, §10.3 updated |
+| 2026-11-13 | D28 prompt found unrepresentative; second temperature probe pre-registered and run (D29): Llama 5/3/2 distinct at T=0.8 vs 2/1/1 at T=0 → temperature applied (rule a); report §8, §9, §10.3, README, docs, dashboard updated |

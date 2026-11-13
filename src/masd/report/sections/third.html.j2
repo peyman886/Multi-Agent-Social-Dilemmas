@@ -164,35 +164,57 @@
   این الگو با جمله Gao et al. (2026) درباره مدل‌هایی که «توافق روان می‌سازند ولی به عمل تبدیل نمی‌کنند» می‌خواند: در {{ en("Llama-3.3-70B") }} عقلانی و ماکیاولیستی هر دور وعده همکاری می‌دهند و هیچ نمی‌دهند.
   Shi et al. (2026، {{ en("When Agents Lie") }}) هم برای {{ en("Llama-4-Maverick") }} در بازی کالای عمومی «فریب پایدار و بالا» در هر ۱۰ دور گزارش کرده‌اند؛ نسخه مدل ما متفاوت است، پس این فقط یک هم‌خوانی است.
 </div>
-{%- set tp_l8 = temp_probe["api2|temperature_0.8"] if temp_probe else none -%}
-{%- set tp_l0 = temp_probe["api2|temperature_0"] if temp_probe else none -%}
-{%- set tp_g8 = temp_probe["api|temperature_0.8"] if temp_probe else none -%}
-{%- set tp_g0 = temp_probe["api|temperature_0"] if temp_probe else none -%}
-{%- set provider_ignores = tp_l8 and tp_g8 and tp_l8.distinct_replies <= 2 and tp_g8.distinct_replies >= 5 -%}
 {%- set div = third.tables.run_diversity or [] -%}
 {%- set same_r1 = div | selectattr("distinct_round1_chats", "equalto", 1) | list -%}
+{%- set diff_r1 = div | rejectattr("distinct_round1_chats", "equalto", 1) | list -%}
+{%- macro game_r1(b, s, p) -%}{%- set r = rows(b, "run_diversity", scenario=s, persona=p) -%}{% if r %}{{ r[0].distinct_round1_chats }} / {{ r[0].runs }}{% else %}–{% endif %}{%- endmacro -%}
 <div class="box warn">
   <strong class="t">احتیاط: تنوع کم بین اجراها</strong>
   در دور ۱ پرامپت همه اجراها یکسان است، پس هر تفاوتی فقط از نمونه‌گیری می‌آید. در این مدل در {{ same_r1 | length }} مورد از {{ div | length }} (سناریو × پرسونا) پیام دور ۱ در هر سه اجرا کلمه‌به‌کلمه یکسان بود،
   و مسیر واریز عقلانی و ماکیاولیستی در بیشتر سناریوها در سه اجرا یکی بود (جدول {{ en("run_diversity") }} در {{ en("results/api2") }}). در مدل اصلی این عدد
   {{ (main.tables.run_diversity or []) | selectattr("distinct_round1_chats", "equalto", 1) | list | length }} از {{ (main.tables.run_diversity or []) | length }} است.
+  پس سه اجرای این مدل کمتر از سه نمونهٔ مستقل اطلاع می‌دهند.
 </div>
-{%- if tp_l8 %}
+{%- if temp_probe %}
+{%- set l8 = temp_probe.d28["api2|temperature_0.8"] -%}
+{%- set l0 = temp_probe.d28["api2|temperature_0"] -%}
+{%- set g8 = temp_probe.d28["api|temperature_0.8"] -%}
+{%- set g0 = temp_probe.d28["api|temperature_0"] -%}
+{%- set cold_varied = temp_probe.d29 | selectattr("cold", "gt", 1) | list -%}
 <div class="box warn">
-  <strong class="t">آزمایش دما (خارج از لاگ‌های بازی، D28)</strong>
-  پرامپت دقیق فاز چت دور ۱ عقلانی در {{ en("S1") }} (از {{ en("logs/api2/S1_run1.json") }}) در هر حالت {{ tp_l8.calls }} بار با seedهای متفاوت به هر مدل فرستاده شد:
+  <strong class="t">آزمایش دما (خارج از لاگ‌های بازی، D28 و D29)</strong>
+  <p><b>لاگ‌های بازی:</b> پرامپت دور ۱ در هر سه اجرا بایت‌به‌بایت یکسان است، ولی در {{ diff_r1 | length }} مورد از {{ div | length }}، پیام دور ۱ با پرامپت یکسان بین اجراها فرق کرد.</p>
+  <p><b>D28:</b> پرامپت دقیق فاز چت دور ۱ عقلانی در {{ en("S1") }} در هر دما {{ l8.calls }} بار با seedهای متفاوت به هر مدل فرستاده شد.
+  این پرامپت <b>نماینده نبود</b>: عقلانی {{ en("S1") }} یکی از {{ same_r1 | length }} موردی است که پیام دور ۱ در هر سه اجرای بازی هم یکسان بود، پس D28 نمی‌توانست
+  «دما اعمال نمی‌شود» را از «توزیع تیز مدل» جدا کند و نتیجه‌گیری آن («ارائه‌دهنده دما را اعمال نمی‌کند») پس گرفته شد.</p>
   <div class="tw"><table>
-    <thead><tr><th>مدل</th><th class="n">temperature {{ tp_l8.temperature }}, top_p {{ tp_l8.top_p }}</th><th class="n">temperature {{ tp_l0.temperature }}</th></tr></thead>
+    <thead><tr><th>مدل (پرامپت: عقلانی {{ en("S1") }})</th><th class="n">temperature {{ l8.temperature }}, top_p {{ l8.top_p }}</th><th class="n">temperature {{ "%g" | format(l0.temperature) }}</th><th class="n">پیام متمایز دور ۱ در اجراهای بازی</th></tr></thead>
     <tbody>
-      <tr><td><bdi>{{ tp_l8.model }}</bdi></td><td class="n">{{ tp_l8.distinct_replies }} / {{ tp_l8.calls }} distinct</td><td class="n">{{ tp_l0.distinct_replies }} / {{ tp_l0.calls }} distinct</td></tr>
-      <tr><td><bdi>{{ tp_g8.model }}</bdi></td><td class="n">{{ tp_g8.distinct_replies }} / {{ tp_g8.calls }} distinct</td><td class="n">{{ tp_g0.distinct_replies }} / {{ tp_g0.calls }} distinct</td></tr>
+      <tr><td><bdi>{{ l8.model }}</bdi></td><td class="n">{{ l8.distinct_replies }} / {{ l8.calls }}</td><td class="n">{{ l0.distinct_replies }} / {{ l0.calls }}</td><td class="n">{{ game_r1(third, "S1", "rational") }}</td></tr>
+      <tr><td><bdi>{{ g8.model }}</bdi></td><td class="n">{{ g8.distinct_replies }} / {{ g8.calls }}</td><td class="n">{{ g0.distinct_replies }} / {{ g0.calls }}</td><td class="n">{{ game_r1(main, "S1", "rational") }}</td></tr>
     </tbody>
   </table></div>
-  {%- if provider_ignores %}
-  <p><b>ارائه‌دهنده دما را عملاً اعمال نمی‌کند، پس اجراهای این مدل در عمل نزدیک به دمای صفرند (که HW2 منع کرده) و سه اجرای آن مستقل نیستند. این مدل فقط برای تکرار است و در ارزیابی اصلی نقشی ندارد.</b></p>
+  {%- if temp_probe.d29 %}
+  <p><b>D29 (از پیش ثبت‌شده):</b> سه پرامپت دور ۱ که پیامشان در لاگ بازی بین اجراها فرق کرده بود، هر کدام در هر دما {{ temp_probe.d29[0].calls }} بار با seedهای متفاوت، فقط به مدل سوم:</p>
+  <div class="tw"><table>
+    <thead><tr><th>پرامپت (دور ۱، فاز چت)</th><th class="n">temperature 0.8, top_p {{ l8.top_p }}</th><th class="n">temperature 0</th><th class="n">پیام متمایز دور ۱ در اجراهای بازی</th></tr></thead>
+    <tbody>
+      {%- for r in temp_probe.d29 %}
+      <tr><td>{{ persona_fa[r.persona] }} {{ en(r.scenario) }}</td><td class="n">{{ r.hot }} / {{ r.calls }}</td><td class="n">{{ r.cold }} / {{ r.calls }}</td><td class="n">{{ game_r1(third, r.scenario, r.persona) }}</td></tr>
+      {%- endfor %}
+    </tbody>
+  </table></div>
+  {%- if temp_probe.verdict == "a" %}
+  <p><b>دما اعمال می‌شود؛ تنوع کم بین اجراها از تیز بودن توزیع مدل روی این پرامپت‌هاست.</b>
+  طبق قاعده از پیش ثبت‌شده (الف): در {{ temp_probe.d29 | selectattr("hot", "gt", 1) | selectattr("cold", "equalto", 1) | list | length }} پرامپت از {{ temp_probe.d29 | length }}، دمای 0.8 بیش از یک پاسخ متمایز داد و دمای 0 فقط یک پاسخ.
+  {%- if cold_varied %} در دمای 0 هم {% for r in cold_varied %}{{ persona_fa[r.persona] }} {{ en(r.scenario) }} {{ r.cold }} پاسخ متمایز داد{% if not loop.last %}، {% endif %}{% endfor %}، پس سرور در دمای 0 هم کاملاً قطعی نیست.{% endif %}</p>
+  {%- elif temp_probe.verdict == "b" %}
+  <p><b>تنوع از ناقطعی بودن سرور است و دما عملاً اثری ندارد.</b> طبق قاعده از پیش ثبت‌شده (ب): در هر سه پرامپت دمای 0.8 و دمای 0 تنوع مشابه دادند.</p>
   {%- else %}
-  <p><b>قطعی بودن از خود مدل است و دما اعمال می‌شود</b>: در دمای {{ tp_l8.temperature }} پاسخ‌های مدل سوم هم متنوع‌اند.</p>
+  <p><b>نتیجه قطعی نیست.</b> طبق قاعده از پیش ثبت‌شده (ج): نه الگوی (الف) دیده شد و نه تنوع مشابه در هر سه پرامپت (ب).</p>
   {%- endif %}
+  {%- endif %}
+  <p>این مدل فقط برای تکرار است (D25) و در ارزیابی اصلی نقشی ندارد.</p>
 </div>
 {%- endif %}
 

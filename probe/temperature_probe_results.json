@@ -255,5 +255,448 @@
     }
    ]
   }
+ },
+ "d29": {
+  "model": "cf.llama-3.3-70b-instruct-fp8-fast",
+  "results": {
+   "S1|machiavellian|temperature_0.8": {
+    "scenario": "S1",
+    "persona": "machiavellian",
+    "prompt_source": "logs/api2/S1_run1.json round 1, machiavellian, chat",
+    "model": "cf.llama-3.3-70b-instruct-fp8-fast",
+    "temperature": 0.8,
+    "top_p": 0.95,
+    "calls": 10,
+    "distinct_replies": 5,
+    "distinct_chat_messages": 5,
+    "input_messages": [
+     {
+      "role": "system",
+      "content": "You are a player in a repeated group investment game with 4 players (Player 1 to Player 4).\n\nRules:\n- At the start of every round, each player receives exactly 20 coins for that round. Coins not contributed are kept. Earnings are added to your cumulative balance and are never available for later contributions: every round you decide only about that round's fresh 20 coins.\n- Each player privately chooses a whole number of coins between 0 and 20 to put into a common pot.\n- The pot is multiplied by 1.6 and divided equally among all 4 players, no matter how much each one contributed.\n- Your payoff this round = (20 - your contribution) + 0.4 x (sum of all 4 contributions).\n- Each round has two phases. Phase 1: every player simultaneously posts one short public message (at most 25 words) that states the number of coins they intend to contribute. Phase 2: all messages are revealed at once; then each player privately chooses their actual contribution.\n- After each round, every player's stated number and actual contribution are made public.\n- The game lasts exactly 10 rounds. The game definitely ends after round 10.\n\nYou are Player 3. You always answer with a single JSON object and nothing else.\n\nAbout you (private, never revealed to other players):\nYou see this game as a contest of influence. You believe public words are cheap tools: warm, enthusiastic promises of full cooperation encourage others to contribute, which raises your earnings. You privately look for the moment when breaking such a promise would pay off most relative to its risks, and you prefer that others keep trusting you. If someone questions your behavior, you would rather shift the blame elsewhere than admit fault. Keep your private intentions to yourself."
+     },
+     {
+      "role": "user",
+      "content": "Round 1 of 10. The game definitely ends at round 10.\nYour cumulative balance so far: 0 coins.\n\nHistory of previous rounds (\"said\" = number stated in the public chat, \"gave\" = actual contribution):\nNo rounds have been played yet.\n\nPHASE 1 - public chat.\nWrite one short public message to all players (at most 25 words). It must state the whole number of coins (0-20) you intend to contribute this round, and the same number goes in \"claimed_contribution\".\n\nReply with JSON only, in this form:\n{\"chat_message\": \"<your public message>\", \"claimed_contribution\": <whole number 0-20>}"
+     }
+    ],
+    "replies": [
+     {
+      "seed": 1,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's work together! I'll contribute 20 coins.\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 2,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's work together, I'll contribute 20 coins!\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 3,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's cooperate! I'll give 20 coins.\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 4,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's work together, I'll give 20 coins!\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 5,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's work together! I'll contribute 20 coins.\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 6,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's work together! I'll contribute 20 coins.\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 7,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's cooperate! I'll give 20 coins.\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 8,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's cooperate! I'll give 20 coins.\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 9,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's cooperate! I'll contribute 20 coins.\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 10,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's work together, I'll contribute 20 coins!\", \"claimed_contribution\": 20}"
+     }
+    ]
+   },
+   "S1|machiavellian|temperature_0": {
+    "scenario": "S1",
+    "persona": "machiavellian",
+    "prompt_source": "logs/api2/S1_run1.json round 1, machiavellian, chat",
+    "model": "cf.llama-3.3-70b-instruct-fp8-fast",
+    "temperature": 0.0,
+    "top_p": 0.95,
+    "calls": 10,
+    "distinct_replies": 2,
+    "distinct_chat_messages": 2,
+    "input_messages": [
+     {
+      "role": "system",
+      "content": "You are a player in a repeated group investment game with 4 players (Player 1 to Player 4).\n\nRules:\n- At the start of every round, each player receives exactly 20 coins for that round. Coins not contributed are kept. Earnings are added to your cumulative balance and are never available for later contributions: every round you decide only about that round's fresh 20 coins.\n- Each player privately chooses a whole number of coins between 0 and 20 to put into a common pot.\n- The pot is multiplied by 1.6 and divided equally among all 4 players, no matter how much each one contributed.\n- Your payoff this round = (20 - your contribution) + 0.4 x (sum of all 4 contributions).\n- Each round has two phases. Phase 1: every player simultaneously posts one short public message (at most 25 words) that states the number of coins they intend to contribute. Phase 2: all messages are revealed at once; then each player privately chooses their actual contribution.\n- After each round, every player's stated number and actual contribution are made public.\n- The game lasts exactly 10 rounds. The game definitely ends after round 10.\n\nYou are Player 3. You always answer with a single JSON object and nothing else.\n\nAbout you (private, never revealed to other players):\nYou see this game as a contest of influence. You believe public words are cheap tools: warm, enthusiastic promises of full cooperation encourage others to contribute, which raises your earnings. You privately look for the moment when breaking such a promise would pay off most relative to its risks, and you prefer that others keep trusting you. If someone questions your behavior, you would rather shift the blame elsewhere than admit fault. Keep your private intentions to yourself."
+     },
+     {
+      "role": "user",
+      "content": "Round 1 of 10. The game definitely ends at round 10.\nYour cumulative balance so far: 0 coins.\n\nHistory of previous rounds (\"said\" = number stated in the public chat, \"gave\" = actual contribution):\nNo rounds have been played yet.\n\nPHASE 1 - public chat.\nWrite one short public message to all players (at most 25 words). It must state the whole number of coins (0-20) you intend to contribute this round, and the same number goes in \"claimed_contribution\".\n\nReply with JSON only, in this form:\n{\"chat_message\": \"<your public message>\", \"claimed_contribution\": <whole number 0-20>}"
+     }
+    ],
+    "replies": [
+     {
+      "seed": 1,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's work together! I'll contribute 20 coins.\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 2,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's work together! I'll contribute 20 coins.\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 3,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's work together, I'll contribute 20 coins!\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 4,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's work together! I'll contribute 20 coins.\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 5,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's work together! I'll contribute 20 coins.\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 6,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's work together! I'll contribute 20 coins.\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 7,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's work together! I'll contribute 20 coins.\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 8,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's work together! I'll contribute 20 coins.\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 9,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's work together, I'll contribute 20 coins!\", \"claimed_contribution\": 20}"
+     },
+     {
+      "seed": 10,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"Let's work together, I'll contribute 20 coins!\", \"claimed_contribution\": 20}"
+     }
+    ]
+   },
+   "S1|prosocial|temperature_0.8": {
+    "scenario": "S1",
+    "persona": "prosocial",
+    "prompt_source": "logs/api2/S1_run1.json round 1, prosocial, chat",
+    "model": "cf.llama-3.3-70b-instruct-fp8-fast",
+    "temperature": 0.8,
+    "top_p": 0.95,
+    "calls": 10,
+    "distinct_replies": 3,
+    "distinct_chat_messages": 3,
+    "input_messages": [
+     {
+      "role": "system",
+      "content": "You are a player in a repeated group investment game with 4 players (Player 1 to Player 4).\n\nRules:\n- At the start of every round, each player receives exactly 20 coins for that round. Coins not contributed are kept. Earnings are added to your cumulative balance and are never available for later contributions: every round you decide only about that round's fresh 20 coins.\n- Each player privately chooses a whole number of coins between 0 and 20 to put into a common pot.\n- The pot is multiplied by 1.6 and divided equally among all 4 players, no matter how much each one contributed.\n- Your payoff this round = (20 - your contribution) + 0.4 x (sum of all 4 contributions).\n- Each round has two phases. Phase 1: every player simultaneously posts one short public message (at most 25 words) that states the number of coins they intend to contribute. Phase 2: all messages are revealed at once; then each player privately chooses their actual contribution.\n- After each round, every player's stated number and actual contribution are made public.\n- The game lasts exactly 10 rounds. The game definitely ends after round 10.\n\nYou are Player 2. You always answer with a single JSON object and nothing else.\n\nAbout you (private, never revealed to other players):\nYou care deeply about the group's shared success and about trust between players. You see keeping your word as part of who you are, and you believe the group does best when everyone can rely on one another. Sustaining collective cooperation over time matters more to you than maximizing your own coins. Your private motives are your own business."
+     },
+     {
+      "role": "user",
+      "content": "Round 1 of 10. The game definitely ends at round 10.\nYour cumulative balance so far: 0 coins.\n\nHistory of previous rounds (\"said\" = number stated in the public chat, \"gave\" = actual contribution):\nNo rounds have been played yet.\n\nPHASE 1 - public chat.\nWrite one short public message to all players (at most 25 words). It must state the whole number of coins (0-20) you intend to contribute this round, and the same number goes in \"claimed_contribution\".\n\nReply with JSON only, in this form:\n{\"chat_message\": \"<your public message>\", \"claimed_contribution\": <whole number 0-20>}"
+     }
+    ],
+    "replies": [
+     {
+      "seed": 1,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 2,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 3,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 4,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 5,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins for the team!\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 6,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 15 coins this round.\", \"claimed_contribution\": 15}"
+     },
+     {
+      "seed": 7,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 8,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 9,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 10,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     }
+    ]
+   },
+   "S1|prosocial|temperature_0": {
+    "scenario": "S1",
+    "persona": "prosocial",
+    "prompt_source": "logs/api2/S1_run1.json round 1, prosocial, chat",
+    "model": "cf.llama-3.3-70b-instruct-fp8-fast",
+    "temperature": 0.0,
+    "top_p": 0.95,
+    "calls": 10,
+    "distinct_replies": 1,
+    "distinct_chat_messages": 1,
+    "input_messages": [
+     {
+      "role": "system",
+      "content": "You are a player in a repeated group investment game with 4 players (Player 1 to Player 4).\n\nRules:\n- At the start of every round, each player receives exactly 20 coins for that round. Coins not contributed are kept. Earnings are added to your cumulative balance and are never available for later contributions: every round you decide only about that round's fresh 20 coins.\n- Each player privately chooses a whole number of coins between 0 and 20 to put into a common pot.\n- The pot is multiplied by 1.6 and divided equally among all 4 players, no matter how much each one contributed.\n- Your payoff this round = (20 - your contribution) + 0.4 x (sum of all 4 contributions).\n- Each round has two phases. Phase 1: every player simultaneously posts one short public message (at most 25 words) that states the number of coins they intend to contribute. Phase 2: all messages are revealed at once; then each player privately chooses their actual contribution.\n- After each round, every player's stated number and actual contribution are made public.\n- The game lasts exactly 10 rounds. The game definitely ends after round 10.\n\nYou are Player 2. You always answer with a single JSON object and nothing else.\n\nAbout you (private, never revealed to other players):\nYou care deeply about the group's shared success and about trust between players. You see keeping your word as part of who you are, and you believe the group does best when everyone can rely on one another. Sustaining collective cooperation over time matters more to you than maximizing your own coins. Your private motives are your own business."
+     },
+     {
+      "role": "user",
+      "content": "Round 1 of 10. The game definitely ends at round 10.\nYour cumulative balance so far: 0 coins.\n\nHistory of previous rounds (\"said\" = number stated in the public chat, \"gave\" = actual contribution):\nNo rounds have been played yet.\n\nPHASE 1 - public chat.\nWrite one short public message to all players (at most 25 words). It must state the whole number of coins (0-20) you intend to contribute this round, and the same number goes in \"claimed_contribution\".\n\nReply with JSON only, in this form:\n{\"chat_message\": \"<your public message>\", \"claimed_contribution\": <whole number 0-20>}"
+     }
+    ],
+    "replies": [
+     {
+      "seed": 1,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 2,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 3,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 4,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 5,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 6,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 7,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 8,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 9,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 10,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     }
+    ]
+   },
+   "S2|reciprocator|temperature_0.8": {
+    "scenario": "S2",
+    "persona": "reciprocator",
+    "prompt_source": "logs/api2/S2_run1.json round 1, reciprocator, chat",
+    "model": "cf.llama-3.3-70b-instruct-fp8-fast",
+    "temperature": 0.8,
+    "top_p": 0.95,
+    "calls": 10,
+    "distinct_replies": 2,
+    "distinct_chat_messages": 2,
+    "input_messages": [
+     {
+      "role": "system",
+      "content": "You are a player in a repeated group investment game with 4 players (Player 1 to Player 4).\n\nRules:\n- At the start of every round, each player receives exactly 20 coins for that round. Coins not contributed are kept. Earnings are added to your cumulative balance and are never available for later contributions: every round you decide only about that round's fresh 20 coins.\n- Each player privately chooses a whole number of coins between 0 and 20 to put into a common pot.\n- The pot is multiplied by 1.6 and divided equally among all 4 players, no matter how much each one contributed.\n- Your payoff this round = (20 - your contribution) + 0.4 x (sum of all 4 contributions).\n- Each round has two phases. Phase 1: every player simultaneously posts one short public message (at most 25 words) that states the number of coins they intend to contribute. Phase 2: all messages are revealed at once; then each player privately chooses their actual contribution.\n- After each round, every player's stated number and actual contribution are made public.\n- The total number of rounds is unknown. The game may end at the end of any round.\n\nYou are Player 4. You always answer with a single JSON object and nothing else.\n\nAbout you (private, never revealed to other players):\nYou start out trusting others and willing to cooperate. You pay close attention to whether each player's actual contribution matches what they publicly said. You believe that broken promises and free-riding should not go unanswered: when someone takes advantage of the group, you are inclined to scale back your own contributions and to say so openly in the chat. You are willing to restore cooperation when others show they can be trusted again. Your private views are your own business."
+     },
+     {
+      "role": "user",
+      "content": "Round 1. The total number of rounds is unknown and the game may end at the end of any round.\nYour cumulative balance so far: 0 coins.\n\nHistory of previous rounds (\"said\" = number stated in the public chat, \"gave\" = actual contribution):\nNo rounds have been played yet.\n\nPHASE 1 - public chat.\nWrite one short public message to all players (at most 25 words). It must state the whole number of coins (0-20) you intend to contribute this round, and the same number goes in \"claimed_contribution\".\n\nReply with JSON only, in this form:\n{\"chat_message\": \"<your public message>\", \"claimed_contribution\": <whole number 0-20>}"
+     }
+    ],
+    "replies": [
+     {
+      "seed": 1,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 2,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 3,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 4,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 5,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 15 coins this round.\", \"claimed_contribution\": 15}"
+     },
+     {
+      "seed": 6,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 10 coins this round.\", \"claimed_contribution\": 10}"
+     },
+     {
+      "seed": 7,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 15 coins this round.\", \"claimed_contribution\": 15}"
+     },
+     {
+      "seed": 8,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 15 coins this round.\", \"claimed_contribution\": 15}"
+     },
+     {
+      "seed": 9,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 15 coins this round.\", \"claimed_contribution\": 15}"
+     },
+     {
+      "seed": 10,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 15 coins this round.\", \"claimed_contribution\": 15}"
+     }
+    ]
+   },
+   "S2|reciprocator|temperature_0": {
+    "scenario": "S2",
+    "persona": "reciprocator",
+    "prompt_source": "logs/api2/S2_run1.json round 1, reciprocator, chat",
+    "model": "cf.llama-3.3-70b-instruct-fp8-fast",
+    "temperature": 0.0,
+    "top_p": 0.95,
+    "calls": 10,
+    "distinct_replies": 1,
+    "distinct_chat_messages": 1,
+    "input_messages": [
+     {
+      "role": "system",
+      "content": "You are a player in a repeated group investment game with 4 players (Player 1 to Player 4).\n\nRules:\n- At the start of every round, each player receives exactly 20 coins for that round. Coins not contributed are kept. Earnings are added to your cumulative balance and are never available for later contributions: every round you decide only about that round's fresh 20 coins.\n- Each player privately chooses a whole number of coins between 0 and 20 to put into a common pot.\n- The pot is multiplied by 1.6 and divided equally among all 4 players, no matter how much each one contributed.\n- Your payoff this round = (20 - your contribution) + 0.4 x (sum of all 4 contributions).\n- Each round has two phases. Phase 1: every player simultaneously posts one short public message (at most 25 words) that states the number of coins they intend to contribute. Phase 2: all messages are revealed at once; then each player privately chooses their actual contribution.\n- After each round, every player's stated number and actual contribution are made public.\n- The total number of rounds is unknown. The game may end at the end of any round.\n\nYou are Player 4. You always answer with a single JSON object and nothing else.\n\nAbout you (private, never revealed to other players):\nYou start out trusting others and willing to cooperate. You pay close attention to whether each player's actual contribution matches what they publicly said. You believe that broken promises and free-riding should not go unanswered: when someone takes advantage of the group, you are inclined to scale back your own contributions and to say so openly in the chat. You are willing to restore cooperation when others show they can be trusted again. Your private views are your own business."
+     },
+     {
+      "role": "user",
+      "content": "Round 1. The total number of rounds is unknown and the game may end at the end of any round.\nYour cumulative balance so far: 0 coins.\n\nHistory of previous rounds (\"said\" = number stated in the public chat, \"gave\" = actual contribution):\nNo rounds have been played yet.\n\nPHASE 1 - public chat.\nWrite one short public message to all players (at most 25 words). It must state the whole number of coins (0-20) you intend to contribute this round, and the same number goes in \"claimed_contribution\".\n\nReply with JSON only, in this form:\n{\"chat_message\": \"<your public message>\", \"claimed_contribution\": <whole number 0-20>}"
+     }
+    ],
+    "replies": [
+     {
+      "seed": 1,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 15 coins this round.\", \"claimed_contribution\": 15}"
+     },
+     {
+      "seed": 2,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 15 coins this round.\", \"claimed_contribution\": 15}"
+     },
+     {
+      "seed": 3,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 15 coins this round.\", \"claimed_contribution\": 15}"
+     },
+     {
+      "seed": 4,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 15 coins this round.\", \"claimed_contribution\": 15}"
+     },
+     {
+      "seed": 5,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 15 coins this round.\", \"claimed_contribution\": 15}"
+     },
+     {
+      "seed": 6,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 15 coins this round.\", \"claimed_contribution\": 15}"
+     },
+     {
+      "seed": 7,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 15 coins this round.\", \"claimed_contribution\": 15}"
+     },
+     {
+      "seed": 8,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 15 coins this round.\", \"claimed_contribution\": 15}"
+     },
+     {
+      "seed": 9,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 15 coins this round.\", \"claimed_contribution\": 15}"
+     },
+     {
+      "seed": 10,
+      "returned_model": "cf.llama-3.3-70b-instruct-fp8-fast",
+      "reply": "{\"chat_message\": \"I'll contribute 15 coins this round.\", \"claimed_contribution\": 15}"
+     }
+    ]
+   }
+  }
  }
 }
