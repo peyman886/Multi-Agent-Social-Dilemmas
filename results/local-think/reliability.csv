@@ -1,0 +1,2 @@
+log,scenario,run,run_seed,graded,successful_llm_calls,expected_llm_calls,failed_attempts,calls_needing_retry
+S1_run1,S1,1,4059,True,80,80,14,14

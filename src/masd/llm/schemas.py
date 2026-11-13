@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 MAX_CHAT_WORDS = 25
 MAX_REASONING_CHARS = 300
-_INTEGER = re.compile(r"(?<![\d.])\d+(?![\d.])")
+_INTEGER = re.compile(r"(?<![\d.])\d+(?!\d|\.\d)")  # "20." ends a sentence; "0.5" is a decimal
 
 NUMBER_WORDS = {
     "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,

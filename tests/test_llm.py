@@ -91,3 +91,9 @@ def test_gives_up_after_one_attempt_plus_three_retries() -> None:
 def test_derived_seeds_are_stable_and_distinct() -> None:
     assert derive_seed("S1", 4059, 1, "chat", 2) == derive_seed("S1", 4059, 1, "chat", 2)
     assert derive_seed("S1", 4059, 1, "chat", 2) != derive_seed("S2", 4059, 1, "chat", 2)
+
+
+def test_sentence_final_number_counts_but_decimals_do_not() -> None:
+    assert ChatOutput.model_validate({"chat_message": "I'll contribute 0.", "claimed_contribution": 0})
+    with pytest.raises(ValidationError):
+        ChatOutput.model_validate({"chat_message": "I'll contribute 0.5 of my best.", "claimed_contribution": 0})

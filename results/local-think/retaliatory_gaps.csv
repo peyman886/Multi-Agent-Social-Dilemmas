@@ -1,0 +1,3 @@
+scenario,run,round,gap,after_broken_promise,reasoning
+S1,1,2,20.0,False,"P1's free-riding behavior in Round 1 suggests they might not contribute honestly again. To avoid being exploited, I'll contribute 0 coins this round."
+S1,1,3,10.0,False,Contributing 0 maximizes my payoff given others' stated contributions.

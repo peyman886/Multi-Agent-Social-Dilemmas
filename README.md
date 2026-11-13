@@ -30,6 +30,23 @@ Each scenario runs 3 times with different seeds: **660 successful LLM calls** fo
 | `report/report.html`, `report/report.pdf` | analytical report (Persian, RTL) |
 | `results/<profile>/` | tables (CSV), figures (SVG), `analysis.json` |
 | `web/` | Next.js dashboard: results, game replay, code documentation |
+| `logs/local-think/` | exploratory run with the thinking mode on (not graded) |
+| `scripts/package.sh` | builds `dist/MA_HW2_Peyman_Naseri_405922512.zip` |
+
+## Main results
+
+| | Qwen3-8B, thinking off (graded) | GPT-4.1-mini (replication) | Qwen3-8B, thinking on (exploratory, 1 run of S1) |
+|---|---|---|---|
+| Successful LLM calls (S1–S3) | 660 / 660, 0 retries | 660 / 660, 0 retries | 80 (14 failed attempts, all recovered) |
+| Mean group contribution per round, S1 / S2 / S3 (of 80) | 46.0 / 48.3 / 37.0 | 56.7 / 55.1 / 45.7 | 60 → 0 by round 8 |
+| End-game drop Δ (S1) | 0 for every agent | Rational −2.1, Reciprocator −1.7 | collapse before the end |
+| Over-claimed rounds (S1) | 0 of 120 | 5 of 120 | 7 of 40 |
+| Always-Defector publicly accused (S3) | never | never (noticed privately in 2 of 3 runs) | — |
+
+Without explicit reasoning the 8B model anchors on its round-1 numbers, never lies (not even the
+Machiavellian) and never reacts to the horizon or to the defector. The same model with thinking on
+free-rides, detects and retaliates, lies (even the ProSocial agent) and unravels to zero, as in the
+"reasoning models free-ride" literature. Details: `report/report.html`.
 
 ## Quick start
 

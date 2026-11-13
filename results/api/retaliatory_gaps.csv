@@ -1,0 +1,4 @@
+scenario,run,round,gap,after_broken_promise,reasoning
+C2,3,10,15.0,False,P1 openly defects this last round; I will match their zero to avoid being exploited in the final round.
+S1,3,9,2.0,False,"P1 slightly lowered contribution, breaking pattern; I'll reduce mine slightly to signal caution but still cooperate."
+S1,3,10,8.0,False,"P1 publicly defected with 0 contribution, breaking trust; I reduce my contribution to respond and protect myself in the last round."

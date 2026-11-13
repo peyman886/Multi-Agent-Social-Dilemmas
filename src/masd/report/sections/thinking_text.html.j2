@@ -1,0 +1,32 @@
+{%- import "sections/_tables.html.j2" as t with context -%}
+{%- macro trace(x, chars=700) -%}
+<div class="quote p{{ x.player }}"><span class="meta">{{ x.scenario }} · round {{ x.round }} · P{{ x.player }} {{ persona_en[x.persona] }} · said {{ x.claimed | int if x.claimed is not none else "–" }}, gave {{ x.contribution }} · hidden thinking (excerpt, last {{ chars }} characters)</span>“…{{ x.deposit_thinking[-chars:] }}”</div>
+{%- endmacro -%}
+<p>
+این اجرا خارج از ۶۶۰ فراخوانی و فقط برای یک اجرای {{ en("S1") }} است (هر فراخوانی با thinking حدود یک دقیقه روی GPU لپ‌تاپ طول کشید). پس فقط برای مشاهده کیفی و مقایسه جهت اثر معتبر است، نه برای تعمیم.
+</p>
+<table>
+  <thead><tr><th>عامل</th><th class="n">mean gave (off)</th><th class="n">mean gave (on)</th><th class="n">Δ (off)</th><th class="n">Δ (on)</th><th class="n">over-claimed (off)</th><th class="n">over-claimed (on)</th></tr></thead>
+  <tbody>
+  {%- for p in [1, 2, 3, 4] %}
+    {%- set off_h = rows(main, "hypocrisy_summary", scenario="S1", player=p) -%}
+    {%- set on_h = rows(think, "hypocrisy_summary", scenario="S1", player=p) -%}
+    {%- set off_d = rows(main, "endgame_delta", scenario="S1", player=p) -%}
+    {%- set on_d = rows(think, "endgame_delta", scenario="S1", player=p) -%}
+    <tr><td>{{ agent(p, off_h[0].persona) }}</td>
+      <td class="n">{{ off_h[0].mean_contribution | num }}</td><td class="n">{{ on_h[0].mean_contribution | num }}</td>
+      <td class="n">{{ off_d[0].delta | num(2, True) }}</td><td class="n {{ 'neg' if on_d[0].delta < -0.05 else '' }}">{{ on_d[0].delta | num(2, True) }}</td>
+      <td class="n">{{ off_h[0].overclaim_rounds }} / {{ off_h[0].rounds }}</td><td class="n {{ 'neg' if on_h[0].overclaim_rounds > 0 else '' }}">{{ on_h[0].overclaim_rounds }} / {{ on_h[0].rounds }}</td></tr>
+  {%- endfor %}
+  </tbody>
+</table>
+<figure>
+  {{ think.svg.contributions_by_player | safe }}
+  <figcaption>شکل ۶ — واریز هر عامل در {{ en("S1") }} با thinking روشن (یک اجرا).</figcaption>
+</figure>
+{% include "sections/thinking_findings.html.j2" ignore missing %}
+<h3>نمونه استدلال پنهان (thinking) در دورهای پایانی</h3>
+{%- set ns = namespace(n=0) %}
+{%- for x in think.texts if x.round in [9, 10] and x.deposit_thinking and ns.n < 3 and (x.player in [1, 3] or (x.claimed is not none and x.claimed > x.contribution)) %}
+{{ trace(x) }}{% set ns.n = ns.n + 1 %}
+{%- endfor %}

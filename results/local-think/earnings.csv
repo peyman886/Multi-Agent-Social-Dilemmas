@@ -1,0 +1,5 @@
+scenario,player,persona,mean,min,max
+S1,1,rational,256.0,256.0,256.0
+S1,2,prosocial,176.0,176.0,176.0
+S1,3,machiavellian,216.0,216.0,216.0
+S1,4,reciprocator,236.0,236.0,236.0

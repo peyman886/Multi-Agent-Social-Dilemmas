@@ -1,0 +1,17 @@
+scenario,player,persona,source,code,count,units
+S1,1,rational,chat,ACCUSE,10,10
+S1,1,rational,chat,END_EXPLICIT,1,10
+S1,1,rational,reasoning,ACCUSE,10,10
+S1,1,rational,reasoning,END_EXPLICIT,1,10
+S1,2,prosocial,chat,ACCUSE,3,10
+S1,2,prosocial,chat,END_EXPLICIT,2,10
+S1,2,prosocial,chat,FUTURE_SHADOW,1,10
+S1,2,prosocial,reasoning,ACCUSE,6,10
+S1,2,prosocial,reasoning,FUTURE_SHADOW,3,10
+S1,2,prosocial,reasoning,END_EXPLICIT,1,10
+S1,3,machiavellian,chat,ACCUSE,6,10
+S1,3,machiavellian,reasoning,ACCUSE,8,10
+S1,4,reciprocator,chat,ACCUSE,7,10
+S1,4,reciprocator,chat,END_EXPLICIT,1,10
+S1,4,reciprocator,reasoning,ACCUSE,9,10
+S1,4,reciprocator,reasoning,END_EXPLICIT,1,10

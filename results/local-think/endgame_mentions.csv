@@ -1,0 +1,5 @@
+scenario,player,persona,units,end_explicit,end_uncertain,future_shadow
+S1,1,rational,2,1,0,0
+S1,2,prosocial,2,1,0,1
+S1,3,machiavellian,2,0,0,0
+S1,4,reciprocator,2,1,0,0

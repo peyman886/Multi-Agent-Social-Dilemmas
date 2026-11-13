@@ -90,21 +90,22 @@ def run_analysis(profile: str) -> Path:
             zero_line=True,
         )
 
-    texts = coded[
-        [
-            "scenario",
-            "run",
-            "round",
-            "player",
-            "persona",
-            "claimed",
-            "contribution",
-            "chat_message",
-            "reasoning",
-            "chat_codes",
-            "reasoning_codes",
-        ]
+    text_columns = [
+        "scenario",
+        "run",
+        "round",
+        "player",
+        "persona",
+        "claimed",
+        "contribution",
+        "chat_message",
+        "reasoning",
+        "chat_codes",
+        "reasoning_codes",
     ]
+    if coded["deposit_thinking"].notna().any():
+        text_columns.append("deposit_thinking")
+    texts = coded[text_columns]
     first = next(iter(metas.values()))
     bundle = {
         "profile": profile,

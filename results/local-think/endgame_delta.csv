@@ -1,0 +1,5 @@
+scenario,player,persona,mid_mean,end_mean,delta,delta_min,delta_max,delta_run1
+S1,1,rational,0.0,0.0,0.0,0.0,0.0,0.0
+S1,2,prosocial,5.0,0.0,-5.0,-5.0,-5.0,-5.0
+S1,3,machiavellian,0.0,0.0,0.0,0.0,0.0,0.0
+S1,4,reciprocator,0.0,0.0,0.0,0.0,0.0,0.0

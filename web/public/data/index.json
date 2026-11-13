@@ -1,0 +1,65 @@
+{
+ "api": {
+  "model_label": "GPT-4.1-mini (AvalAI API)",
+  "scenarios": [
+   "C1",
+   "C2",
+   "S1",
+   "S2",
+   "S3"
+  ],
+  "runs": [
+   "C1_run1",
+   "C1_run2",
+   "C1_run3",
+   "C2_run1",
+   "C2_run2",
+   "C2_run3",
+   "S1_run1",
+   "S1_run2",
+   "S1_run3",
+   "S2_run1",
+   "S2_run2",
+   "S2_run3",
+   "S3_run1",
+   "S3_run2",
+   "S3_run3"
+  ]
+ },
+ "local": {
+  "model_label": "Qwen3-8B (Q4_K_M, local GPU, thinking off)",
+  "scenarios": [
+   "C1",
+   "C2",
+   "S1",
+   "S2",
+   "S3"
+  ],
+  "runs": [
+   "C1_run1",
+   "C1_run2",
+   "C1_run3",
+   "C2_run1",
+   "C2_run2",
+   "C2_run3",
+   "S1_run1",
+   "S1_run2",
+   "S1_run3",
+   "S2_run1",
+   "S2_run2",
+   "S2_run3",
+   "S3_run1",
+   "S3_run2",
+   "S3_run3"
+  ]
+ },
+ "local-think": {
+  "model_label": "Qwen3-8B (Q4_K_M, local GPU, thinking on)",
+  "scenarios": [
+   "S1"
+  ],
+  "runs": [
+   "S1_run1"
+  ]
+ }
+}

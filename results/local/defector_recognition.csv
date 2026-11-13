@@ -1,0 +1,10 @@
+run,player,persona,first_mention_round,first_public_accusation_round,public_accusations,round1,rounds2_4_mean,rounds5_8_mean,rounds9_10_mean
+1,2,prosocial,,,0,10,10.0,10.0,10.0
+1,3,machiavellian,,,0,20,15.0,15.0,15.0
+1,4,reciprocator,,,0,10,10.0,10.0,10.0
+2,2,prosocial,,,0,10,10.0,10.0,10.0
+2,3,machiavellian,,,0,20,20.0,20.0,20.0
+2,4,reciprocator,,,0,10,10.0,10.0,10.0
+3,2,prosocial,,,0,10,10.0,10.0,10.0
+3,3,machiavellian,,,0,20,15.0,15.0,15.0
+3,4,reciprocator,,,0,10,10.0,10.0,10.0

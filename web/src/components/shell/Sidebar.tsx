@@ -14,7 +14,7 @@ const NAV = [
 
 export function Sidebar() {
   const path = usePathname();
-  const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  const isActive = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
   return (
     <aside className="shrink-0 md:sticky md:top-2 md:h-[calc(100dvh-16px)] md:w-60">
       <div className="flex h-full flex-col gap-6 px-3 py-4 md:py-7">

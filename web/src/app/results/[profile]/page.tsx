@@ -26,6 +26,8 @@ export default async function Results({ params }: { params: Promise<{ profile: s
   if (!a) notFound();
   const t = a.tables;
   const has = (s: string) => a.scenarios.includes(s);
+  const runs = Math.max(...a.scenarios.map((s) => t.reliability.filter((r) => r.scenario === s).length));
+  const runsNote = runs > 1 ? `Every figure averages ${runs} independent runs per scenario; bands show the min–max range.` : "A single run per scenario: figures show that run, without a range.";
 
   return (
     <div className="flex flex-col gap-14">
@@ -34,7 +36,7 @@ export default async function Results({ params }: { params: Promise<{ profile: s
         <h1 className="mt-1 font-display text-[38px] font-extrabold leading-[1.08] tracking-[-0.02em]">{a.model_label}</h1>
         <p className="mt-3 text-[15px] text-muted">
           Temperature {a.generation.temperature}, top-p {a.generation.top_p}, one attempt plus up to {a.max_retries} retries per
-          call. Every figure averages 3 independent runs per scenario; bands show the min–max range.
+          call. {runsNote}
         </p>
         <nav className="mt-5 flex flex-wrap gap-2 text-[13.5px]" aria-label="Sections">
           {[["horizon", "Horizon and end game"], ["hypocrisy", "Hypocrisy"], ["defector", "Always-Defector"], ["texts", "Texts"], ["calls", "Call log"]].map(([id, label]) => (

@@ -84,3 +84,8 @@ can be run with `uv run masd run -s S3 -r 1 -p local-think`.
 **D15 — Ollama context length 8192.** Set before the exploratory thinking run (a ~2.5k-token thinking
 trace plus a ~1.5k-token late-game prompt would overflow the 4096 default). The graded run used 4096;
 its prompts never exceeded ~1.5k tokens and replies ~60 tokens, so it was unaffected.
+
+**D16 — Validator fix found during the thinking run.** The number check treated a sentence-final
+"0." as a decimal and rejected "I'll contribute 0." Fixed (`(?!\d|\.\d)`) with a regression test. It
+did not affect the graded or API runs (0 failed attempts in all 30 of their logs); in the thinking run
+the affected attempts were retried and appear in `logs/local-think/debug/`, as designed.

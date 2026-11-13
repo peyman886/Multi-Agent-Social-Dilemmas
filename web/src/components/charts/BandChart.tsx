@@ -128,7 +128,7 @@ export function BandChart({ series, yMin, yMax, yLabel, height = 300, zeroLine, 
           </div>
         )}
       </div>
-      <figcaption className="mt-1 text-[12px] text-faint">Line: mean of 3 runs. Band: min–max across runs.</figcaption>
+      <figcaption className="mt-1 text-[12px] text-faint">Line: mean across runs. Band: min–max across runs.</figcaption>
     </figure>
   );
 }

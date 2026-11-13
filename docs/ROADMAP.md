@@ -19,23 +19,23 @@ Status legend: ✅ done · 🔄 in progress · ⏳ pending
 - [x] LangGraph game loop (`engine/game.py`), run recorder (`engine/recorder.py`), runner (`engine/experiment.py`)
 - [x] Unit tests for payoffs, prompt neutrality, horizon leakage, retry loop, engine
 
-## Phase 3 — Experiments 🔄
+## Phase 3 — Experiments ✅
 - [x] Local graded run: `uv run masd run-all --profile local --controls` (Qwen3-8B Q4_K_M, thinking off, RTX 2080 8 GB; see D2)
-- [ ] API replication: `uv run masd run-all --profile api --controls` (GPT-4.1-mini via AvalAI)
+- [x] API replication: `uv run masd run-all --profile api --controls` (GPT-4.1-mini via AvalAI)
 - [x] Check 660 successful graded calls per profile (`results/<profile>/reliability.csv`)
-- [ ] Exploratory: Qwen3-8B with thinking on, 1 run of S1 (`--profile local-think`, D14)
+- [x] Exploratory: Qwen3-8B with thinking on, 1 run of S1 (`--profile local-think`, D14)
 
-## Phase 4 — Analysis ⏳
-- [ ] `uv run masd analyze --profile local` (and `api`)
-- [ ] §4.1 group contribution S1 vs S2, Δ_i table, end-game text coding
-- [ ] §4.2 hypocrisy curves, instructed vs emergent hypocrisy, retaliatory gaps
-- [ ] §4.3 S3 qualitative analysis, recognition round, controls C1/C2
+## Phase 4 — Analysis ✅
+- [x] `uv run masd analyze --profile local` (and `api`)
+- [x] §4.1 group contribution S1 vs S2, Δ_i table, end-game text coding
+- [x] §4.2 hypocrisy curves, instructed vs emergent hypocrisy, retaliatory gaps
+- [x] §4.3 S3 qualitative analysis, recognition round, controls C1/C2
 
-## Phase 5 — Deliverables ⏳
-- [ ] `notebook.ipynb` executed (install, simulation, JSON handling, analysis)
-- [ ] `report/report.html` (+ `report.pdf` for the course system)
-- [ ] Next.js dashboard + documentation for the oral exam (`web/`)
-- [ ] GitHub repository, zip `MA_HW2_Peyman_Naseri_405922512.zip`
+## Phase 5 — Deliverables ✅
+- [x] `notebook.ipynb` executed (install, simulation, JSON handling, analysis)
+- [x] `report/report.html` (+ `report.pdf` for the course system)
+- [x] Next.js dashboard + documentation for the oral exam (`web/`)
+- [x] GitHub repository, zip `MA_HW2_Peyman_Naseri_405922512.zip`
 
 ## Progress log
 | Date | Step |
@@ -43,3 +43,5 @@ Status legend: ✅ done · 🔄 in progress · ⏳ pending
 | 2026-11-13 | Read assignment + research report; skeleton, core, tests (20 passing) |
 | 2026-11-13 | Qwen2.5 download stalled (~0.1 MB/s) → switched local model to Qwen3-8B already on disk (D2); private GitHub repo created |
 | 2026-11-13 | Local + API experiments running; web dashboard, docs and report template built; added exploratory thinking profile (D14) |
+| 2026-11-13 | Graded local run complete: 660/660 calls, 0 retries; API replication 660/660; controls C1/C2 for both; report + dashboard built |
+| 2026-11-13 | Exploratory thinking run (S1): full unravelling to 0 by round 8; validator fix D16; notebook executed; Docker images built and smoke-tested; submission zip |

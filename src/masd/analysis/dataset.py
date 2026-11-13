@@ -23,6 +23,7 @@ COLUMNS = [
     "reasoning",
     "chat_attempts",
     "deposit_attempts",
+    "deposit_thinking",
 ]
 
 
@@ -53,6 +54,8 @@ def load_logs(log_dir: Path) -> tuple[pd.DataFrame, dict[str, dict]]:
                         "reasoning": p["reasoning"],
                         "chat_attempts": calls["chat"]["attempts"] if calls["chat"] else None,
                         "deposit_attempts": calls["deposit"]["attempts"] if calls["deposit"] else None,
+                        # hidden reasoning trace, only logged when the thinking mode is on
+                        "deposit_thinking": (calls["deposit"] or {}).get("thinking"),
                     }
                 )
     if not rows:
