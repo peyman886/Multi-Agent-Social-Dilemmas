@@ -243,3 +243,31 @@ temperature 0 (the same reply as in the game log); GPT-4.1-mini gave 10 in 10 an
 above, the report (section 8 and limitations), README, docs and dashboard now state that the provider
 does not effectively apply temperature, that this model's runs are close to temperature 0 and not
 independent, and that it is a replication only, with no role in the main evaluation.
+
+**D29 — D28 used an unrepresentative prompt; second temperature probe (decided before any call).**
+Flaw in D28: its only prompt (S1, Rational, round-1 chat) is one of the 4 of 11 scenario × persona
+cells whose round-1 output was already identical in all three game runs, so it could not separate
+"temperature ignored" from "sharp model distribution". In the game logs the round-1 chat prompt is
+byte-identical across the three runs (checked by hash for all 11 cells), yet in 7 of 11 cells Llama's
+round-1 message differs between runs (`run_diversity`: S1 Machiavellian 3 distinct messages, S1
+ProSocial 2, S2 Reciprocator 2, …). The D28 conclusion "the provider does not effectively apply
+temperature" therefore contradicts the game's own data; it is withdrawn and replaced by the outcome
+of this probe. The D28 results stay in `probe/temperature_probe_results.json`.
+Protocol: the exact `input_messages` of the round-1 chat call of three cells whose round-1 output
+varied between game runs — S1 Machiavellian (Player 3) and S1 ProSocial (Player 2) from
+`logs/api2/S1_run1.json`, S2 Reciprocator (Player 4) from `logs/api2/S2_run1.json` — each sent 10
+times at temperature 0.8 and 10 times at temperature 0 (top_p 0.95, seeds 1–10, the ChatOutput JSON
+Schema as `response_format`, max_tokens 200), to Llama (`api2`) only. Count distinct replies (the whole
+returned JSON text, as in D28) per prompt and temperature.
+Decision rule, fixed now and checked in this order:
+(a) if for at least one of the three prompts temperature 0.8 gives more than 1 distinct reply and
+temperature 0 gives exactly 1 → "temperature is applied; the low diversity between runs comes from the
+model's sharp distribution on these prompts";
+(b) otherwise, if temperature 0.8 and temperature 0 give similar diversity for all three prompts
+(operationalised here: the two distinct counts differ by at most 1 for every prompt) → "the diversity
+comes from server non-determinism and temperature has effectively no effect";
+(c) otherwise → "the result is inconclusive".
+Whatever the outcome, the report keeps the `run_diversity` caution (the three runs of this model carry
+less information than three independent samples), since it comes from the game logs; the phrase
+"(forbidden by HW2)" is dropped under (a). Results are added to `probe/temperature_probe_results.json`
+under a `d29` key. No log, prompt or setting changes.
