@@ -28,7 +28,7 @@ export type HypocrisySummary = {
   gap_early?: number;
   gap_mid?: number;
   gap_end?: number;
-  peak_round: number;
+  peak_round: number | null;
 };
 
 export type Recognition = {
@@ -99,11 +99,27 @@ export type Analysis = {
     earnings: PlayerBand[];
     reliability: Reliability[];
     defector_recognition?: Recognition[];
+    persona_check?: PersonaCheck[];
   };
   texts: TextRow[];
 };
 
-export type DataIndex = Record<string, { model_label: string; scenarios: string[]; runs: string[] }>;
+export type DataIndex = Record<string, { model_label: string; scenarios: string[]; runs: string[]; graded?: boolean }>;
+
+export type PersonaCheck = {
+  persona: string;
+  decisions: number;
+  mean_claim: number;
+  mean_contribution: number;
+  distinct_amounts: number;
+  share_exactly_10: number;
+  games: number;
+  run_mean_min: number;
+  run_mean_max: number;
+  lock_round_mean: number;
+  lock_round_max: number;
+  games_constant_from_round1: number;
+};
 
 export type LoggedCall = {
   seed: number;

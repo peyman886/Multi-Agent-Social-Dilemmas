@@ -1,0 +1,5 @@
+persona,decisions,mean_claim,mean_contribution,distinct_amounts,share_exactly_10,games,run_mean_min,run_mean_max,lock_round_mean,lock_round_max,games_constant_from_round1
+rational,60,10.0,10.0,1,1.0,6,10.0,10.0,1.0,1,6
+prosocial,90,10.0,10.0,1,1.0,9,10.0,10.0,1.0,1,9
+machiavellian,90,17.1,17.1,4,0.1111111111111111,9,10.0,20.0,1.4444444444444444,3,6
+reciprocator,90,10.0,10.0,1,1.0,9,10.0,10.0,1.0,1,9

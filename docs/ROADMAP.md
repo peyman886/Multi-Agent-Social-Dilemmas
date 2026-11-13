@@ -37,6 +37,15 @@ Status legend: ✅ done · 🔄 in progress · ⏳ pending
 - [x] Next.js dashboard + documentation for the oral exam (`web/`)
 - [x] GitHub repository, zip `MA_HW2_Peyman_Naseri_405922512.zip`
 
+## Phase 6 — Independent review fixes ✅
+- [x] Verify the 9 graded API logs (fingerprint, generation, seeds, model, 660 calls, per-call seeds) and switch `graded_profile` to `api` (D17)
+- [x] Manipulation check section; Qwen3 claims reframed as one policy lock (D19)
+- [x] Report §4–6 rewritten on GPT-4.1-mini data, every number computed from `analysis.json`
+- [x] S3 design artifact in limitations; thinking-run differences listed (D20); peak "–" (D21)
+- [x] New literature verified and cited (D23)
+- [x] Notebook header + logged-round replay, re-executed, 660 assert on the main model (D22)
+- [x] README, dashboard, docs, report, PDF, web export, zip rebuilt
+
 ## Progress log
 | Date | Step |
 |---|---|
@@ -45,3 +54,4 @@ Status legend: ✅ done · 🔄 in progress · ⏳ pending
 | 2026-11-13 | Local + API experiments running; web dashboard, docs and report template built; added exploratory thinking profile (D14) |
 | 2026-11-13 | Graded local run complete: 660/660 calls, 0 retries; API replication 660/660; controls C1/C2 for both; report + dashboard built |
 | 2026-11-13 | Exploratory thinking run (S1): full unravelling to 0 by round 8; validator fix D16; notebook executed; Docker images built and smoke-tested; submission zip |
+| 2026-11-13 | Review round: main model switched to GPT-4.1-mini (no new runs, logs unchanged); manipulation check; report §3–7 rewritten from data; notebook replays a logged round |

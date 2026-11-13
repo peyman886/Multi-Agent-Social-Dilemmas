@@ -26,14 +26,14 @@ cp .env.example .env                      # then put AVALAI_API_KEY in .env
 ## اجرای آزمایش
 
 ```bash
-uv run masd run-all --profile local --controls   # S1-S3 x 3 runs (+ C1, C2)
-uv run masd run-all --profile api --controls     # the same on GPT-4.1-mini via AvalAI
-uv run masd analyze --profile local              # tables, figures, analysis.json
+uv run masd run-all --profile api --controls     # main experiment: S1-S3 x 3 runs (+ C1, C2) on GPT-4.1-mini
+uv run masd run-all --profile local --controls   # the same on the small local model (comparison)
+uv run masd analyze                              # graded profile by default; --profile local for the other
 uv run masd report                               # report/report.html + report.pdf
 uv run masd export-web                           # data for the dashboard
 ```
 
-یک بازی تکی: `uv run masd run -s S3 -r 2 -p local`. اجراهایی که لاگ دارند در `run-all` رد می‌شوند (`--force` برای اجرای دوباره).
+یک بازی تکی: `uv run masd run -s S3 -r 2 -p api`. بدون `--profile` همیشه `graded_profile` در `configs/experiment.yaml` به کار می‌رود. اجراهایی که لاگ دارند در `run-all` رد می‌شوند (`--force` برای اجرای دوباره).
 
 ## فایل docker-compose
 

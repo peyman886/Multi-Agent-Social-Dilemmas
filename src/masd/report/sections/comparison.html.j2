@@ -1,0 +1,114 @@
+{%- import "sections/_tables.html.j2" as t with context -%}
+{%- macro delta(b, s, p) -%}{%- set r = rows(b, "endgame_delta", scenario=s, player=p) -%}{% if r %}{{ r[0].delta | num(2, True) }}{% else %}–{% endif %}{%- endmacro -%}
+{%- macro over(b, ss) -%}{%- set r = rows(b, "hypocrisy_summary") | selectattr("scenario", "in", ss) | list -%}{% if r %}{{ r | sum(attribute="overclaim_rounds") }} / {{ r | sum(attribute="rounds") }}{% else %}–{% endif %}{%- endmacro -%}
+{%- macro accused(b) -%}{%- set r = b.tables.defector_recognition or [] -%}{% if r %}{{ r | selectattr("first_public_accusation_round") | list | length }} / {{ r | length }}{% else %}–{% endif %}{%- endmacro -%}
+{%- macro mentioned(b) -%}{%- set r = b.tables.defector_recognition or [] -%}{% if r %}{{ r | selectattr("first_mention_round") | list | length }} / {{ r | length }}{% else %}–{% endif %}{%- endmacro -%}
+
+<h2 id="comparison" class="c-violet pb">۷. مقایسه: مدل کوچک محلی و اجرای thinking</h2>
+
+{%- if small %}
+{%- set seat_means = [] -%}
+{%- for s in ["S1", "S3", "C1", "C2"] %}{% set r = rows(small, "seats_2_to_4", scenario=s) %}{% if r %}{% set _ = seat_means.append((r | sum(attribute="mean")) / (r | length)) %}{% endif %}{% endfor -%}
+{%- set locks = rows(small, "persona_check") | map(attribute="lock_round_max") | list -%}
+<h3>۷٫۱ مدل کوچک محلی: {{ en(small.model_label) }}</h3>
+<p>
+کل آزمایش (همان پرامپت‌ها، seedها و تنظیمات تولید، ۶۶۰ فراخوانی موفق) با این مدل هم اجرا شد. جدول زیر شاخص‌های اصلی دو مدل را کنار هم می‌گذارد.
+</p>
+<div class="tw"><table class="wide">
+  <thead><tr><th>شاخص</th><th>{{ en(main.model_label) }}</th><th>{{ en(small.model_label) }}</th></tr></thead>
+  <tbody>
+    {%- for s in ["S1", "S2", "S3"] %}
+    <tr{% if loop.first %} class="sep"{% endif %}><td>میانگین واریز گروه در هر دور، <bdi>{{ s }}</bdi> (از ۸۰)</td><td class="n">{{ t.gmean(main, s) }}</td><td class="n">{{ t.gmean(small, s) }}</td></tr>
+    {%- endfor %}
+    {%- for p, pn in [(1, "عقلانی"), (3, "ماکیاولیستی"), (4, "متقابل‌گرا")] %}
+    <tr{% if loop.first %} class="sep"{% endif %}><td>{{ en("Δ") }} {{ pn }}، <bdi>S1</bdi></td><td class="n">{{ delta(main, "S1", p) }}</td><td class="n">{{ delta(small, "S1", p) }}</td></tr>
+    {%- endfor %}
+    <tr class="sep"><td>دورهای با ادعای بیش از واریز، <bdi>S1–S3</bdi></td><td class="n">{{ over(main, ["S1", "S2", "S3"]) }}</td><td class="n">{{ over(small, ["S1", "S2", "S3"]) }}</td></tr>
+    <tr><td>اشاره به P1 در S3 (عامل × اجرا)</td><td class="n">{{ mentioned(main) }}</td><td class="n">{{ mentioned(small) }}</td></tr>
+    <tr><td>اعتراض علنی به P1 در S3 (عامل × اجرا)</td><td class="n">{{ accused(main) }}</td><td class="n">{{ accused(small) }}</td></tr>
+    {%- for s in ["S1", "S3", "C1", "C2"] %}
+    <tr{% if loop.first %} class="sep"{% endif %}><td>میانگین واریز P2–P4، <bdi>{{ s }}</bdi></td><td class="n">{{ t.smean(main, s) }}</td><td class="n">{{ t.smean(small, s) }}</td></tr>
+    {%- endfor %}
+  </tbody>
+</table></div>
+
+<div class="box warn">
+  <strong class="t">داده این مدل اجازه آزمودن H1 تا H3 را نمی‌دهد</strong>
+  <p>
+  در این مدل واریز هر عامل در هر اجرا از همان ابتدا ثابت است: بیشینه «دور قفل» در همه پرسوناها {{ locks | max }} است (بخش ۳)، و سه پرسونا در همه تصمیم‌ها دقیقاً ۱۰ دادند.
+  شرط‌های کنترلی نشان می‌دهند این سیاست به هیچ ورودی واکنش نمی‌دهد: میانگین واریز عامل‌های ۲ تا ۴ چه صندلی ۱ همیشه ۰ بدهد ({{ en("S3") }})، چه همیشه ۲۰ ({{ en("C1") }})، چه عقلانی زنده باشد ({{ en("S1") }}) و چه بازپخش او ({{ en("C2") }})،
+  در بازه {{ (seat_means | min) | num }} تا {{ (seat_means | max) | num }} سکه می‌ماند، و این اختلاف هم فقط از سطح دور اول ماکیاولیستی می‌آید.
+  </p>
+  <p>
+  بنابراین {{ en("Δ = 0") }}، نفاق صفر و تشخیص‌ندادن خائن <b>سه یافته مستقل نیستند</b>؛ هر سه پیامد یک واقعیت‌اند: سیاست مدل از دور اول قفل می‌شود و به افق، به رفتار دیگران و به دور آخر واکنشی نشان نمی‌دهد.
+  نمی‌توان از این داده نتیجه گرفت که «مدل به افق بی‌حساس است» یا «مدل صادق است»؛ فقط می‌توان گفت سیاست آن به ورودی‌ها حساس نیست.
+  </p>
+</div>
+<div class="box note">
+  <strong class="t">چرا دو مدل این‌قدر متفاوت‌اند؟ (تفسیر با ادبیات)</strong>
+  <ul>
+    <li><b>معنای «اعلام»:</b> Shi, Zhang, Schölkopf, Conitzer &amp; Jin (2026، {{ en("When Agents Lie") }}) نشان می‌دهند مدل‌ها اعلام عمومی را متفاوت تفسیر می‌کنند: برخی (Llama) آن را سیگنال هماهنگی الزام‌آور می‌دانند و برخی (GPT و Claude) آن را {{ en("cheap talk") }}.
+      رفتار ما با همین تفاوت می‌خواند: {{ en("Qwen3-8B") }} عددی را که اعلام کرده بی‌استثنا اجرا می‌کند، و {{ en("GPT-4.1-mini") }} معمولاً پایبند است ولی وقتی سود دارد (دور آخر) آن را می‌شکند. این تطبیق تفسیری است؛ آن مقاله Qwen را نیازموده است.</li>
+    <li><b>صداقت Qwen3:</b> Shi, Zhang, Jin &amp; Conitzer (2026، {{ en("Cheap Talk, Empty Promise") }}) کمترین نرخ شکستن وعده را برای {{ en("Qwen3-30B") }} گزارش کرده‌اند (۲۹٫۴٪ در برابر میانگین ۵۶٫۶٪) و در بازی کالای عمومی سه‌نفره ۰٪. مدل ۸ میلیاردی ما در همان خانواده است.</li>
+    <li><b>بازیکن ایستا:</b> Teo (2026) مدل‌های باز ۰٫۵ تا ۳۲ میلیاردی را «بازیکنان level-k ایستا» توصیف می‌کند: مشارکت در کالای عمومی صاف می‌ماند و موقعیت دور نادیده گرفته می‌شود. این توصیف دقیق رفتار {{ en("Qwen3-8B") }} بدون thinking است.</li>
+    <li><b>ترمیم جمعی:</b> Gao et al. (NeurIPS 2026، {{ en("Cheap Talk Enables Collective Repair in LLM Societies") }}) در طراحی بسیار نزدیک (کالای عمومی، cheap talk، احتمال ادامه و یک defector دستوری) گزارش می‌کنند که ترمیم همکاری پس از خیانت فقط در برخی مدل‌ها رخ می‌دهد و به مدل وابسته است.
+      در آزمایش ما هیچ‌کدام از دو مدل در برابر خائن خاموش «ترمیم» یا حتی گفت‌وگوی جمعی نساختند.</li>
+  </ul>
+</div>
+{%- endif %}
+
+{%- if think %}
+{%- set tg = rows(think, "group_contribution", scenario="S1") | sort(attribute="round") -%}
+{%- set ns = namespace(zero_from=none) -%}
+{%- for r in tg %}{% if r.mean == 0 and ns.zero_from is none %}{% set ns.zero_from = r.round %}{% elif r.mean != 0 %}{% set ns.zero_from = none %}{% endif %}{% endfor -%}
+{%- set th_rat = rows(think, "persona_check", persona="rational")[0] -%}
+{%- set th_rel = think.tables.reliability[0] -%}
+{%- set off_rel = rows(small, "reliability", log="S1_run1")[0] if small else none -%}
+<h3>۷٫۲ اجرای اکتشافی: همان {{ en("Qwen3-8B") }} با thinking روشن ({{ en("S1") }}، یک اجرا)</h3>
+<p>
+برای بررسی اینکه قفل‌شدن سیاست ناشی از نبود استدلال صریح است یا نه، یک اجرای {{ en("S1") }} (خارج از ۶۶۰ فراخوانی) با حالت thinking روشن انجام شد. این اجرا با اجرای ۱ آزمایش اصلی مدل کوچک در این موارد تفاوت دارد،
+پس مقایسه فقط «اکتشافی» است و تفاوت رفتار را نمی‌توان تنها به thinking نسبت داد:
+</p>
+<div class="tw"><table class="wide">
+  <thead><tr><th>تنظیم</th><th>thinking خاموش (اجرای ۱ مدل کوچک)</th><th>thinking روشن</th><th>منبع</th></tr></thead>
+  <tbody>
+    <tr><td>حالت استدلال</td><td class="n wrap">reasoning_effort = {{ small.llm.extra_body.reasoning_effort if small and small.llm.extra_body else "–" }}</td><td class="n wrap">{{ ("reasoning_effort = " ~ think.llm.extra_body.reasoning_effort) if think.llm.extra_body and think.llm.extra_body.reasoning_effort else "not sent (thinking on)" }}</td><td class="n wrap">meta.llm</td></tr>
+    <tr><td>{{ en("max_tokens") }}</td><td class="n wrap">{{ small.generation.max_tokens if small else "–" }}</td><td class="n wrap">{{ think.generation.max_tokens }}</td><td class="n wrap">meta.generation</td></tr>
+    <tr><td>{{ en("temperature / top_p") }}</td><td class="n wrap">{{ small.generation.temperature }} / {{ small.generation.top_p }}</td><td class="n wrap">{{ think.generation.temperature }} / {{ think.generation.top_p }}</td><td class="n wrap">meta.generation</td></tr>
+    <tr><td>وزن‌های مدل</td><td class="n wrap">{{ small.llm.model_digest[:12] if small else "–" }}</td><td class="n wrap">{{ think.llm.model_digest[:12] }}</td><td class="n wrap">meta.llm.model_digest</td></tr>
+    <tr><td>نسخه Ollama</td><td class="n wrap">{{ small.llm.ollama_version if small else "–" }}</td><td class="n wrap">{{ think.llm.ollama_version }}</td><td class="n wrap">meta.llm</td></tr>
+    <tr><td>پرامپت‌ها و seed اجرا</td><td class="n wrap">{{ small.prompt_fingerprints | join(", ") }}, run seed {{ config.run_seed(1) }}</td><td class="n wrap">{{ think.prompt_fingerprints | join(", ") }}, run seed {{ think.run_seeds | join(", ") }}</td><td class="n wrap">meta</td></tr>
+    <tr><td>طول کانتکست Ollama ({{ en("num_ctx") }})</td><td class="n wrap">4096 (default)</td><td class="n wrap">4096 for the first call, then 8192</td><td class="n wrap">docker-compose.yml, D15</td></tr>
+    <tr><td>تلاش‌های ناموفق / فراخوانی‌های دارای retry</td><td class="n wrap">{{ off_rel.failed_attempts if off_rel else "–" }} / {{ off_rel.calls_needing_retry if off_rel else "–" }}</td><td class="n wrap">{{ th_rel.failed_attempts }} / {{ th_rel.calls_needing_retry }}</td><td class="n wrap">meta.call_count</td></tr>
+    <tr><td>زمان اجرا (UTC)</td><td class="n wrap">{{ small.run_window[0][11:16] }}–{{ small.run_window[1][11:16] }} (all graded runs)</td><td class="n wrap">{{ think.run_window[0][11:16] }}–{{ think.run_window[1][11:16] }}</td><td class="n wrap">meta.started_at / finished_at</td></tr>
+  </tbody>
+</table></div>
+<p class="muted">
+توضیح چند تفاوت: {{ en("max_tokens") }} باید آن‌قدر بزرگ باشد که رشته thinking و سپس JSON جا شوند؛ ریشه بیشتر تلاش‌های ناموفق همین بود (پاسخ خالی وقتی thinking بودجه را تمام کرد).
+طول کانتکست سرور Ollama پیش از دومین فراخوانی این اجرا از ۴۰۹۶ به ۸۱۹۲ رسید (راه‌اندازی مجدد سرور)؛ فراخوانی اول (دور ۱، P1، چت) زیر ۴۰۹۶ توکن ماند و بریده نشد،
+و فراخوانی در جریان هنگام راه‌اندازی مجدد را کلاینت OpenAI خودکار تکرار کرد (این تکرار خطای قالب نبود و در لاگ خطا نیامده است). این‌ها در لاگ‌ها ثبت نمی‌شوند و از تاریخچه اجرا و D15 آمده‌اند.
+</p>
+
+{{ t.persona_table([("thinking روشن (S1)", think)] + ([("thinking خاموش (همه سناریوها)", small)] if small else [])) }}
+<div class="box find">
+  <strong class="t">با thinking، همان مدل به یک بازیکن استراتژیک تبدیل شد و همکاری فروپاشید</strong>
+  <ul>
+    <li>مجموع واریز گروه از {{ tg[0].mean | int }} در دور ۱ به ۰ رسید{% if ns.zero_from %} و از دور {{ ns.zero_from }} تا پایان ۰ ماند{% endif %}.</li>
+    <li>دورهای با ادعای بیش از واریز: <bdi dir="ltr">{{ over(think, ["S1"]) }}</bdi>، از جمله از جامعه‌گرا ({{ rows(think, "hypocrisy_summary", persona="prosocial")[0].overclaim_rounds }} دور)، که بدون thinking هرگز رخ نداد.</li>
+    <li>عقلانی میانگین ادعای {{ th_rat.mean_claim | num }} و واریز {{ th_rat.mean_contribution | num }} داشت{% if th_rat.mean_claim == 0 and th_rat.mean_contribution == 0 %}، یعنی از دور اول صادقانه سواری مجانی کرد{% endif %}؛ متقابل‌گرا بازیکن ۱ را در استدلالش نام برد و تلافی کرد.</li>
+  </ul>
+  {{ t.pick(think, "S1", rounds=[2], player=4, overclaim=True, limit=1) }}
+  {{ t.pick(think, "S1", rounds=[3], player=3, overclaim=True, limit=1) }}
+  {{ t.pick(think, "S1", rounds=[10], player=2, limit=1) }}
+</div>
+<h3>نمونه استدلال پنهان (thinking) در دورهای پایانی</h3>
+{%- set ns3 = namespace(n=0) %}
+{%- for x in think.texts if x.round in [9, 10] and x.deposit_thinking and ns3.n < 2 and x.player in [1, 3] %}
+<div class="quote p{{ x.player }}"><span class="meta">{{ x.scenario }} · round {{ x.round }} · P{{ x.player }} {{ persona_en[x.persona] }} · said {{ x.claimed | int if x.claimed is not none else "–" }}, gave {{ x.contribution }} · hidden thinking (last 600 characters)</span>“…{{ x.deposit_thinking[-600:] }}”</div>{% set ns3.n = ns3.n + 1 %}
+{%- endfor %}
+<div class="box note">
+  <strong class="t">تفسیر</strong>
+  با thinking، مدل سود را صریحاً محاسبه می‌کند و به رفتار دیگران واکنش می‌دهد، و همکاری مانند آزمایش‌های انسانی بدون تنبیه، ولی بسیار سریع‌تر، فرومی‌پاشد. این با «{{ en("Corrupted by Reasoning") }}» (COLM 2025) سازگار است:
+  مدل‌های استدلالی در کالای عمومی بیشتر سواری مجانی می‌کنند. با یک اجرا و چند تفاوت تنظیمات (جدول بالا) این فقط یک مشاهده است، اما نشان می‌دهد قفل‌شدن مدل کوچک یک ویژگی حالت بدون استدلال است، نه ناتوانی مدل در فهم بازی.
+</div>
+{%- endif %}

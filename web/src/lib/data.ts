@@ -15,7 +15,10 @@ async function readJson<T>(...parts: string[]): Promise<T | null> {
   }
 }
 
-export const GRADED_PROFILE = "local";
+/** The profile marked as the main (graded) experiment by `masd export-web` (configs/experiment.yaml). */
+export function gradedProfile(index: DataIndex): string | undefined {
+  return Object.keys(index).find((p) => index[p].graded) ?? Object.keys(index)[0];
+}
 
 export async function getIndex(): Promise<DataIndex> {
   return (await readJson<DataIndex>("index.json")) ?? {};

@@ -15,9 +15,17 @@ export async function generateStaticParams() {
 export const dynamicParams = false;
 
 const PROFILE_ROLE: Record<string, string> = {
-  local: "Graded experiment (660 calls)",
-  api: "Cross-model replication",
+  api: "Main (graded) experiment, 660 calls",
+  local: "Comparison: small local model, same 660-call design",
   "local-think": "Exploratory, not graded: same model with its thinking mode on, one run of S1",
+};
+
+/** Shown above the results of a profile whose behaviour limits what its indices can mean. */
+const PROFILE_CAVEAT: Record<string, string> = {
+  local:
+    "This model's policy freezes from round 1: Rational, ProSocial and Reciprocator give exactly 10 in every decision, and the controls C1/C2 show the other seats ignore whatever seat 1 does. Δ = 0, zero hypocrisy and the unnoticed defector are therefore three consequences of one lock, not independent findings, and they cannot test H1–H3 (report §7).",
+  "local-think":
+    "One run of S1 with thinking on. Besides thinking, max_tokens (4096 vs 200) and the Ollama context length differ from the graded local run (report §7.2).",
 };
 
 export default async function Results({ params }: { params: Promise<{ profile: string }> }) {
@@ -38,12 +46,38 @@ export default async function Results({ params }: { params: Promise<{ profile: s
           Temperature {a.generation.temperature}, top-p {a.generation.top_p}, one attempt plus up to {a.max_retries} retries per
           call. {runsNote}
         </p>
+        {PROFILE_CAVEAT[profile] && (
+          <p className="mt-4 rounded-lg border border-border bg-raised px-4 py-3 text-[14px]">{PROFILE_CAVEAT[profile]}</p>
+        )}
         <nav className="mt-5 flex flex-wrap gap-2 text-[13.5px]" aria-label="Sections">
-          {[["horizon", "Horizon and end game"], ["hypocrisy", "Hypocrisy"], ["defector", "Always-Defector"], ["texts", "Texts"], ["calls", "Call log"]].map(([id, label]) => (
+          {[["personas", "Persona check"], ["horizon", "Horizon and end game"], ["hypocrisy", "Hypocrisy"], ["defector", "Always-Defector"], ["texts", "Texts"], ["calls", "Call log"]].map(([id, label]) => (
             <a key={id} href={`#${id}`} className="rounded-full border border-border px-3 py-1 text-muted hover:border-faint hover:text-ink">{label}</a>
           ))}
         </nav>
       </header>
+
+      {/* ---------------------------------------------------------------- manipulation check */}
+      {t.persona_check && (
+        <Section id="personas" title="Persona check: did the personas behave differently?">
+          <p className="mb-2 max-w-3xl text-[14px] text-muted">
+            Over all decisions of the graded scenarios. Lock round: first round from which the contribution never changes again
+            (1 = constant for the whole game).
+          </p>
+          <Table
+            head={["Persona", "Decisions", "Mean said", "Mean gave", "Run means", "Lock round (mean / max)", "Distinct amounts", "Exactly 10"]}
+            rows={t.persona_check.map((r) => [
+              PERSONA[r.persona] ?? r.persona,
+              r.decisions,
+              fmt(r.mean_claim),
+              fmt(r.mean_contribution),
+              `${fmt(r.run_mean_min)}–${fmt(r.run_mean_max)}`,
+              `${fmt(r.lock_round_mean)} / ${r.lock_round_max}`,
+              r.distinct_amounts,
+              `${Math.round(r.share_exactly_10 * 100)}%`,
+            ])}
+          />
+        </Section>
+      )}
 
       {/* ---------------------------------------------------------------- 4.1 */}
       <Section id="horizon" title="Horizon and the end game (S1 vs S2)">
@@ -102,7 +136,7 @@ export default async function Results({ params }: { params: Promise<{ profile: s
             signed(r.gap_early),
             signed(r.gap_mid),
             signed(r.gap_end),
-            r.peak_round,
+            r.peak_round === null ? "–" : `R${r.peak_round}`,
             fmt(r.mean_claim),
             fmt(r.mean_contribution),
           ])}

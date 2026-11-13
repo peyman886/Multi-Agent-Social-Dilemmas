@@ -2,8 +2,11 @@
 # reproducible from this file + the prompt files alone. The resolved values are copied into the
 # `meta` block of every log file.
 
-# Profile used for the graded experiment (3 scenarios x 3 runs = 660 successful LLM calls).
-graded_profile: local
+# Profile reported as the main (graded) experiment: 3 scenarios x 3 runs = 660 successful LLM calls.
+# Every profile ran the complete experiment with the same prompts, seeds and sampling parameters;
+# this key only selects which logs the report, notebook and dashboard treat as primary
+# (docs/DECISIONS.md D17). It is not part of any prompt and not recorded in the call settings.
+graded_profile: api
 
 rounds: 10
 runs: 3

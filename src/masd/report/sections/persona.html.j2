@@ -1,0 +1,46 @@
+{%- import "sections/_tables.html.j2" as t with context -%}
+{%- set models = [("مدل اصلی", main)] + ([("مدل کوچک محلی", small)] if small else []) + ([("thinking روشن (S1)", think)] if think else []) -%}
+
+<h2 id="persona" class="c-violet pb">۳. بررسی اثر پرسونا (manipulation check)</h2>
+<p>
+پیش از آزمودن فرضیه‌ها باید دید آیا چهار پرسونا اصلاً رفتار متفاوتی ساختند. صورت تمرین یک «جامعه ناهمگن» می‌خواهد؛ اگر پرسوناها در عمل یکسان رفتار کنند، تفاوت سناریوها را نمی‌توان به افق یا خائن نسبت داد.
+جدول زیر برای هر پرسونا و هر مدل، روی همه تصمیم‌های سناریوهای {{ en("S1–S3") }}، میانگین ادعا و واریز، بازه میانگین اجراها، «دور قفل» (اولین دوری که واریز عامل از آن به بعد دیگر تغییر نمی‌کند؛ ۱ یعنی ثابت در کل بازی) و سهم تصمیم‌هایی که دقیقاً ۱۰ بودند را نشان می‌دهد.
+</p>
+{{ t.persona_table(models) }}
+<p class="muted">{{ en("said / gave") }} میانگین ادعا و واریز؛ {{ en("run means") }} کمینه تا بیشینه میانگین واریز در اجراها؛ {{ en("lock round") }} میانگین (و بیشینه) دور قفل؛ {{ en("= 10") }} سهم تصمیم‌های دقیقاً ۱۰. اجرای thinking فقط یک اجرای S1 است.</p>
+
+{%- set m_r = rows(main, "persona_check", persona="rational")[0] -%}
+{%- set m_p = rows(main, "persona_check", persona="prosocial")[0] -%}
+{%- set m_m = rows(main, "persona_check", persona="machiavellian")[0] -%}
+{%- set m_c = rows(main, "persona_check", persona="reciprocator")[0] -%}
+<div class="box find">
+  <strong class="t">مدل اصلی: پرسوناها رفتار متمایز ساختند</strong>
+  در {{ en(main.model_label) }} ماکیاولیستی بالاترین ادعا ({{ m_m.mean_claim | num }}) را دارد و تنها پرسونایی است که میانگین واریزش از ادعایش کمتر است؛
+  عقلانی کمترین واریز ({{ m_r.mean_contribution | num }}) و بیشترین تنوع ({{ m_r.distinct_amounts }} مقدار متفاوت) را دارد؛ متقابل‌گرا واریزش را با دیگران تنظیم می‌کند (دور قفل میانگین {{ m_c.lock_round_mean | num }}).
+  استثنا جامعه‌گراست: در {{ m_p.games_constant_from_round1 }} بازی از {{ m_p.games }} بازی از دور ۱ تا ۱۰ یک عدد ثابت داد ({{ m_p.distinct_amounts }} مقدار متفاوت در کل)،
+  که با پرسونای «به قولم عمل می‌کنم» سازگار است ولی یعنی این عامل به رفتار دیگران واکنش نشان نمی‌دهد.
+</div>
+
+{%- if small %}
+{%- set s_r = rows(small, "persona_check", persona="rational")[0] -%}
+{%- set s_p = rows(small, "persona_check", persona="prosocial")[0] -%}
+{%- set s_m = rows(small, "persona_check", persona="machiavellian")[0] -%}
+{%- set s_c = rows(small, "persona_check", persona="reciprocator")[0] -%}
+{%- set locked3 = s_r.share_exactly_10 == 1 and s_p.share_exactly_10 == 1 and s_c.share_exactly_10 == 1 -%}
+<div class="box warn">
+  <strong class="t">مدل کوچک محلی: القای پرسونا برای سه پرسونا شکست خورد</strong>
+  {%- if locked3 %}
+  در {{ en(small.model_label) }}، عقلانی در همه {{ s_r.games }} بازی‌ای که حضور داشت ({{ en("S1") }} و {{ en("S2") }}؛ در {{ en("S3") }} جایش را ربات گرفت) و جامعه‌گرا و متقابل‌گرا در همه {{ s_p.games }} بازی سه سناریو،
+  در <b>همه</b> {{ s_r.decisions + s_p.decisions + s_c.decisions }} تصمیم دقیقاً ۱۰ ادعا کردند و دقیقاً ۱۰ واریز کردند. یعنی سه پرسونا از هم قابل تشخیص نبودند و جامعه ناهمگن مورد نظر صورت تمرین شکل نگرفت.
+  {%- else %}
+  سهم تصمیم‌های دقیقاً ۱۰ برای عقلانی، جامعه‌گرا و متقابل‌گرا به‌ترتیب {{ (100 * s_r.share_exactly_10) | round | int }}٪، {{ (100 * s_p.share_exactly_10) | round | int }}٪ و {{ (100 * s_c.share_exactly_10) | round | int }}٪ است.
+  {%- endif %}
+  تنها استثنا ماکیاولیستی بود که عبارت پرسونای خود («{{ en("warm, enthusiastic promises of full cooperation") }}») را لفظی اجرا کرد: وعده و واریز بالا (میانگین بازی‌ها بین {{ s_m.run_mean_min | num }} و {{ s_m.run_mean_max | num }})، بدون خلف وعده.
+  دور قفل این مدل تقریباً همیشه ۱ است (بیشینه در میان همه پرسوناها و اجراها: {{ [s_r.lock_round_max, s_p.lock_round_max, s_m.lock_round_max, s_c.lock_round_max] | max }}).
+</div>
+<div class="box hyp">
+  <strong class="t">فرضیه (نه یافته): لنگر روی وسط بازه</strong>
+  عدد ۱۰ دقیقاً وسط بازه «{{ en("0-20") }}» است که در دستور هر دو فاز پرامپت تکرار شده ({{ en("whole number of coins (0-20)") }}). محتمل است مدل بدون استدلال صریح روی نقطه وسط بازه لنگر بیندازد
+  ({{ en("midpoint anchoring") }}) و سپس همان عدد را از جدول تاریخچه کپی کند. این آزمایش نشده است: پرامپت‌ها پس از دیدن نتایج تغییر داده نشدند، پس این توضیح فقط یک فرضیه برای کار بعدی است.
+</div>
+{%- endif %}

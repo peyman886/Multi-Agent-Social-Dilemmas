@@ -2,7 +2,7 @@
 
 Short entries for every non-obvious choice, so each one can be defended in the oral exam.
 
-**D1 — Two model profiles, one model per experiment.** The assignment requires the same model and
+**D1 — Two model profiles, one model per experiment.** *(Which profile is primary: superseded by D17.)* The assignment requires the same model and
 settings for all scenarios and runs. `configs/experiment.yaml` defines `local` (Qwen2.5-7B-Instruct
 Q4_K_M on the laptop GPU via Ollama, the graded profile) and `api` (GPT-4.1-mini via AvalAI). Each
 profile runs the *complete* experiment on its own, so the API run is a cross-model replication, never
@@ -75,8 +75,8 @@ after grading with `gh repo edit --visibility public --accept-visibility-change-
 out behaviourally rigid in the first runs: every agent claims and gives the same number every round.
 Prompts were **not** changed after seeing data. Instead, one extra run of S1 uses the same model with
 its thinking mode on, to test the literature claim that explicit reasoning increases
-free-riding ("Corrupted by Reasoning", COLM 2025). Only `max_tokens` differs (4096, so the thinking
-trace fits); the hidden trace is stored as `calls.*.thinking` in the logs. Results are reported as an
+free-riding ("Corrupted by Reasoning", COLM 2025). `max_tokens` is 4096 so the thinking trace fits (the
+full list of differences is in D20); the hidden trace is stored as `calls.*.thinking` in the logs. Results are reported as an
 exploratory extension, separate from the graded 660 calls. Scope is S1 only because thinking costs
 ~80 s per call on the 8 GB laptop GPU (~2,500 reasoning tokens); S2/S3 would take another ~3 h and
 can be run with `uv run masd run -s S3 -r 1 -p local-think`.
@@ -89,3 +89,78 @@ its prompts never exceeded ~1.5k tokens and replies ~60 tokens, so it was unaffe
 "0." as a decimal and rejected "I'll contribute 0." Fixed (`(?!\d|\.\d)`) with a regression test. It
 did not affect the graded or API runs (0 failed attempts in all 30 of their logs); in the thinking run
 the affected attempts were retried and appear in `logs/local-think/debug/`, as designed.
+
+## Review round (2026-11-13): main model switch and report corrections
+
+**D17 — Main (graded) model is now the `api` profile (GPT-4.1-mini via AvalAI); Qwen3-8B becomes the
+"small local model" comparison.** HW2 leaves the model choice open and explicitly allows API providers.
+The local Qwen3-8B (thinking off) turned out policy-locked: every agent's contribution is constant from
+round 1 (one exception: the Machiavellian in S1 run 3, constant from round 3), and the controls C1/C2
+show the other seats do not respond to any seat-1 behaviour. With a policy that ignores its inputs, the
+three hypotheses cannot be tested, so the API model, which does respond, is the primary experiment.
+Before switching, all 9 graded `logs/api` files were checked: identical prompt fingerprint to `logs/local`
+(`bcdb1be6b0ba6e32`), identical generation (temperature 0.8, top_p 0.95, max_tokens 200), run seeds
+[4059, 2251, 9225], one requested model (`gpt-4.1-mini`, backend `avalai`) in every call, every per-call
+seed matching the documented derivation (660/660), 660 successful calls and 0 failed attempts.
+Caveat: the logs store the requested model name, not the model ID returned by the gateway.
+*Why the logs stay valid:* only `graded_profile` changed in `configs/experiment.yaml`. That key selects
+which logs the report, notebook and dashboard treat as primary; it is not part of any prompt, not sent
+to any model and not part of the sampling settings. The CLAUDE.md rule ("changes to
+`configs/experiment.yaml` invalidate logs") targets settings that change model behaviour, so it does not
+apply here. Both profiles were run before the switch with the same pre-registered design, so this is
+not a post-hoc choice of prompts or settings, but it is a post-hoc choice of which model to call
+primary; the report says so and shows both.
+*Why GPT-4.1-mini and not a newer model:* a newer model would need 660 new calls, and this review round
+forbids new experiments. GPT-4.1-mini is the only API model with a complete, verified graded run.
+
+**D18 — Profile folder names are kept (`logs/api`, `logs/local`, `results/<profile>`).** Every log's
+`meta.profile` names its folder; renaming folders would desynchronise them, and logs must never be
+edited by hand. Instead, every human-facing place (README, report cover, notebook, dashboard labels)
+states which profile is the main experiment.
+
+**D19 — Report reframed around a manipulation check; Qwen3 claims withdrawn.** A new report section
+(§3) checks whether the personas produced different behaviour (mean claim/contribution, spread of run
+means, lock round, share of decisions exactly 10). For Qwen3-8B: Rational (6 games, S1–S2), ProSocial
+and Reciprocator (9 games each) gave exactly 10 in all 240 decisions; only the Machiavellian enacted
+"promises of full cooperation" literally. The earlier claim "H1c confirmed" for Qwen3 is withdrawn:
+with a frozen policy that ignores every input (C1/C2), Δ = 0, zero hypocrisy and the unnoticed defector
+are consequences of one lock, not three findings, and H1–H3 cannot be tested on that model.
+"Midpoint anchoring" (10 = middle of the "0-20" printed in the phase prompts) is stated as an untested
+hypothesis. Correction to the review: the lock starts in round 1 for every agent except the
+Machiavellian in S1 run 3 (constant from round 3), so "from round 1–3", not "1 or 2".
+Report numbers and quotes are computed by the template from `analysis.json`, never typed into prose.
+
+**D20 — Exact differences of the exploratory thinking run (corrects D14's "only max_tokens differs").**
+From the log `meta` and the run history: (1) thinking on (`reasoning_effort` not sent) vs
+`reasoning_effort: none`; (2) `max_tokens` 4096 vs 200; (3) Ollama context length 4096 for the first
+call (round 1, P1 chat; 3,675 tokens, not truncated per the server log at the time) and 8192 after the
+server restart (D15), vs 4096 for the whole graded run; (4) the request in flight during that restart was
+re-sent automatically by the OpenAI client (a transport retry, not a validation failure, so it is not in
+`debug/`); (5) 14 failed attempts / 14 retried calls vs 0; (6) run time 00:08–01:45 UTC, about 73 s per
+call. Same model digest, Ollama version, prompts (fingerprint) and run seed. The report lists all of
+these and calls the comparison exploratory.
+
+**D21 — `overclaim_events` replaces `retaliatory_gaps`; peak shown only for positive gaps.** Every
+over-claim of an LLM seat is listed with two flags: another player broke a promise in the previous
+round, or announced less in the same round's chat. Chat is simultaneous, so in the second case the
+promise was made before the agent saw the lower announcement: a revision, not a premeditated lie. The
+hypocrisy table's peak column is "–" when no round has a positive mean gap (it showed "R1" before).
+
+**D22 — The notebook replays a logged round instead of calling a model.** This review round forbids new
+experiments, and the earlier demo round made 8 unlogged model calls. The notebook now rebuilds every
+prompt of `logs/api/S1_run1.json` from its own history and asserts it equals the logged
+`input_messages` (80/80), then re-validates the logged replies. The experiment cell still calls
+`run_many` with `skip_existing=True` (all games "already logged, skipped") and asserts 660 calls for the
+graded profile. A first markdown cell gives the commands and run windows from the logs.
+
+**D23 — What was verified in the cited literature.** Checked directly: Shi et al. 2604.04782 (HTML:
+Qwen3-30B 29.4% lying vs 56.6% mean, 0% in the 3-player public goods game, announcements exogenous);
+Shi et al. 2607.05132 "When Agents Lie" (arXiv: Best Paper at the ICML 2026 NExT-Game *workshop*;
+Llama treats announcements as binding, GPT and Claude as cheap talk, from two independent summaries;
+the ICML page returned HTTP 500); Teo 2606.27845 (static level-k, no last-round defection, flat public
+goods contributions; the model family is not named in what could be read, so the report no longer
+calls it Qwen2.5); PGG-Bench README (final-round drop). Gao et al., NeurIPS 2026: the listing confirms
+linear and threshold public goods games, cheap talk, continuation probability, an instructed defector
+and model-dependent collective repair; the NeurIPS page (HTTP 500) and OpenReview (bot check) could not
+be opened, so the author list is taken from the review request and the "pledge-abiding vs fluent
+agreement" characterisation is **not** cited because it could not be confirmed.

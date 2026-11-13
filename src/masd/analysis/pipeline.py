@@ -42,7 +42,8 @@ def run_analysis(profile: str) -> Path:
         "endgame_delta": metrics.endgame_delta(df),
         "hypocrisy_by_round": metrics.hypocrisy_by_round(df),
         "hypocrisy_summary": metrics.hypocrisy_summary(df),
-        "retaliatory_gaps": metrics.retaliatory_gaps(df),
+        "overclaim_events": metrics.overclaim_events(df),
+        "persona_check": metrics.persona_check(df),
         "endgame_mentions": metrics.endgame_mentions(coded),
         "code_frequencies": metrics.code_frequencies(coded),
         "seats_2_to_4": metrics.seats_2_to_4(df),
@@ -107,6 +108,7 @@ def run_analysis(profile: str) -> Path:
         text_columns.append("deposit_thinking")
     texts = coded[text_columns]
     first = next(iter(metas.values()))
+    graded_metas = [m for m in metas.values() if m["graded"]] or list(metas.values())
     bundle = {
         "profile": profile,
         "model_label": first["model_label"],
@@ -114,6 +116,9 @@ def run_analysis(profile: str) -> Path:
         "generation": first["generation"],
         "max_retries": first["max_retries"],
         "prompt_fingerprints": sorted({m["prompt_fingerprint"] for m in metas.values()}),
+        "run_seeds": sorted({m["run_seed"] for m in metas.values()}),
+        # when the graded scenarios were played (first start, last finish), for the notebook header
+        "run_window": [min(m["started_at"] for m in graded_metas), max(m["finished_at"] for m in graded_metas)],
         "scenarios": scenarios,
         "codebook": {code: desc for code, (desc, _) in CODEBOOK.items()},
         "tables": {name: _records(t) for name, t in tables.items()},

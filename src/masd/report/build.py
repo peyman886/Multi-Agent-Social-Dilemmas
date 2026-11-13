@@ -57,13 +57,14 @@ def build_report() -> list[Path]:
     main = _load(config.graded_profile)
     if main is None:
         raise FileNotFoundError(f"run `masd analyze --profile {config.graded_profile}` first")
-    replication = _load("api") if config.graded_profile != "api" else None
+    # The narrative is written for the main model = `api` and the small local model = `local` (D17).
+    small = _load("local") if config.graded_profile != "local" else None
     thinking = _load("local-think")  # exploratory, not graded (docs/DECISIONS.md D14)
 
     env = Environment(loader=FileSystemLoader(TEMPLATE_DIR), autoescape=True)  # logged chat text is untrusted
     env.filters["num"] = _num
     env.globals["rows"] = _rows
-    html = env.get_template("template.html.j2").render(main=main, rep=replication, think=thinking, config=config)
+    html = env.get_template("template.html.j2").render(main=main, small=small, think=thinking, config=config)
 
     out_dir = settings.report_dir
     out_dir.mkdir(parents=True, exist_ok=True)

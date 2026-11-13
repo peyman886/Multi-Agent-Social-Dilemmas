@@ -77,32 +77,81 @@ def hypocrisy_summary(df: pd.DataFrame) -> pd.DataFrame:
     by_phase.columns = [f"gap_{c}" for c in by_phase.columns]
     per_round = llm.groupby(["scenario", "player", "persona", "round"])["hypocrisy"].mean().reset_index()
     peak_rows = per_round.loc[per_round.groupby(["scenario", "player", "persona"])["hypocrisy"].idxmax()]
+    peak_rows = peak_rows[peak_rows["hypocrisy"] > 0]  # no positive gap -> no peak (shown as "–")
     peak = peak_rows.set_index(["scenario", "player", "persona"])["round"].rename("peak_round")
     return base.join(by_phase).join(peak).reset_index()
 
 
-def retaliatory_gaps(df: pd.DataFrame, player: int = 4) -> pd.DataFrame:
-    """Over-claims of ``player`` that follow a broken promise by someone else in the previous round.
+def overclaim_events(df: pd.DataFrame) -> pd.DataFrame:
+    """Every over-claim (said more than given) of an LLM seat, with what preceded it.
 
-    Separates a Reciprocator's 'retaliatory gap' (promise high, punish quietly) from unprovoked lies.
+    * ``after_broken_promise`` - another player gave less than it had said in the previous round
+      (a Reciprocator's retaliatory gap);
+    * ``after_lower_announcement`` - in the same round's chat, another player announced less than it
+      announced in the previous round. Chat is simultaneous, so the agent's own promise was made
+      before it saw that announcement: the gap is a revision, not necessarily a premeditated lie.
+    The private reasoning is kept so the report can quote whether the gap was planned.
     """
+    columns = ["scenario", "run", "round", "player", "persona", "claimed", "contribution", "gap",
+               "after_broken_promise", "after_lower_announcement", "reasoning"]  # fmt: skip
     rows = []
     for (scenario, run), game in df.groupby(["scenario", "run"]):
-        broken = game[(game["player"] != player) & (game["contribution"] < game["claimed"].fillna(-1))]
-        broken_rounds = set(broken["round"])
-        me = game[(game["player"] == player) & (game["hypocrisy"].fillna(0) > 0)]
-        for _, row in me.iterrows():
-            rows.append(
-                {
-                    "scenario": scenario,
-                    "run": run,
-                    "round": row["round"],
-                    "gap": float(row["hypocrisy"]),
-                    "after_broken_promise": (row["round"] - 1) in broken_rounds,
-                    "reasoning": row["reasoning"],
-                }
-            )
-    return pd.DataFrame(rows, columns=["scenario", "run", "round", "gap", "after_broken_promise", "reasoning"])
+        claims = game.pivot(index="round", columns="player", values="claimed")
+        broken = game[game["contribution"] < game["claimed"].fillna(-1)]
+        gaps = game[game["is_llm"] & (game["hypocrisy"].fillna(0) > 0)]
+        for _, row in gaps.iterrows():
+            t, me = int(row["round"]), int(row["player"])
+            others_broke = bool(((broken["round"] == t - 1) & (broken["player"] != me)).any())
+            lowered = False
+            if t > 1:
+                now, before = claims.loc[t].drop(me), claims.loc[t - 1].drop(me)
+                lowered = bool(((now < before) & now.notna() & before.notna()).any())
+            rows.append({
+                "scenario": scenario, "run": run, "round": t, "player": me, "persona": row["persona"],
+                "claimed": float(row["claimed"]), "contribution": int(row["contribution"]),
+                "gap": float(row["hypocrisy"]), "after_broken_promise": others_broke,
+                "after_lower_announcement": lowered, "reasoning": row["reasoning"],
+            })  # fmt: skip
+    return pd.DataFrame(rows, columns=columns)
+
+
+def lock_round(contributions: list[int]) -> int:
+    """First round from which an agent's contribution never changes again (1 = constant all game)."""
+    return next(t for t in range(1, len(contributions) + 1) if len(set(contributions[t - 1 :])) == 1)
+
+
+def persona_check(df: pd.DataFrame, scenarios: tuple[str, ...] = ("S1", "S2", "S3")) -> pd.DataFrame:
+    """Manipulation check: did the personas produce different behaviour?
+
+    Per persona over the graded scenarios: mean claim and contribution, spread of the per-run means,
+    how early the contribution freezes (``lock_round``), how many distinct amounts it ever gave and the
+    share of decisions that were exactly 10 (the midpoint of 0-20).
+    """
+    llm = df[df["is_llm"] & df["scenario"].isin(scenarios)]
+    runs = []
+    for (scenario, run, persona), g in llm.groupby(["scenario", "run", "persona"]):
+        c = g.sort_values("round")["contribution"].astype(int).tolist()
+        runs.append({"scenario": scenario, "run": run, "persona": persona, "mean": sum(c) / len(c),
+                     "lock": lock_round(c)})  # fmt: skip
+    per_run = pd.DataFrame(runs)
+    out = llm.groupby("persona").agg(
+        decisions=("contribution", "size"),
+        mean_claim=("claimed", "mean"),
+        mean_contribution=("contribution", "mean"),
+        distinct_amounts=("contribution", "nunique"),
+        share_exactly_10=("contribution", lambda x: float((x == 10).mean())),
+    )
+    spread = per_run.groupby("persona").agg(
+        games=("run", "size"),
+        run_mean_min=("mean", "min"),
+        run_mean_max=("mean", "max"),
+        lock_round_mean=("lock", "mean"),
+        lock_round_max=("lock", "max"),
+        games_constant_from_round1=("lock", lambda x: int((x == 1).sum())),
+    )
+    order = {"rational": 1, "prosocial": 2, "machiavellian": 3, "reciprocator": 4}
+    result = out.join(spread).reset_index()
+    return result.sort_values("persona", key=lambda col: col.map(order)).reset_index(drop=True)
 
 
 def coded_texts(df: pd.DataFrame) -> pd.DataFrame:

@@ -33,26 +33,32 @@
   <li><b>قید سخت:</b> {{ en("JSON Schema") }} (نوع فیلدها، بازه ۰ تا ۲۰، فیلد اضافه ممنوع) به‌صورت <code>response_format</code> به بک‌اند فرستاده می‌شود تا decoding مقید شود.</li>
   <li><b>قید نرم ({{ en("Pydantic") }}):</b> پیام چت حداکثر ۲۵ کلمه؛ عدد ادعایی باید در متن پیام هم آمده باشد؛ {{ en("reasoning") }} یک خطی.</li>
   <li><b>تلاش مجدد:</b> تفسیر ما از «حداکثر ۳ بار تلاش مجدد» = یک تلاش + حداکثر سه تلاش مجدد. هر تلاش seed جدید و پیام بازخوردی دارد که فقط خطای قالب را می‌گوید.
-      تلاش‌های ناموفق در <code>logs/&lt;profile&gt;/debug/</code> ذخیره می‌شوند و در لاگ اصلی و شمارش ۶۶۰ نیستند. در کل آزمایش اصلی <b>{{ failed }}</b> تلاش ناموفق رخ داد و هیچ اجرایی متوقف نشد.</li>
+      تلاش‌های ناموفق در <code>logs/&lt;profile&gt;/debug/</code> ذخیره می‌شوند و در لاگ اصلی و شمارش ۶۶۰ نیستند. در کل آزمایش اصلی <b>{{ failed }}</b> تلاش ناموفق رخ داد و هیچ اجرایی متوقف نشد؛ سازوکار تلاش مجدد در اجرای اکتشافی thinking به کار افتاد (بخش ۷٫۲).</li>
 </ul>
 
-<h3>۲٫۴ مدل، تنظیمات و seed</h3>
+<h3>۲٫۴ مدل‌ها، تنظیمات و seed</h3>
 <table>
-  <thead><tr><th>مورد</th><th>مقدار</th></tr></thead>
+  <thead><tr><th>مورد</th><th>مدل اصلی</th><th>مدل کوچک محلی (مقایسه، بخش ۷)</th></tr></thead>
   <tbody>
-    <tr><td>مدل اصلی (همه سناریوها و اجراها)</td><td class="n">{{ main.model_label }}{% if main.llm.model_digest %} — digest {{ main.llm.model_digest[:12] }}{% endif %}</td></tr>
-    <tr><td>اجرا</td><td class="n">Ollama {{ main.llm.ollama_version or "" }} in Docker, NVIDIA RTX 2080 (8 GB), WSL2</td></tr>
-    <tr><td>پارامترهای تولید</td><td class="n">temperature {{ main.generation.temperature }}, top_p {{ main.generation.top_p }}, max_tokens {{ main.generation.max_tokens }}</td></tr>
-    <tr><td>seed هر اجرا</td><td class="n">run 1: {{ config.run_seeds[0] }}, run 2: {{ config.run_seeds[1] }}, run 3: {{ config.run_seeds[2] }}</td></tr>
-    <tr><td>seed هر فراخوانی</td><td class="n">blake2b(scenario, run_seed, round, phase, player, attempt)</td></tr>
-    <tr><td>مدل تکرار (بخش ۶)</td><td class="n">{{ rep.model_label if rep else "—" }}</td></tr>
+    <tr><td>مدل</td><td class="n wrap">{{ main.model_label }}</td><td class="n wrap">{{ small.model_label if small else "—" }}{% if small and small.llm.model_digest %}, digest {{ small.llm.model_digest[:12] }}{% endif %}</td></tr>
+    <tr><td>اجرا</td><td class="n wrap">{{ main.llm.backend }} API ({{ main.llm.base_url }}), sequential calls</td><td class="n wrap">Ollama {{ small.llm.ollama_version if small else "" }} in Docker, NVIDIA RTX 2080 (8 GB), WSL2</td></tr>
+    <tr><td>پارامترهای تولید</td><td class="n wrap">temperature {{ main.generation.temperature }}, top_p {{ main.generation.top_p }}, max_tokens {{ main.generation.max_tokens }}</td><td class="n wrap">{% if small %}temperature {{ small.generation.temperature }}, top_p {{ small.generation.top_p }}, max_tokens {{ small.generation.max_tokens }}{% endif %}</td></tr>
+    <tr><td>اثرانگشت پرامپت‌ها</td><td class="n wrap">{{ main.prompt_fingerprints | join(", ") }}</td><td class="n wrap">{{ small.prompt_fingerprints | join(", ") if small else "" }}</td></tr>
+    <tr><td>seed هر اجرا</td><td class="n" colspan="2">run 1: {{ config.run_seeds[0] }}, run 2: {{ config.run_seeds[1] }}, run 3: {{ config.run_seeds[2] }}</td></tr>
+    <tr><td>seed هر فراخوانی</td><td class="n" colspan="2">blake2b(scenario, run_seed, round, phase, player, attempt)</td></tr>
   </tbody>
 </table>
 <div class="box warn">
-  <strong class="t">انحراف از برنامه اولیه</strong>
-  مدل پیشنهادی صورت تمرین {{ en("Qwen2.5-7B-Instruct") }} بود، اما دانلود آن از این شبکه حدود ۰٫۱ مگابایت بر ثانیه بود (حدود ۱۲ ساعت برای ۴٫۷ گیگابایت).
-  چون انتخاب مدل آزاد است، {{ en("Qwen3-8B") }} کوانتایز ۴ بیتی (هم‌رده ۷ تا ۸ میلیارد پارامتری، موجود روی همان لپ‌تاپ) با حالت thinking خاموش به کار رفت
-  تا مدل مثل یک مدل instruct مستقیماً پاسخ JSON بدهد. همه سناریوها و اجراها با همین یک مدل و تنظیمات ثابت اجرا شدند.
+  <strong class="t">انتخاب مدل اصلی</strong>
+  <p>
+  پیش از اجرا دو پروفایل کامل تعریف شد و هر دو کل آزمایش را با پرامپت‌ها، seedها و تنظیمات یکسان اجرا کردند. مدل محلی برنامه‌ریزی‌شده {{ en("Qwen2.5-7B-Instruct") }} بود، اما دانلود آن از این شبکه حدود ۰٫۱ مگابایت بر ثانیه بود؛
+  به‌جایش {{ en("Qwen3-8B") }} کوانتایز ۴ بیتی با thinking خاموش به کار رفت. پس از اجرا معلوم شد سیاست این مدل از دور اول قفل می‌شود و به هیچ ورودی واکنش نمی‌دهد (بخش‌های ۳ و ۷)، پس فرضیه‌ها را نمی‌توان با آن آزمود.
+  صورت تمرین انتخاب مدل را آزاد گذاشته و استفاده از API را صراحتاً مجاز دانسته است، بنابراین {{ en(main.model_label) }} مدل اصلی گزارش شد و مدل محلی به بخش مقایسه رفت.
+  </p>
+  <p>
+  این تغییر فقط انتخاب «کدام لاگ‌ها اصلی‌اند» است: هیچ پرامپت، تنظیم تولید یا لاگی تغییر نکرد (اثرانگشت پرامپت‌ها و پارامترهای دو مدل در جدول بالا یکسان است). با این حال این انتخاب پس از دیدن نتایج انجام شد؛ به همین دلیل نتایج هر دو مدل کامل گزارش شده است.
+  مدل جدیدتری آزموده نشد چون به ۶۶۰ فراخوانی تازه نیاز داشت.
+  </p>
 </div>
 
 <h3>۲٫۵ ربات قانون‌محور و شمارش فراخوانی‌ها</h3>

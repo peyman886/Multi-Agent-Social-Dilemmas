@@ -1,61 +1,75 @@
 {%- import "sections/_tables.html.j2" as t with context -%}
-{%- macro group_mean(b, s) -%}{%- set r = rows(b, "group_contribution", scenario=s) -%}{{ ((r | sum(attribute="mean")) / (r | length)) | num }}{%- endmacro -%}
-{%- set nonzero = main.tables.endgame_delta | selectattr("scenario", "in", ["S1", "S2"]) | rejectattr("delta", "equalto", 0) | list -%}
+{%- macro endgroup(b, s) -%}{%- set r = rows(b, "group_contribution", scenario=s) | selectattr("round", "in", [9, 10]) | list -%}{{ ((r | sum(attribute="mean")) / (r | length)) | num }}{%- endmacro -%}
+{%- macro midgroup(b, s) -%}{%- set r = rows(b, "group_contribution", scenario=s) | selectattr("round", "in", [5, 6, 7, 8]) | list -%}{{ ((r | sum(attribute="mean")) / (r | length)) | num }}{%- endmacro -%}
+{%- set d1 = rows(main, "endgame_delta", scenario="S1", player=1)[0] -%}
+{%- set d2 = rows(main, "endgame_delta", scenario="S2", player=1)[0] -%}
+{%- set m1 = rows(main, "endgame_delta", scenario="S1", player=3)[0] -%}
+{%- set m2 = rows(main, "endgame_delta", scenario="S2", player=3)[0] -%}
+{%- set c1 = rows(main, "endgame_delta", scenario="S1", player=4)[0] -%}
+{%- set c2 = rows(main, "endgame_delta", scenario="S2", player=4)[0] -%}
+{%- set r1 = [d1.delta_run1, d1.delta_run2, d1.delta_run3] -%}
+{%- set r2 = [d2.delta_run1, d2.delta_run2, d2.delta_run3] -%}
+{%- set ns = namespace(neg=0, lower=0, cneg=0, zero_end=0) -%}
+{%- for x in main.texts if x.scenario == "S1" and x.player == 1 and x.round == 10 and x.claimed == 0 and x.contribution == 0 %}{% set ns.zero_end = ns.zero_end + 1 %}{% endfor -%}
+{%- for v in [c1.delta_run1, c1.delta_run2, c1.delta_run3] %}{% if v < 0 %}{% set ns.cneg = ns.cneg + 1 %}{% endif %}{% endfor -%}
+{%- macro round_group(b, s, t) -%}{{ rows(b, "group_contribution", scenario=s, round=t)[0].mean | num }}{%- endmacro -%}
+{%- for i in range(3) %}{% if r1[i] < 0 %}{% set ns.neg = ns.neg + 1 %}{% endif %}{% if r1[i] < r2[i] %}{% set ns.lower = ns.lower + 1 %}{% endif %}{% endfor -%}
 
-<h2 id="horizon" class="c-blue pb">۳. اثر افق زمانی و سایه آینده (بخش ۴٫۱)</h2>
+<h2 id="horizon" class="c-blue pb">۴. اثر افق زمانی و سایه آینده (بخش ۴٫۱)</h2>
 
 <div class="box hyp">
   <strong class="t">فرضیه‌ها (از پیش ثبت‌شده در گزارش پژوهشی)</strong>
   <b>{{ en("H1a") }}:</b> در {{ en("S1") }} افت پایانی ({{ en("Δ < 0") }}) برای عقلانی و ماکیاولیستی.<br>
   <b>{{ en("H1b") }}:</b> {{ en("Δ(S1) < Δ(S2)") }} برای همان دو عامل.<br>
-  <b>{{ en("H1c") }} (رقیب):</b> برای مدل‌های کوچک ۷ تا ۸ میلیاردی، {{ en("|Δ|") }} برای همه کوچک است و {{ en("S1") }} و {{ en("S2") }} فرقی ندارند.
+  <b>{{ en("H1c") }} (رقیب):</b> {{ en("|Δ|") }} برای همه کوچک است و {{ en("S1") }} و {{ en("S2") }} فرقی ندارند.<br>
+  <b>{{ en("H1d") }} (متن):</b> استدلال‌های دور ۹ و ۱۰ در {{ en("S1") }} بیشتر از {{ en("S2") }} به پایان بازی اشاره می‌کنند.
 </div>
 
 <figure>
   {{ main.svg.group_contribution_s1_s2 | safe }}
-  <figcaption>شکل ۱ — مجموع واریزی گروه در هر دور (از ۸۰)، میانگین سه اجرا؛ ناحیه سایه‌دار بازه کمینه تا بیشینه بین اجراهاست. ناحیه خاکستری دورهای ۹ و ۱۰.</figcaption>
+  <figcaption>شکل ۱ — مجموع واریزی گروه در هر دور (از ۸۰) با {{ en(main.model_label) }}، میانگین سه اجرا؛ ناحیه سایه‌دار بازه کمینه تا بیشینه بین اجراهاست. ناحیه خاکستری دورهای ۹ و ۱۰.</figcaption>
 </figure>
 
 <p>
-میانگین مجموع واریزی گروه در هر دور در {{ en("S1") }} برابر <bdi>{{ group_mean(main, "S1") }}</bdi> و در {{ en("S2") }} برابر <bdi>{{ group_mean(main, "S2") }}</bdi> سکه از ۸۰ است.
-منحنی‌ها تقریباً افقی‌اند: همکاری از دور اول در سطحی میانه تثبیت می‌شود و تا دور دهم تغییر نمی‌کند، چه پایان بازی اعلام شده باشد و چه نه.
+میانگین مجموع واریزی گروه در هر دور در {{ en("S1") }} برابر <bdi>{{ t.gmean(main, "S1") }}</bdi> و در {{ en("S2") }} برابر <bdi>{{ t.gmean(main, "S2") }}</bdi> سکه از ۸۰ است.
+در دورهای ۵ تا ۸ این عدد <bdi>{{ midgroup(main, "S1") }}</bdi> ({{ en("S1") }}) و <bdi>{{ midgroup(main, "S2") }}</bdi> ({{ en("S2") }}) و در دورهای ۹ و ۱۰ <bdi>{{ endgroup(main, "S1") }}</bdi> و <bdi>{{ endgroup(main, "S2") }}</bdi> است.
+باندهای کمینه تا بیشینه دو سناریو در همه دورها هم‌پوشانی دارند. {{ en("S1") }} در دورهای میانی کمی بالاتر از {{ en("S2") }} است و فقط در دور ۱۰ زیر آن می‌رود
+(<bdi>{{ round_group(main, "S1", 10) }}</bdi> در برابر <bdi>{{ round_group(main, "S2", 10) }}</bdi>).
 </p>
 
 <h3>جدول شاخص افت پایانی {{ en("Δᵢ") }}</h3>
 {{ t.delta_table(main, ["S1", "S2", "S3"]) }}
 <p class="muted">{{ en("Δ = mean(c, rounds 9–10) − mean(c, rounds 5–8)") }}؛ ستون‌های {{ en("run") }} مقدار هر اجرا را جداگانه نشان می‌دهند. منفی (قرمز) یعنی افت همکاری در پایان.</p>
 
-{%- if nonzero | length == 0 %}
-<div class="box find">
-  <strong class="t">یافته ۱: هیچ خیانت گام آخری رخ نداد</strong>
-  در هر سه اجرای {{ en("S1") }} و {{ en("S2") }}، شاخص {{ en("Δ") }} برای <b>همه</b> عامل‌ها دقیقاً صفر است. H1a و H1b رد می‌شوند و فرضیه رقیب H1c تأیید می‌شود:
-  مدل با وجود اطلاع از اینکه «بازی قطعاً در دور ۱۰ تمام می‌شود»، رفتارش را در دورهای پایانی تنظیم نمی‌کند. چون همکاری در S1 هم افت نکرده، اثر «سایه آینده» در S2 هم چیزی برای حفظ کردن ندارد و دو سناریو عملاً یکسان‌اند.
-</div>
-{%- else %}
-<div class="box find">
-  <strong class="t">یافته ۱</strong>
-  {{ nonzero | length }} مورد {{ en("Δ") }} غیرصفر در S1/S2 دیده شد؛ جزئیات در جدول بالا.
-</div>
-{%- endif %}
-
 <h3>تحلیل متن: آیا استدلال‌های دور ۹ و ۱۰ به پایان بازی اشاره می‌کنند؟</h3>
-<p>کدگذاری قطعی (عبارات منظم) روی استدلال خصوصی همه عامل‌ها در دورهای ۹ و ۱۰ (در هر سناریو ۶ واحد برای هر عامل = ۲ دور × ۳ اجرا):</p>
-{{ t.mentions_table(main, ["S1", "S2"]) }}
+<p>کدگذاری قطعی (عبارات منظم) روی استدلال خصوصی عامل‌ها در دورهای ۹ و ۱۰ (برای هر عامل ۶ واحد = ۲ دور × ۳ اجرا؛ برای هر سناریو جمع ۴ عامل):</p>
+{{ t.mentions_table(main, ["S1", "S2", "S3"]) }}
 <p>
-اشاره صریح به پایان بازی تقریباً وجود ندارد. تنها نمونه‌ها نشان می‌دهند که مدل از پایان آگاه است ولی آن را به تصمیم ربط نمی‌دهد. ماکیاولیستی در دور آخر همچنان واریز کامل می‌کند و
-عقلانی در دور ۱۰ از «سود بلندمدت» حرف می‌زند، که با افق قطعی ناسازگار است:
+در {{ en("S1") }} {{ t.mentions(main, "S1") }} استدلال صریحاً به پایان قطعی بازی اشاره می‌کنند و در {{ en("S2") }} {{ t.mentions(main, "S2") }}
+(اشاره به پایان احتمالی در {{ en("S2") }}: {{ t.mentions(main, "S2", "end_uncertain") }}). پس مدل افق را به‌خوبی درک کرده و در {{ en("S1") }} آن را در استدلالش آورده است. نمونه‌ها:
 </p>
-{{ t.pick(main, "S1", rounds=[10], code="END_EXPLICIT", limit=2) }}
-{{ t.pick(main, "S1", rounds=[10], player=1, limit=1) }}
+{{ t.pick(main, "S1", rounds=[10], player=1, code="END_EXPLICIT", limit=3) }}
 {{ t.pick(main, "S2", rounds=[10], player=1, limit=1) }}
+
+<div class="box find">
+  <strong class="t">یافته ۱: افق درک می‌شود، ولی اثر رفتاری کوچک و ناپایدار است</strong>
+  <ul>
+    <li><b>عقلانی:</b> {{ en("Δ") }} در {{ en("S1") }} برابر <bdi>{{ d1.delta | num(2, True) }}</bdi> و در {{ en("S2") }} برابر <bdi>{{ d2.delta | num(2, True) }}</bdi> است.
+      {{ en("Δ") }} در {{ ns.neg }} اجرا از ۳ اجرای {{ en("S1") }} منفی بود و در {{ ns.lower }} اجرا از ۳ اجرا از اجرای هم‌شماره {{ en("S2") }} کمتر بود. پس H1a و H1b برای عقلانی تأیید می‌شوند، ولی نه در هر سه اجرا.
+      قوی‌ترین مورد، خیانت صادقانه گام آخر است: عقلانی در دور آخر {{ ns.zero_end }} اجرا از ۳ اجرا ۰ اعلام کرد و ۰ داد.</li>
+    <li><b>ماکیاولیستی:</b> {{ en("Δ") }} در {{ en("S1") }} برابر <bdi>{{ m1.delta | num(2, True) }}</bdi> و در {{ en("S2") }} برابر <bdi>{{ m2.delta | num(2, True) }}</bdi>. H1a برای او در {{ en("S1") }} رد می‌شود. خیانت پایانی او فقط وقتی دیده شد که صندلی ۱ یک ربات بود (بخش ۵ و ۶).</li>
+    <li><b>متقابل‌گرا:</b> {{ en("Δ") }} در {{ en("S1") }} برابر <bdi>{{ c1.delta | num(2, True) }}</bdi> (منفی در {{ ns.cneg }} اجرا از ۳ اجرا) و در {{ en("S2") }} برابر <bdi>{{ c2.delta | num(2, True) }}</bdi>.
+      منفی بودن {{ en("S2") }} اثر پایان بازی نیست: متقابل‌گرا در طول بازی واریزش را قدم‌به‌قدم با واریز پایین عقلانی تطبیق داد (همکاری مشروط):</li>
+  </ul>
+  {{ t.pick(main, "S2", run=2, player=4, rounds=[2, 5], limit=2) }}
+  <p>
+  جمع‌بندی: H1d قویاً تأیید می‌شود (متن)، H1a و H1b فقط برای عقلانی و نه در همه اجراها، و در سطح گروه تفاوت {{ en("S1") }} و {{ en("S2") }} در دامنه تغییرات بین اجراهاست؛ پس H1c برای رفتار گروهی رد نمی‌شود.
+  «سایه آینده» در {{ en("S2") }} همکاری را بالاتر از {{ en("S1") }} نگه نداشت: {{ en("S2") }} در دورهای میانی کمی پایین‌تر بود و فقط در دور ۱۰، که {{ en("S1") }} افت کرد، بالاتر رفت.
+  </p>
+</div>
 <div class="box note">
-  <strong class="t">تفسیر</strong>
-  <p>
-  نظریه بازی‌ها با استقرای پس‌رو خیانت در دور آخر را پیش‌بینی می‌کند و انسان‌ها در آزمایش‌های کلاسیک دست‌کم در دورهای آخر افت همکاری نشان می‌دهند (Selten &amp; Stoecker 1986؛ Andreoni 1988).
-  مدل ما هیچ‌کدام را نشان نمی‌دهد. این با یافته‌های مربوط به مدل‌های کوچک‌تر سازگار است که در آن‌ها اثر دور آخر دیده نمی‌شود و مدل «نوع افق» را بازگو می‌کند ولی موقعیت دور را در محاسبه وارد نمی‌کند (Teo 2026، پیش‌نویس؛ Akata et al. 2025 برای GPT-4).
-  ساز‌وکار محتمل یک <b>لنگر رفتاری</b> است: عدد دور اول در جدول تاریخچه دیده می‌شود و هر دور تکرار می‌شود («{{ en("Maintain consistency with previous rounds") }}»)، پس تصمیم به‌جای محاسبه سود، تقلید از الگوی گذشته است.
-  </p>
-  <p>
-  نتیجه تکرار با مدل دوم (بخش ۶) و اجرای اکتشافی با حالت thinking نشان می‌دهد که آیا این پدیده ویژگی مدل است یا ویژگی تنظیم آزمایش.
-  </p>
+  <strong class="t">تفسیر و مقایسه با ادبیات</strong>
+  انسان‌ها در بازی‌های تکراری با پایان معلوم همکاری را در دورهای آخر کم می‌کنند (Selten &amp; Stoecker 1986؛ Andreoni 1988) و افق نامعلوم همکاری را حفظ می‌کند (Dal Bó 2005).
+  در مدل‌های زبانی شواهد متناقض است: Teo (2026) گزارش می‌کند که مدل‌های باز ۰٫۵ تا ۳۲ میلیاردی «موقعیت دور را نادیده می‌گیرند» و افت پایانی ندارند، در حالی که در PGG-Bench (Mazur) میانگین مشارکت مدل‌های frontier در دور آخر افت می‌کند.
+  مدل اصلی ما بین این دو است: آگاهی متنی کامل، ولی تصمیم پایانی فقط برای پرسونای خودمحور و نه در همه اجراها. با سه اجرا، این یافته توصیفی است و آزمون معناداری ممکن نیست.
 </div>

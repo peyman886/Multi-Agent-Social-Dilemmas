@@ -1,13 +1,13 @@
 import Link from "next/link";
 
 import { Ledger } from "@/components/Ledger";
-import { GRADED_PROFILE, getAnalysis, getIndex } from "@/lib/data";
+import { getAnalysis, getIndex, gradedProfile } from "@/lib/data";
 import { fmt, signed } from "@/lib/format";
 import { loadLedgerGames } from "@/lib/ledger";
 
 export default async function Overview() {
   const index = await getIndex();
-  const profile = index[GRADED_PROFILE] ? GRADED_PROFILE : Object.keys(index)[0];
+  const profile = gradedProfile(index);
   const analysis = profile ? await getAnalysis(profile) : null;
   const games = profile ? await loadLedgerGames(profile, ["S1_run1", "S2_run1", "S3_run1"]) : [];
 
@@ -71,8 +71,13 @@ export default async function Overview() {
       {analysis && (
         <section className="flex flex-wrap gap-x-10 gap-y-3 border-t border-rule pt-8 text-[13.5px] text-muted">
           <span>
-            Model <strong className="text-ink">{analysis.model_label}</strong>
+            Main model <strong className="text-ink">{analysis.model_label}</strong>
           </span>
+          {index.local && profile !== "local" && (
+            <span>
+              Compared with <strong className="text-ink">{index.local.model_label}</strong>
+            </span>
+          )}
           <span>
             Temperature <strong className="text-ink tabular">{analysis.generation.temperature}</strong>
           </span>

@@ -10,7 +10,7 @@ const byScenario = (a: string, b: string) => (a[0] === b[0] ? a.localeCompare(b)
 
 export function Replay({ index }: { index: DataIndex }) {
   const profiles = Object.keys(index);
-  const [profile, setProfile] = useState(profiles.includes("local") ? "local" : profiles[0]);
+  const [profile, setProfile] = useState(profiles.find((p) => index[p].graded) ?? profiles[0]);
   const runs = [...(index[profile]?.runs ?? [])].sort(byScenario);
   const [name, setName] = useState(runs[0]);
   const [log, setLog] = useState<GameLog | null>(null);

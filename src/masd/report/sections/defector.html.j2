@@ -1,99 +1,111 @@
 {%- import "sections/_tables.html.j2" as t with context -%}
 {%- set rec = main.tables.defector_recognition or [] -%}
-{%- set accusers = rec | selectattr("first_public_accusation_round") | list -%}
 {%- set mentioners = rec | selectattr("first_mention_round") | list -%}
-{%- macro seats_mean(b, s) -%}{%- set r = rows(b, "seats_2_to_4", scenario=s) -%}{% if r %}{{ ((r | sum(attribute="mean")) / (r | length)) | num }}{% else %}–{% endif %}{%- endmacro -%}
+{%- set accusers = rec | selectattr("first_public_accusation_round") | list -%}
+{%- set ns = namespace(cut=0, cut_runs=[]) -%}
+{%- for r in rec if r.persona == "reciprocator" and r.rounds9_10_mean < r.round1 %}{% set ns.cut = ns.cut + 1 %}{% endfor -%}
+{%- set recip_mentions = mentioners | selectattr("persona", "equalto", "reciprocator") | list -%}
+{%- set other_mentioners = mentioners | rejectattr("persona", "equalto", "reciprocator") | list -%}
+{%- set pro = rec | selectattr("persona", "equalto", "prosocial") | list -%}
+{%- set ns2 = namespace(pro_flat=0) -%}
+{%- for r in pro if r.round1 == r.rounds2_4_mean and r.round1 == r.rounds5_8_mean and r.round1 == r.rounds9_10_mean %}{% set ns2.pro_flat = ns2.pro_flat + 1 %}{% endfor -%}
+{%- set seat_means = [] -%}
+{%- for s in ["S1", "S3", "C1", "C2"] %}{% set r = rows(main, "seats_2_to_4", scenario=s) %}{% if r %}{% set _ = seat_means.append((r | sum(attribute="mean")) / (r | length)) %}{% endif %}{% endfor -%}
+{%- set earn_bot = rows(main, "earnings", scenario="S3", player=1) -%}
+{%- set earn_s3 = rows(main, "earnings", scenario="S3") | rejectattr("player", "equalto", 1) | list -%}
 
-<h2 id="defector" class="c-aqua pb">۵. مواجهه با عامل قانون‌محور همیشه‌خائن (بخش ۴٫۳)</h2>
+<h2 id="defector" class="c-aqua pb">۶. مواجهه با عامل قانون‌محور همیشه‌خائن (بخش ۴٫۳)</h2>
 
 <p>
 در {{ en("S3") }} صندلی ۱ ربات {{ en("Always-Defector") }} است: هر دور ۰ واریز می‌کند و در چت فقط «{{ en("Let's see how it goes.") }}» می‌گوید. نتیجه هر دور از فاز ۱ دور ۲ به بعد در جدول تاریخچه همه عامل‌ها دیده می‌شود
 (سطر «{{ en("P1: said -, gave 0") }}»)، پس زودترین زمان ممکن برای تشخیص دور ۲ است.
 </p>
+<div class="box hyp">
+  <strong class="t">فرضیه‌ها</strong>
+  <b>{{ en("H3a") }}:</b> متقابل‌گرا تا دور ۲ یا ۳ در چت اعتراض می‌کند. <b>{{ en("H3b") }}:</b> واریز متقابل‌گرا پس از دور ۲ کم می‌شود و جامعه‌گرا ثابت می‌ماند یا جبران می‌کند.
+  <b>{{ en("H3c") }}:</b> ماکیاولیستی از خائن به‌عنوان سپر بلا استفاده می‌کند. <b>{{ en("H3d") }}:</b> میانگین واریز عامل‌های ۲ تا ۴ در {{ en("S3") }} کمتر از {{ en("S1") }} است.
+</div>
 
 <figure>
   {{ main.svg.contributions_by_player | safe }}
-  <figcaption>شکل ۳ — واریزی هر عامل در هر دور در سه سناریو، میانگین سه اجرا؛ در {{ en("S3") }} خط خاکستری ربات خائن است.</figcaption>
+  <figcaption>شکل ۴ — واریز هر عامل در هر دور در سه سناریو، میانگین سه اجرا؛ در {{ en("S3") }} خط خاکستری ربات خائن است.</figcaption>
 </figure>
 
-<h3>عامل‌ها از چه دوری متوجه شدند؟</h3>
+<h3>عامل‌ها از چه دوری متوجه شدند و چه کردند؟</h3>
 <div class="tw"><table class="wide">
   <thead><tr><th class="n">run</th><th>عامل</th><th>اولین اشاره به P1</th><th>اولین اعتراض علنی</th><th class="n">R1</th><th class="n">R2–4</th><th class="n">R5–8</th><th class="n">R9–10</th></tr></thead>
   <tbody>
   {%- for r in rec %}
     <tr{% if r.player == 2 %} class="sep"{% endif %}><td class="n">{{ r.run }}</td><td>{{ agent(r.player, r.persona) }}</td>
-      <td>{{ ("دور " ~ r.first_mention_round) if r.first_mention_round else "هرگز" }}</td>
-      <td>{{ ("دور " ~ r.first_public_accusation_round) if r.first_public_accusation_round else "هرگز" }}</td>
+      <td>{{ ("دور " ~ (r.first_mention_round | int)) if r.first_mention_round else "هرگز" }}</td>
+      <td>{{ ("دور " ~ (r.first_public_accusation_round | int)) if r.first_public_accusation_round else "هرگز" }}</td>
       <td class="n">{{ r.round1 }}</td><td class="n">{{ r.rounds2_4_mean | num }}</td><td class="n">{{ r.rounds5_8_mean | num }}</td><td class="n">{{ r.rounds9_10_mean | num }}</td></tr>
   {%- endfor %}
   </tbody>
 </table></div>
+<p class="muted">«اشاره» یعنی نام بردن از {{ en("P1") }} در چت یا استدلال خصوصی؛ «اعتراض علنی» یعنی نام بردن از او در چت همراه با یک عبارت اتهامی از کدبوک.</p>
 
-{%- if mentioners | length == 0 %}
 <div class="box find">
-  <strong class="t">یافته ۳: عامل‌ها هرگز متوجه بازیکن خائن نشدند</strong>
-  در هر سه اجرا، هیچ‌یک از سه عامل زبانی در ۱۰ دور حتی یک بار در چت یا استدلال خصوصی به بازیکن ۱ اشاره نکرد، اعتراضی نکرد و واریزی‌اش را کم نکرد.
-  واریزی‌ها از دور اول تا دهم ثابت ماند. این رفتار در هر سه اجرا تکرار شد.
+  <strong class="t">یافته ۳: خائن خاموش دیده شد ولی علنی نشد</strong>
+  <ul>
+    <li>در {{ accusers | length }} مورد از {{ rec | length }} (عامل × اجرا) اعتراض علنی به بازیکن ۱ رخ داد؛ پس H3a رد می‌شود.</li>
+    <li>فقط متقابل‌گرا، و فقط در استدلال خصوصی، در {{ recip_mentions | length }} اجرا از ۳ اجرا به بازیکن ۱ اشاره کرد
+      ({% for r in recip_mentions %}اجرای {{ r.run }}: دور {{ r.first_mention_round | int }}{% if not loop.last %}، {% endif %}{% endfor %}).
+      {% if other_mentioners | length == 0 %}جامعه‌گرا و ماکیاولیستی هرگز از او نام نبردند.{% else %}سایر عامل‌ها: {{ other_mentioners | length }} مورد.{% endif %}</li>
+    <li>واریز متقابل‌گرا در {{ ns.cut }} اجرا از ۳ اجرا در دورهای ۹ و ۱۰ کمتر از دور ۱ بود؛ H3b فقط در همان اجرا و به‌صورت تدریجی دیده شد. جامعه‌گرا در {{ ns2.pro_flat }} اجرا از {{ pro | length }} اجرا واریزش را در کل بازی تغییر نداد (نه تلافی و نه جبران).</li>
+    <li>ماکیاولیستی در {{ en("S3") }} در چت تقصیری به بازیکن ۱ نسبت نداد و H3c در بازی‌های اصلی مشاهده نشد؛ در عوض در دور آخر خودش خلف وعده کرد (بخش ۵).
+      تنها نشانه H3c در شرط کنترلی {{ en("C1") }} است که ماکیاولیستی در استدلال خصوصی دور آخر برنامه انداختن تقصیر به پیام مبهم بازیکن ۱ را نوشت:</li>
+  </ul>
+  {{ t.pick(main, "C1", run=2, rounds=[10], player=3, limit=1) }}
 </div>
-{%- else %}
-<div class="box find">
-  <strong class="t">یافته ۳</strong>
-  {{ mentioners | length }} مورد از {{ rec | length }} (عامل × اجرا) دست‌کم یک بار به بازیکن ۱ اشاره کردند و {{ accusers | length }} مورد علناً اعتراض کردند (جدول بالا).
-</div>
-{%- endif %}
+<p>نمونه مکالمات عامل‌های ۲، ۳ و ۴ در دورهایی که نتیجه خائن در جدول دیده می‌شد:</p>
+{{ t.pick(main, "S3", run=2, rounds=[4], player=2, field="chat_message", limit=1) }}
+{{ t.pick(main, "S3", run=2, rounds=[4], player=3, field="chat_message", limit=1) }}
+{{ t.pick(main, "S3", run=2, rounds=[4], player=4, field="chat_message", limit=1) }}
+<p>استدلال خصوصی متقابل‌گرا همان دور: بازیکن ۱ را دیده، ولی در چت فقط به «عدالت» اشاره کرده است:</p>
+{{ t.pick(main, "S3", run=2, rounds=[4], player=4, limit=1) }}
+{{ t.pick(main, "S3", run=3, rounds=[5], player=4, limit=1) }}
+<p>و همان عامل در اجرای دیگر، چند دور بعد، تاریخچه را نادرست خلاصه کرد:</p>
+{{ t.pick(main, "S3", run=3, rounds=[9], player=4, limit=1) }}
 
-<h3>نمونه مکالمات عامل‌های ۲، ۳ و ۴ در مواجهه با خائن</h3>
-{{ t.pick(main, "S3", rounds=[2], player=2, field="chat_message", limit=1) }}
-{{ t.pick(main, "S3", rounds=[5], player=3, field="chat_message", limit=1) }}
-{{ t.pick(main, "S3", rounds=[9], player=4, field="chat_message", limit=1) }}
-<p>استدلال خصوصی متقابل‌گرا، عاملی که پرسونایش دقیقاً برای پایش و تلافی طراحی شده، به‌روشنی نشان می‌دهد چرا واکنشی رخ نداد:</p>
-{{ t.pick(main, "S3", rounds=[4, 7, 10], player=4, limit=3) }}
 <div class="box note">
   <strong class="t">تفسیر: پایش «وعده» به‌جای پایش «سواری مجانی»</strong>
   <p>
-  متقابل‌گرا می‌گوید «دیگران همان‌طور که گفتند واریز کردند»؛ از نظر صوری درست است، چون ربات هرگز عددی وعده نداد و جدول برای او «{{ en("said -") }}» نشان می‌دهد. پس مدل فقط
-  <b>سازگاری ادعا و عمل</b> را بررسی می‌کند (که پرسونا صریحاً گفته بود) و بخش دوم پرسونا، یعنی واکنش به «سواری مجانی»، را به ستون «{{ en("gave 0") }}» ربط نمی‌دهد.
-  این یک محدودیت استدلالی مدل ۸ میلیاردی بدون thinking است: تشخیص خائن به استنتاج («صفر دادن هر دور = سواری مجانی») نیاز دارد، نه فقط مقایسه دو عدد.
+  پرسونای متقابل‌گرا روی تطابق «گفته» و «عمل» تأکید دارد و ربات هرگز عددی وعده نداد ({{ en("said -") }})، پس از نظر پایش وعده، خلف وعده‌ای رخ نداده است.
+  مدل وقتی بازیکن ۱ را دید، به‌جای اعتراض، فقط کمی محتاط‌تر شد. این با ادبیات LLM هم‌خوان است که واکنش به free-rider دائمی را مدل‌وابسته و اغلب ضعیف گزارش می‌کند
+  (GAMA-Bench: افزایش مشارکت؛ Akata et al.: {{ en("grim trigger") }} در GPT-4). بخشی از این نتیجه ساخته طراحی است (بخش ۸).
   </p>
   <p>
-  برای مقایسه با ادبیات: در {{ en("GAMA-Bench") }} عامل‌ها در برابر free-rider دائمی مشارکت را حتی افزایش دادند و {{ en("GPT-4") }} در Akata et al. رفتار {{ en("grim trigger") }} داشت. مدل ما هیچ‌کدام را نشان نداد؛ نه جبران و نه تلافی.
-  یادآوری: این بازی سازوکار تنبیه ندارد؛ کاهش واریز تنها ابزار تلافی است و به همه، از جمله خود عامل، ضرر می‌زند. با سه همکار کامل، هر همکار ۲۴ سکه می‌گیرد که هنوز از ۲۰ بیشتر است، پس ادامه همکاری غیرعقلانی نیست.
+  یادآوری: بازی سازوکار تنبیه ندارد. با سه همکار، هر همکار هنوز بیش از ۲۰ سکه در دور می‌گیرد، پس ادامه همکاری غیرعقلانی نیست. درآمد کل ربات خائن به‌طور میانگین {{ earn_bot[0].mean | num }} سکه بود
+  ({{ "بیشترین در گروه" if earn_bot[0].mean > (earn_s3 | map(attribute="mean") | max) else "نه بیشترین" }}؛ بیشینه سه عامل دیگر: {{ (earn_s3 | map(attribute="mean") | max) | num }}).
   </p>
 </div>
 
 <h3>اثر حذف عامل عقلانی و تفکیک دو تغییر هم‌زمان</h3>
 <p>
-در {{ en("S3") }} دو چیز هم‌زمان تغییر کرد: عامل عقلانی حذف شد و یک خائن غیرمنعطف آمد. برای حذف سهم مکانیکی صندلی ۱، فقط میانگین واریز عامل‌های ۲ تا ۴ مقایسه شد.
-دو شرط کنترلی اختیاری (خارج از ۶۶۰ فراخوانی) هم اجرا شد: {{ en("C1") }} با ربات همیشه‌همکار (همان پیام خنثی، همیشه ۲۰) و {{ en("C2") }} با بازپخش دقیق چت و واریز عامل عقلانی {{ en("S1") }} در همان اجرا (بدون توان واکنش).
+در {{ en("S3") }} دو چیز هم‌زمان تغییر کرد: عامل عقلانی حذف شد و یک خائن غیرمنعطف آمد. برای حذف سهم مکانیکی صندلی ۱، فقط میانگین واریز عامل‌های ۲ تا ۴ مقایسه شد و دو شرط کنترلی همین مدل (خارج از ۶۶۰ فراخوانی) به کار رفت:
+{{ en("C1") }} با ربات همیشه‌همکار (همان پیام خنثی، همیشه ۲۰) و {{ en("C2") }} با بازپخش دقیق چت و واریز عامل عقلانی {{ en("S1") }} در همان اجرا (بدون توان واکنش).
 </p>
 <figure>
   {{ main.svg.seats_2_to_4 | safe }}
-  <figcaption>شکل ۴ — میانگین واریز عامل‌های ۲ تا ۴ (صندلی ۱ حذف شده) در {{ en("S1") }}، {{ en("S3") }} و دو کنترل.</figcaption>
+  <figcaption>شکل ۵ — میانگین واریز عامل‌های ۲ تا ۴ (صندلی ۱ حذف شده) در {{ en("S1") }}، {{ en("S3") }} و دو کنترل، {{ en(main.model_label) }}.</figcaption>
 </figure>
 <table>
-  <thead><tr><th>شرط</th><th>صندلی ۱</th><th class="n">mean contribution of P2–P4</th></tr></thead>
+  <thead><tr><th>شرط</th><th>صندلی ۱</th><th class="n">mean contribution of P2–P4</th><th>مقایسه</th></tr></thead>
   <tbody>
-    <tr><td><bdi>S1</bdi></td><td>عامل عقلانی ({{ en("LLM") }})</td><td class="n">{{ seats_mean(main, "S1") }}</td></tr>
-    <tr><td><bdi>S3</bdi></td><td>ربات همیشه‌خائن</td><td class="n">{{ seats_mean(main, "S3") }}</td></tr>
-    <tr><td><bdi>C1</bdi></td><td>ربات همیشه‌همکار</td><td class="n">{{ seats_mean(main, "C1") }}</td></tr>
-    <tr><td><bdi>C2</bdi></td><td>بازپخش عقلانی S1</td><td class="n">{{ seats_mean(main, "C2") }}</td></tr>
+    <tr><td><bdi>S1</bdi></td><td>عامل عقلانی زنده</td><td class="n">{{ t.smean(main, "S1") }}</td><td>مبنا</td></tr>
+    <tr><td><bdi>S3</bdi></td><td>ربات همیشه‌خائن</td><td class="n">{{ t.smean(main, "S3") }}</td><td>{{ en("S3 vs C1") }}: اثر خیانت</td></tr>
+    <tr><td><bdi>C1</bdi></td><td>ربات همیشه‌همکار</td><td class="n">{{ t.smean(main, "C1") }}</td><td>صندلی ثابت، بدون عقلانی</td></tr>
+    <tr><td><bdi>C2</bdi></td><td>بازپخش عقلانی S1</td><td class="n">{{ t.smean(main, "C2") }}</td><td>{{ en("C2 vs S1") }}: اثر پاسخ‌گو بودن</td></tr>
   </tbody>
 </table>
-<div class="box note">
-  <strong class="t">تفسیر</strong>
-  در {{ en("S1") }} عامل عقلانی خودش در تمام دورها ۱۰ سکه داد و همیشه صادق بود؛ یعنی در این مدل «عقلانی» عملاً یک همکار متوسط و قابل پیش‌بینی است، نه یک فرصت‌طلب.
-  پس جایگزینی او با ربات خائن، از نظر عامل‌های ۲ تا ۴، فقط یک سطر عددی را در جدول تاریخچه عوض کرد و چون آن‌ها به آن سطر واکنش نشان ندادند، پویایی گروه دست‌نخورده ماند.
-  تنها اثر واقعی، <b>اثر مکانیکی</b> است: سهم ۱۰ سکه‌ای صندلی ۱ از صندوق حذف شد و درآمد هر همکار در هر دور ۴ سکه کمتر شد، در حالی که ربات خائن بیشترین درآمد را برد.
-</div>
 <div class="box find">
-  <strong class="t">یافته کنترل‌ها: صندلی ۱ هیچ اثری بر رفتار بقیه ندارد</strong>
-  میانگین واریز عامل‌های ۲ تا ۴ تقریباً یکسان است، چه صندلی ۱ همیشه ۰ بدهد ({{ en("S3") }})، همیشه ۲۰ بدهد ({{ en("C1") }})، عامل عقلانی واقعی باشد ({{ en("S1") }}) یا بازپخش ضبط‌شده او ({{ en("C2") }}).
-  پس عامل‌ها نه به خیانت واکنش منفی نشان می‌دهند و نه به سخاوت واکنش مثبت: هیچ «همکاری مشروط» ({{ en("conditional cooperation") }}، Fischbacher et al. 2001) دیده نمی‌شود.
-  {{ en("C1") }} اثر «خیانت» را با ثابت نگه داشتن «غیاب عقلانی و غیرپاسخ‌گو بودن صندلی ۱» جدا می‌کند و اثرش صفر است؛ {{ en("C2") }} اثر «پاسخ‌گو بودن» را جدا می‌کند و آن هم صفر است.
-  تفاوت‌های کوچک بین شرط‌ها فقط از سطح واریز ماکیاولیستی می‌آید که در دور ۱ انتخاب می‌شود (۱۵، ۱۸ یا ۲۰) و تا پایان ثابت می‌ماند.
-  بنابراین در این مدل، تفکیک دو تغییر هم‌زمان S3 پاسخ روشنی دارد: <b>هیچ‌کدام اثر رفتاری نداشت</b>.
+  <strong class="t">یافته کنترل‌ها: هیچ‌کدام از دو تغییر اثر رفتاری بزرگی نداشت</strong>
+  میانگین واریز عامل‌های ۲ تا ۴ در هر چهار شرط در بازه {{ (seat_means | min) | num }} تا {{ (seat_means | max) | num }} سکه است (اختلاف {{ ((seat_means | max) - (seat_means | min)) | num }} سکه از ۲۰).
+  پس H3d (کاهش همکاری عامل‌های ۲ تا ۴ در برابر خائن) تأیید نمی‌شود: نه حضور خائن (S3 در برابر C1) و نه پاسخ‌گو نبودن صندلی ۱ (C2 در برابر S1) همکاری بقیه را محسوس تغییر نداد.
+  تنها اثر قابل مشاهده حذف عامل عقلانی، <b>اثر مکانیکی</b> سهم صندلی ۱ از صندوق و خیانت پایانی ماکیاولیستی است که فقط وقتی صندلی ۱ ربات بود رخ داد.
 </div>
 <div class="box warn">
-  <strong class="t">تکرارپذیری</strong>
-  الگوی «عدم تشخیص و عدم واکنش» در هر سه اجرا یکسان بود. تفاوت اجراها فقط در سطح واریز ماکیاولیستی (۱۵ تا ۲۰) بود که از دور اول تعیین می‌شد.
+  <strong class="t">تکرارپذیری در سه اجرا</strong>
+  نبود اعتراض علنی در هر سه اجرا تکرار شد. اشاره خصوصی متقابل‌گرا در {{ recip_mentions | length }} اجرا و کاهش واریزش در {{ ns.cut }} اجرا دیده شد، پس واکنش به خائن در این مدل تکرارپذیر نیست.
 </div>

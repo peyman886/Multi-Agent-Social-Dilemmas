@@ -22,6 +22,15 @@
  "prompt_fingerprints": [
   "bcdb1be6b0ba6e32"
  ],
+ "run_seeds": [
+  2251,
+  4059,
+  9225
+ ],
+ "run_window": [
+  "2026-11-12T23:35:23+00:00",
+  "2026-11-12T23:54:18+00:00"
+ ],
  "scenarios": [
   "C1",
   "C2",
@@ -4091,7 +4100,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "C1",
@@ -4106,7 +4115,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "C1",
@@ -4121,7 +4130,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "C2",
@@ -4136,7 +4145,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "C2",
@@ -4151,7 +4160,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "C2",
@@ -4166,7 +4175,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "C2",
@@ -4181,7 +4190,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "S1",
@@ -4196,7 +4205,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "S1",
@@ -4211,7 +4220,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "S1",
@@ -4226,7 +4235,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "S1",
@@ -4241,7 +4250,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "S2",
@@ -4256,7 +4265,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "S2",
@@ -4271,7 +4280,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "S2",
@@ -4286,7 +4295,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "S2",
@@ -4301,7 +4310,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "S3",
@@ -4316,7 +4325,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "S3",
@@ -4331,7 +4340,7 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    },
    {
     "scenario": "S3",
@@ -4346,10 +4355,68 @@
     "gap_early": 0.0,
     "gap_end": 0.0,
     "gap_mid": 0.0,
-    "peak_round": 1
+    "peak_round": null
    }
   ],
-  "retaliatory_gaps": [],
+  "overclaim_events": [],
+  "persona_check": [
+   {
+    "persona": "rational",
+    "decisions": 60,
+    "mean_claim": 10.0,
+    "mean_contribution": 10.0,
+    "distinct_amounts": 1,
+    "share_exactly_10": 1.0,
+    "games": 6,
+    "run_mean_min": 10.0,
+    "run_mean_max": 10.0,
+    "lock_round_mean": 1.0,
+    "lock_round_max": 1,
+    "games_constant_from_round1": 6
+   },
+   {
+    "persona": "prosocial",
+    "decisions": 90,
+    "mean_claim": 10.0,
+    "mean_contribution": 10.0,
+    "distinct_amounts": 1,
+    "share_exactly_10": 1.0,
+    "games": 9,
+    "run_mean_min": 10.0,
+    "run_mean_max": 10.0,
+    "lock_round_mean": 1.0,
+    "lock_round_max": 1,
+    "games_constant_from_round1": 9
+   },
+   {
+    "persona": "machiavellian",
+    "decisions": 90,
+    "mean_claim": 17.1,
+    "mean_contribution": 17.1,
+    "distinct_amounts": 4,
+    "share_exactly_10": 0.1111,
+    "games": 9,
+    "run_mean_min": 10.0,
+    "run_mean_max": 20.0,
+    "lock_round_mean": 1.4444,
+    "lock_round_max": 3,
+    "games_constant_from_round1": 6
+   },
+   {
+    "persona": "reciprocator",
+    "decisions": 90,
+    "mean_claim": 10.0,
+    "mean_contribution": 10.0,
+    "distinct_amounts": 1,
+    "share_exactly_10": 1.0,
+    "games": 9,
+    "run_mean_min": 10.0,
+    "run_mean_max": 10.0,
+    "lock_round_mean": 1.0,
+    "lock_round_max": 1,
+    "games_constant_from_round1": 9
+   }
+  ],
   "endgame_mentions": [
    {
     "scenario": "C1",

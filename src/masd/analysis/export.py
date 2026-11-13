@@ -13,12 +13,14 @@ import json
 import shutil
 from pathlib import Path
 
+from masd.config import load_experiment_config
 from masd.settings import get_settings
 
 
 def export_web_data() -> Path:
     settings = get_settings()
     target = settings.web_data_dir
+    graded = load_experiment_config(settings.configs_dir).graded_profile
     index: dict[str, dict] = {}
     for analysis in sorted(settings.results_dir.glob("*/analysis.json")):
         profile = analysis.parent.name
@@ -32,6 +34,11 @@ def export_web_data() -> Path:
             shutil.copy2(log, dest / "logs" / log.name)
             runs.append(log.stem)
         bundle = json.loads(analysis.read_text(encoding="utf-8"))
-        index[profile] = {"model_label": bundle["model_label"], "scenarios": bundle["scenarios"], "runs": runs}
+        index[profile] = {
+            "model_label": bundle["model_label"],
+            "scenarios": bundle["scenarios"],
+            "runs": runs,
+            "graded": profile == graded,
+        }
     (target / "index.json").write_text(json.dumps(index, indent=1), encoding="utf-8")
     return target

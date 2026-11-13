@@ -24,29 +24,39 @@ Each scenario runs 3 times with different seeds: **660 successful LLM calls** fo
 
 | Path | Content |
 |---|---|
-| `notebook.ipynb` | executed notebook: install, live round, experiment, JSON handling, full analysis |
-| `logs/local/` | graded logs, one JSON per scenario and run (`S1_run1.json` …); failed attempts in `logs/local/debug/` |
-| `logs/api/` | the same experiment replicated with GPT-4.1-mini (AvalAI) |
+| `notebook.ipynb` | executed notebook: install, replay of a logged round, experiment loop, JSON handling, full analysis |
+| `logs/api/` | **main (graded) logs**, GPT-4.1-mini: one JSON per scenario and run (`S1_run1.json` …), controls `C1/C2` |
+| `logs/local/` | the same experiment with the small local model Qwen3-8B (comparison) |
+| `logs/local-think/` | exploratory run with Qwen3-8B's thinking mode on (not graded) |
+| `logs/<profile>/debug/` | failed (retried) attempts, never part of the game logs |
 | `report/report.html`, `report/report.pdf` | analytical report (Persian, RTL) |
 | `results/<profile>/` | tables (CSV), figures (SVG), `analysis.json` |
 | `web/` | Next.js dashboard: results, game replay, code documentation |
-| `logs/local-think/` | exploratory run with the thinking mode on (not graded) |
 | `scripts/package.sh` | builds `dist/MA_HW2_Peyman_Naseri_405922512.zip` |
 
 ## Main results
 
-| | Qwen3-8B, thinking off (graded) | GPT-4.1-mini (replication) | Qwen3-8B, thinking on (exploratory, 1 run of S1) |
+| | **GPT-4.1-mini (main, graded)** | Qwen3-8B, thinking off (comparison) | Qwen3-8B, thinking on (exploratory, 1 run of S1) |
 |---|---|---|---|
 | Successful LLM calls (S1–S3) | 660 / 660, 0 retries | 660 / 660, 0 retries | 80 (14 failed attempts, all recovered) |
-| Mean group contribution per round, S1 / S2 / S3 (of 80) | 46.0 / 48.3 / 37.0 | 56.7 / 55.1 / 45.7 | 60 → 0 by round 8 |
-| End-game drop Δ (S1) | 0 for every agent | Rational −2.1, Reciprocator −1.7 | collapse before the end |
-| Over-claimed rounds (S1) | 0 of 120 | 5 of 120 | 7 of 40 |
-| Always-Defector publicly accused (S3) | never | never (noticed privately in 2 of 3 runs) | — |
+| Personas behave differently? | yes (ProSocial constant within each run) | no: Rational, ProSocial, Reciprocator give exactly 10 in all 240 decisions | yes |
+| Mean group contribution per round, S1 / S2 / S3 (of 80) | 56.7 / 55.1 / 45.7 | 46.0 / 48.3 / 37.0 | 60 in round 1, 0 from round 6 |
+| End mentioned in round 9–10 reasoning, S1 / S2 | 23 of 24 / 0 of 24 | 1 of 24 / 0 of 24 | — |
+| End-game drop Δ, Rational, S1 / S2 | −2.08 / 0.00 | 0 / 0 | — |
+| Over-claimed decisions | 11 of 330 (S1–S3) | 0 of 330 | 7 of 40 |
+| Always-Defector publicly accused (S3) | 0 of 9 (Reciprocator noticed privately in 2 of 3 runs) | 0 of 9 | — |
+| Players 2–4, mean contribution S1 / S3 / C1 / C2 | 15.3 / 15.2 / 15.9 / 14.8 | 12.0 / 12.3 / 12.2 / 13.3 | — |
 
-Without explicit reasoning the 8B model anchors on its round-1 numbers, never lies (not even the
-Machiavellian) and never reacts to the horizon or to the defector. The same model with thinking on
-free-rides, detects and retaliates, lies (even the ProSocial agent) and unravels to zero, as in the
-"reasoning models free-ride" literature. Details: `report/report.html`.
+GPT-4.1-mini perceives the horizon (almost every S1 end-round reasoning mentions it) but acts on it only
+weakly: the Rational agent defects at the end in some runs, and the Machiavellian breaks its promise
+in the final round only when seat 1 is a bot. It never accuses the silent defector in public.
+
+Qwen3-8B without thinking is policy-locked: every contribution is constant from round 1 (the
+Machiavellian from round 3 at the latest), and the controls show the other seats ignore whatever seat 1
+does. Its Δ = 0, zero hypocrisy and unnoticed defector are therefore one finding (the lock), not three,
+and they cannot test the hypotheses; that is why the API model is the main experiment
+(`docs/DECISIONS.md` D17). With thinking on, the same model free-rides, retaliates and lies, and
+cooperation unravels to zero. Details: `report/report.html`.
 
 ## Quick start
 
@@ -56,19 +66,21 @@ docker compose up -d ollama                      # local LLM server on the GPU (
 docker compose exec ollama ollama pull qwen3:8b
 cp .env.example .env                             # add AVALAI_API_KEY for the API profile
 
-uv run masd run-all --profile local --controls   # the experiment (skips games already logged)
-uv run masd analyze --profile local
+uv run masd run-all --profile api --controls     # main experiment (skips games already logged)
+uv run masd run-all --profile local --controls   # comparison on the local GPU
+uv run masd analyze                              # defaults to graded_profile (api); --profile local for the other
 uv run masd report                               # report/report.html + report.pdf
 uv run masd export-web && cd web && pnpm install && pnpm dev   # http://localhost:3000
 ```
 
 Everything in Docker: `docker compose up -d` (Ollama + dashboard) and
-`docker compose run --rm masd run-all --profile local`.
+`docker compose run --rm masd run-all --profile local` (or `--profile api` with `AVALAI_API_KEY` in `.env`).
 
 ## Models
 
-* **local** (graded): Qwen3-8B Q4_K_M on an RTX 2080 (8 GB) via Ollama, thinking disabled.
-* **api** (replication): GPT-4.1-mini via the AvalAI gateway.
+* **api** (main, graded — `graded_profile: api`): GPT-4.1-mini via the AvalAI gateway.
+* **local** (comparison): Qwen3-8B Q4_K_M on an RTX 2080 (8 GB) via Ollama, thinking disabled.
+* **local-think** (exploratory): the same Qwen3-8B with thinking on, one run of S1 (max_tokens 4096).
 
 Both profiles use temperature 0.8, top-p 0.95, max 200 tokens, per-run seeds `[4059, 2251, 9225]`,
 JSON-Schema constrained decoding + Pydantic validation, and 1 attempt + up to 3 retries per call.
@@ -88,5 +100,5 @@ Quality gates: `uv run ruff check . && uv run ruff format --check . && uv run my
 
 ## AI assistance
 
-This project was developed with the help of Claude Code (Anthropic). As the course rules require, the
-shared link of the conversation is attached to the submission.
+Implementation and writing were done with the help of Claude Code (Anthropic); the literature review was
+done with a deep-research prompt (`research-prompt.md` and `research-report.md` in this repository).

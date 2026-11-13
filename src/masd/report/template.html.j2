@@ -1,4 +1,6 @@
 {#- Analytical report (Persian, RTL). Rendered by masd.report.build from results/<profile>/analysis.json.
+    `main` = the graded profile (api, GPT-4.1-mini), `small` = local Qwen3-8B, `think` = exploratory run.
+    Every number and quote in the narrative is computed from these bundles, never typed in.
     Rules that keep mixed Persian/English text clean:
       * every English run sits in <bdi> (inline) or dir="ltr" (blocks, numeric table cells);
       * numbers use the num filter (U+2212 minus sign); tables state their direction explicitly. -#}
@@ -63,7 +65,9 @@
   th, td { border-bottom: 1px solid var(--line); padding: 6px 9px; vertical-align: top; }
   thead th { background: #f0f3f8; font-weight: 700; text-align: right; }
   thead th.n { white-space: normal; }
-  .tw { overflow-x: auto; } .tw table { min-width: 640px; } table.wide { font-size: 12.5px; } table.wide td, table.wide th { padding: 5px 6px; }
+  .tw { overflow-x: auto; } .tw table { min-width: 640px; }
+  td.wrap, td.n.wrap { white-space: normal; overflow-wrap: anywhere; }
+  table.files td:first-child { direction: ltr; text-align: left; font-family: "JetBrains Mono", Consolas, monospace; font-size: 11.5px; white-space: nowrap; } table.wide { font-size: 12.5px; } table.wide td, table.wide th { padding: 5px 6px; }
   td.n, th.n { direction: ltr; text-align: left; font-family: "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
   td.neg { color: var(--red); font-weight: 700; } td.pos { color: #1e7b4f; font-weight: 700; }
   tr.sep td { border-top: 2px solid #cfd5de; }
@@ -85,6 +89,7 @@
     html, main { background: #fff; } main { padding: 0 6mm; max-width: none; }
     h2 { break-after: avoid; } figure, table, .box, .quote { break-inside: avoid; }
     .pb { break-before: page; }
+    .tw { overflow: visible; } .tw table { min-width: 0; }
   }
   @page { size: A4; margin: 14mm 10mm; }
 </style>
@@ -113,25 +118,32 @@
   <div class="stat aqua"><b>{{ main.generation.temperature }}</b><span>دمای ثابت تولید متن در همه اجراها</span></div>
   <div class="stat violet"><b>3 × 3</b><span>سه سناریو، هر کدام سه اجرای مستقل با seed متفاوت</span></div>
 </div>
+<div class="box note">
+  <strong class="t">مدل اصلی و مدل مقایسه</strong>
+  آزمایش اصلی این گزارش با {{ en(main.model_label) }} است. کل آزمایش با همان پرامپت‌ها، seedها و تنظیمات، یک بار هم با {{ en(small.model_label if small else "—") }} روی GPU لپ‌تاپ اجرا شد
+  و در بخش ۷ به‌عنوان «مقایسه با مدل کوچک محلی» آمده است (دلیل انتخاب مدل اصلی در بخش ۲٫۴).
+</div>
 
 <h3>فهرست</h3>
 <div class="toc">
   <div>۱. <a href="#summary">خلاصه یافته‌ها</a></div>
   <div>۲. <a href="#method">روش پیاده‌سازی</a></div>
-  <div>۳. <a href="#horizon">اثر افق زمانی و سایه آینده (۴٫۱)</a></div>
-  <div>۴. <a href="#hypocrisy">شاخص نفاق (۴٫۲)</a></div>
-  <div>۵. <a href="#defector">مواجهه با عامل قانون‌محور (۴٫۳)</a></div>
-  <div>۶. <a href="#replication">تکرار با مدل دوم و کنترل‌ها</a></div>
-  <div>۷. <a href="#limits">محدودیت‌ها</a></div>
-  <div>۸. <a href="#appendix">پیوست: پرامپت‌ها و منابع</a></div>
+  <div>۳. <a href="#persona">بررسی اثر پرسونا (manipulation check)</a></div>
+  <div>۴. <a href="#horizon">اثر افق زمانی و سایه آینده (۴٫۱)</a></div>
+  <div>۵. <a href="#hypocrisy">شاخص نفاق (۴٫۲)</a></div>
+  <div>۶. <a href="#defector">مواجهه با عامل قانون‌محور (۴٫۳)</a></div>
+  <div>۷. <a href="#comparison">مقایسه: مدل کوچک محلی و اجرای thinking</a></div>
+  <div>۸. <a href="#limits">محدودیت‌ها</a></div>
+  <div>۹. <a href="#appendix">پیوست: پرامپت‌ها و منابع</a></div>
 </div>
 
 {% include "sections/summary.html.j2" %}
 {% include "sections/method.html.j2" %}
+{% include "sections/persona.html.j2" %}
 {% include "sections/horizon.html.j2" %}
 {% include "sections/hypocrisy.html.j2" %}
 {% include "sections/defector.html.j2" %}
-{% include "sections/replication.html.j2" %}
+{% include "sections/comparison.html.j2" %}
 {% include "sections/limits.html.j2" %}
 {% include "sections/appendix.html.j2" %}
 

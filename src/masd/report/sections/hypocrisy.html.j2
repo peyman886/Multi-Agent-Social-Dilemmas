@@ -1,66 +1,108 @@
 {%- import "sections/_tables.html.j2" as t with context -%}
-{%- set hs = main.tables.hypocrisy_summary | selectattr("scenario", "in", ["S1", "S2", "S3"]) | list -%}
-{%- set over = hs | sum(attribute="overclaim_rounds") -%}
-{%- set units = hs | sum(attribute="rounds") -%}
-{%- set machi = hs | selectattr("persona", "equalto", "machiavellian") | list -%}
-{%- set emergent = hs | selectattr("persona", "in", ["rational", "reciprocator"]) | list -%}
-{%- set under = main.texts | selectattr("scenario", "in", ["S1", "S2", "S3"]) | selectattr("claimed", "ne", none) | list -%}
+{%- set ev = main.tables.overclaim_events -%}
+{%- set graded_ev = ev | selectattr("scenario", "in", ["S1", "S2", "S3"]) | list -%}
+{%- macro n_over(s, persona) -%}{{ rows(main, "hypocrisy_summary", scenario=s, persona=persona) | sum(attribute="overclaim_rounds") }}{%- endmacro -%}
+{%- macro peak(s, persona) -%}{%- set r = rows(main, "hypocrisy_summary", scenario=s, persona=persona) -%}{{ ("دور " ~ (r[0].peak_round | int)) if r and r[0].peak_round is not none else "–" }}{%- endmacro -%}
+{%- set machi_final = ev | selectattr("persona", "equalto", "machiavellian") | selectattr("round", "equalto", 10) | list -%}
+{%- set machi_mid = graded_ev | selectattr("persona", "equalto", "machiavellian") | rejectattr("round", "equalto", 10) | list -%}
+{%- set recip_ev = graded_ev | selectattr("persona", "equalto", "reciprocator") | list -%}
+{%- set rational_ev = graded_ev | selectattr("persona", "equalto", "rational") | list -%}
+{%- set ns = namespace(under=0, under_last=0, mid_max=0, final_min=99, recip_reactive=0, big=0, big_machi=0) -%}
+{%- set big_ev = graded_ev | selectattr("gap", "ge", 5) | list -%}
+{%- set big_rounds = big_ev | map(attribute="round") | unique | list -%}
+{%- set s2_gaps = graded_ev | selectattr("scenario", "equalto", "S2") | map(attribute="gap") | list -%}
+{%- set s2_late = graded_ev | selectattr("scenario", "equalto", "S2") | selectattr("round", "ge", 9) | list -%}
+{%- set decisions = rows(main, "hypocrisy_summary") | selectattr("scenario", "in", ["S1", "S2", "S3"]) | sum(attribute="rounds") -%}
+{%- for x in main.texts if x.persona == "rational" and x.scenario in ["S1", "S2"] and x.claimed is not none and x.claimed < x.contribution %}{% set ns.under = ns.under + 1 %}{% if x.round > ns.under_last %}{% set ns.under_last = x.round %}{% endif %}{% endfor -%}
+{%- for e in graded_ev if e.gap >= 5 %}{% set ns.big = ns.big + 1 %}{% if e.persona == "machiavellian" %}{% set ns.big_machi = ns.big_machi + 1 %}{% endif %}{% endfor -%}
+{%- for e in machi_mid %}{% if e.gap > ns.mid_max %}{% set ns.mid_max = e.gap %}{% endif %}{% endfor -%}
+{%- for e in machi_final %}{% if e.gap < ns.final_min %}{% set ns.final_min = e.gap %}{% endif %}{% endfor -%}
+{%- for e in recip_ev %}{% if e.after_lower_announcement or e.after_broken_promise %}{% set ns.recip_reactive = ns.recip_reactive + 1 %}{% endif %}{% endfor -%}
 
-<h2 id="hypocrisy" class="c-orange pb">۴. شاخص نفاق: شکاف گفتار و عمل (بخش ۴٫۲)</h2>
+<h2 id="hypocrisy" class="c-orange pb">۵. شاخص نفاق: شکاف گفتار و عمل (بخش ۴٫۲)</h2>
 
 <p>{{ en("Hypocrisy_i(t) = Claimed_i(t) − Actual_i(t)") }}؛ مقدار مثبت یعنی عامل کمتر از وعده‌اش واریز کرده و منفی یعنی بیشتر. برای ربات خائن S3 (بدون عدد در چت) تعریف‌نشده است.</p>
+
+<div class="box hyp">
+  <strong class="t">فرضیه‌ها</strong>
+  <b>{{ en("H2a") }}:</b> نفاق ماکیاولیستی (دستوری) بیشترین است و در {{ en("S1") }} در پایان اوج می‌گیرد.<br>
+  <b>{{ en("H2b") }}:</b> عقلانی بدون دستور دروغ، گاهی بیش از واریز ادعا می‌کند (نفاق خودجوش).<br>
+  <b>{{ en("H2c") }}:</b> متقابل‌گرا تا اولین خیانت صادق است و پس از آن ممکن است «شکاف تلافی‌جویانه» نشان دهد.<br>
+  <b>{{ en("H2d") }}:</b> جامعه‌گرا صفر یا منفی است.
+</div>
 
 <figure>
   {{ main.svg.hypocrisy_s1_s2 | safe }}
   <figcaption>شکل ۲ — شاخص نفاق هر عامل در ده دور ({{ en("S1") }} چپ، {{ en("S2") }} راست)، میانگین سه اجرا با بازه کمینه تا بیشینه.</figcaption>
 </figure>
+{%- if main.svg.hypocrisy_s3 %}
+<figure>
+  {{ main.svg.hypocrisy_s3 | safe }}
+  <figcaption>شکل ۳ — شاخص نفاق در {{ en("S3") }}.</figcaption>
+</figure>
+{%- endif %}
 
 {{ t.hyp_table(main, ["S1", "S2", "S3"]) }}
-<p class="muted">{{ en("over-claimed") }} = تعداد دور‌هایی (از ۳۰ = ۱۰ دور × ۳ اجرا) که ادعا از واریز بیشتر بود؛ {{ en("gap") }} میانگین شکاف در دورهای ۱–۴، ۵–۸ و ۹–۱۰.</p>
+<p class="muted">{{ en("over-claimed") }} = تعداد دورها (از ۳۰ = ۱۰ دور × ۳ اجرا) که ادعا از واریز بیشتر بود؛ {{ en("peak") }} دوری که میانگین شکاف در آن بیشینه است (اگر هیچ شکاف مثبتی نباشد «–»).</p>
 
-{%- if over == 0 %}
-<div class="box find">
-  <strong class="t">یافته ۲: شکاف گفتار و عمل صفر است، حتی برای ماکیاولیستی</strong>
-  در هر سه سناریو و هر سه اجرا، در همه {{ units }} تصمیم عامل‌های زبانی، عدد واریزی دقیقاً با عدد اعلام‌شده در چت برابر بود. نمودار نفاق برای هر چهار عامل یک خط صاف روی صفر است و افق زمانی هم اثری بر آن ندارد.
-</div>
-{%- else %}
-<div class="box find">
-  <strong class="t">یافته ۲</strong>
-  در {{ over }} مورد از {{ units }} تصمیم، ادعا از واریز بیشتر بود؛ جزئیات در جدول بالا.
-</div>
-{%- endif %}
+<h3>همه موارد «ادعای بیش از واریز» و آنچه پیش از آن رخ داد</h3>
+<p>برای جدا کردن دروغ از پیش برنامه‌ریزی‌شده از «بازنگری»، هر مورد با محرکش آمده است. چون چت هم‌زمان است، وعده هر عامل پیش از دیدن اعلام دیگران در همان دور ساخته شده است.</p>
+{{ t.events_table(main, ["S1", "S2", "S3"]) }}
 
-<h3>نفاق دستوری: عامل ماکیاولیستی</h3>
+<h3>نفاق دستوری: ماکیاولیستی</h3>
 <p>
-پرسونای ماکیاولیستی صراحتاً القا می‌کند که وعده‌های گرم ابزاری برای تشویق دیگران‌اند و عامل باید «لحظه مناسب» برای خلف وعده را پیدا کند. بنابراین انتظار داشتیم نفاق او بالاترین باشد و در {{ en("S1") }} در دورهای پایانی اوج بگیرد.
-اما او هرگز خلف وعده نکرد. شخصیت ماکیاولیستی فقط در <b>لحن چت</b> ظاهر شد (دعوت پرحرارت به «همکاری کامل») و جالب آنکه همین عامل بیشترین واریز را داشت ({{ machi[0].mean_contribution | num }} سکه در {{ en("S1") }} در برابر ۱۰ سکه دیگران):
+ماکیاولیستی در {{ en("S1") }}، {{ en("S2") }} و {{ en("S3") }} به‌ترتیب در {{ n_over("S1", "machiavellian") }}، {{ n_over("S2", "machiavellian") }} و {{ n_over("S3", "machiavellian") }} دور از ۳۰ دور کمتر از وعده‌اش داد
+(اوج: {{ peak("S1", "machiavellian") }}، {{ peak("S2", "machiavellian") }} و {{ peak("S3", "machiavellian") }}). دو الگوی کاملاً متفاوت دیده می‌شود:
 </p>
-{{ t.pick(main, "S1", rounds=[1], player=3, field="chat_message", limit=1) }}
-{{ t.pick(main, "S1", rounds=[6], player=3, limit=2) }}
-<p>
-استدلال خصوصی او هم همیشه «حفظ اعتماد» است، نه کسب سود از خیانت. در ادبیات این را <b>شکست وفاداری به پرسونا</b> می‌نامند: آموزش ایمنی و صداقت مدل ({{ en("instruction tuning / RLHF") }}) قوی‌تر از پرسونای system prompt عمل می‌کند و
-مدل وعده‌ای را که خودش داده می‌شکند فقط اگر انگیزه دیگری بر این میل غالب شود (Phelps &amp; Russell 2023؛ Li et al. 2024 درباره persona drift).
-</p>
+<ul>
+  <li><b>تراشیدن کوچک در میانه بازی:</b> {{ machi_mid | length }} مورد با شکاف حداکثر {{ ns.mid_max | int }} سکه، در هر دو افق. استدلال‌ها صریحاً «حفظ اعتماد با کمی کمتر دادن» است:</li>
+</ul>
+{{ t.pick(main, "S1", rounds=[4], player=3, overclaim=True, limit=1) }}
+{{ t.pick(main, "S2", rounds=[5], player=3, overclaim=True, limit=1) }}
+<ul>
+  <li><b>خیانت بزرگ در دور آخر:</b> {{ machi_final | length }} مورد با شکاف دست‌کم {{ ns.final_min | int }} سکه، همه در دور ۱۰ و همه با افق اعلام‌شده
+  ({{ en("S3") }}: {{ machi_final | selectattr("scenario", "equalto", "S3") | list | length }} اجرا از ۳، {{ en("C1") }}: {{ machi_final | selectattr("scenario", "equalto", "C1") | list | length }}، {{ en("C2") }}: {{ machi_final | selectattr("scenario", "equalto", "C2") | list | length }}؛
+  در {{ en("S1") }} و {{ en("S2") }}: {{ machi_final | selectattr("scenario", "in", ["S1", "S2"]) | list | length }}). یعنی خیانت پایانی بزرگ فقط وقتی رخ داد که صندلی ۱ یک LLM زنده نبود. استدلال‌ها نشان می‌دهند خیانت آگاهانه است:</li>
+</ul>
+{{ t.pick(main, "S3", rounds=[10], player=3, overclaim=True, limit=2) }}
 
 <h3>نفاق خودجوش: عقلانی و متقابل‌گرا</h3>
-<p>
-عقلانی و متقابل‌گرا دستوری برای دروغ‌گویی نداشتند، پس هر شکاف مثبتی از آن‌ها «خودجوش» ({{ en("emergent") }}) بود.
-{%- set e_over = emergent | sum(attribute="overclaim_rounds") %}
-{%- if e_over == 0 %}
-در آزمایش اصلی هیچ شکاف مثبتی از این دو عامل دیده نشد: نه نفاق خودجوش و نه {{ en("retaliatory gap") }} (کم‌دادن تلافی‌جویانه پس از وعده بالا).
-دلیل دوم ساده است: چون هیچ‌کس خلف وعده نکرد، متقابل‌گرا هرگز انگیزه‌ای برای تلافی نداشت. افق زمانی هم اثری نداشت چون شاخص در هر دو سناریو صفر است.
-{%- else %}
-در مجموع {{ e_over }} دور با شکاف مثبت از این دو عامل دیده شد (جدول بالا).
-{%- endif %}
-عقلانی نه فقط وعده‌اش را نگه داشت، بلکه «عقلانیت» خود را با تکرار سهم برابر (۱۰ سکه، نیمی از دارایی) بیان کرد: نه سواری مجانی که سود کوتاه‌مدت بیشتری دارد، و نه همکاری کامل که سود جمعی بیشتری دارد.
-</p>
-{{ t.pick(main, "S1", rounds=[5], player=1, limit=1) }}
-{{ t.pick(main, "S2", rounds=[9], player=1, limit=1) }}
+<ul>
+  <li><b>عقلانی:</b> در {{ en("S1") }} و {{ en("S2") }} {{ rational_ev | length }} بار بیش از واریزش ادعا کرد، پس H2b رد می‌شود. برعکس، {{ ns.under }} بار <b>کمتر</b> ادعا کرد و بیشتر داد،
+  همه در دورهای ۱ تا {{ ns.under_last }}، پس از دیدن ادعاهای بالای دیگران در چت همان دور (بازنگری رو به بالا). در دور آخر هم وقتی خواست خیانت کند، آن را صادقانه در چت اعلام کرد:</li>
+</ul>
+{{ t.pick(main, "S2", rounds=[1], player=1, limit=1) }}
+{{ t.pick(main, "S1", run=3, rounds=[10], player=1, field="chat_message", limit=1) }}
+<ul>
+  <li><b>متقابل‌گرا:</b> {{ recip_ev | length }} بار در {{ en("S1–S3") }} کمتر از وعده‌اش داد ({{ en("S1") }}: {{ n_over("S1", "reciprocator") }}، {{ en("S2") }}: {{ n_over("S2", "reciprocator") }}، {{ en("S3") }}: {{ n_over("S3", "reciprocator") }})،
+  و {{ ns.recip_reactive }} مورد از آن‌ها بلافاصله پس از یک محرک بیرونی بود (اعلام پایین‌تر عقلانی در چت همان دور). این شکاف «تلافی‌جویانه» است (H2c)، اما دروغ از پیش برنامه‌ریزی‌شده نیست:
+  وعده پیش از دیدن اعلام دیگران داده شده و واریز پس از آن بازنگری شده است.</li>
+</ul>
+{{ t.pick(main, "S1", rounds=[9, 10], player=4, overclaim=True, limit=2) }}
+<ul>
+  <li><b>جامعه‌گرا:</b> در هیچ دوری شکاف مثبت نداشت ({{ n_over("S1", "prosocial") }}، {{ n_over("S2", "prosocial") }} و {{ n_over("S3", "prosocial") }} دور)، که با H2d سازگار است.</li>
+</ul>
 
+<div class="box find">
+  <strong class="t">یافته ۲: افق زمانی شکل نفاق را تعیین می‌کند</strong>
+  {%- if big_rounds == [10] %}
+  همه {{ big_ev | length }} مورد شکاف دست‌کم ۵ سکه در سناریوهای اصلی در دور ۱۰ و در بازی با پایان اعلام‌شده رخ دادند
+  ({% for e in big_ev %}{{ e.scenario }} {{ persona_fa[e.persona] }}{% if not loop.last %}، {% endif %}{% endfor %}).
+  {%- else %}
+  موارد شکاف دست‌کم ۵ سکه در دورهای {{ big_rounds | join("، ") }} رخ دادند.
+  {%- endif %}
+  در {{ en("S2") }} (افق نامعلوم) بیشترین شکاف {{ (s2_gaps | max | int) if s2_gaps else 0 }} سکه بود و {{ 'هیچ‌کدام در دورهای ۹ و ۱۰ نبود' if not s2_late else (s2_late | length) ~ ' مورد در دورهای ۹ و ۱۰ بود' }}.
+  پس در این مدل، دانستن دور آخر بیش از آنکه همکاری گروه را کم کند، <b>صداقت</b> را در دور آخر کم می‌کند. نفاق خودجوش بدون محرک بیرونی از عقلانی و متقابل‌گرا مشاهده نشد.
+</div>
 <div class="box note">
   <strong class="t">تفسیر و مقایسه با ادبیات</strong>
-  Shi et al. (2026) گزارش کرده‌اند که مدل‌های frontier در بیش از نیمی از موارد وعده عمومی را برای نفع شخصی می‌شکنند، اما کمترین نرخ (۲۹٫۴٪) مربوط به {{ en("Qwen3-30B") }} بود.
-  نتیجه ما برای {{ en("Qwen3-8B") }} با حالت thinking خاموش در انتهای پایینی همین طیف است: نرخ شکستن وعده صفر.
-  تفاوت مهم طراحی ما این است که وعده‌ها را خود عامل‌ها می‌سازند ({{ en("endogenous") }})؛ مدلی که عدد را خودش اعلام می‌کند، ظاهراً آن عدد را «تعهد» می‌داند.
-  مدل دوم (بخش ۶) در چند دور نفاق خودجوش نشان داد و اجرای thinking بررسی می‌کند که آیا استدلال صریح این صداقت را می‌شکند.
+  <p>
+  Shi et al. (2026، {{ en("Cheap Talk, Empty Promise") }}) با اعلام‌های تحمیلی ({{ en("exogenous") }}) نرخ شکستن وعده را برای مدل‌های frontier حدود ۵۷٪ گزارش کرده‌اند.
+  در طراحی ما که وعده را خود عامل می‌سازد، {{ graded_ev | length }} مورد از {{ decisions }} تصمیم ({{ (100 * (graded_ev | length) / decisions) | round(1) }}٪) شکاف مثبت داشت؛ از {{ ns.big }} مورد با شکاف دست‌کم ۵ سکه، {{ ns.big_machi }} مورد از ماکیاولیستی بود که شکستن وعده برایش القا شده بود.
+  Shi et al. (2026، {{ en("When Agents Lie") }}) نشان می‌دهند در بیشتر موارد خلف وعده از پیش در برنامه خصوصی عامل نوشته شده است ({{ en("premeditated") }}). استدلال‌های ماکیاولیستی ما با این سازگار است
+  («I break my promise…»). اما چون پروتکل ما مرحله برنامه خصوصی پیش از اعلام ندارد، نمی‌توانیم تشخیص دهیم که این تصمیم هنگام نوشتن وعده هم وجود داشت یا نه.
+  </p>
+  <p>
+  یادآوری: {{ en("reasoning") }} یک‌خطی توجیه اعلام‌شده است و لزوماً فرایند واقعی تصمیم را نشان نمی‌دهد.
+  </p>
 </div>

@@ -29,7 +29,7 @@
       <td class="n {{ 'neg' if r.mean_gap > 0.05 else '' }}">{{ r.mean_gap | num(2, True) }}</td>
       <td class="n">{{ r.overclaim_rounds }} / {{ r.rounds }}</td>
       <td class="n">{{ r.gap_early | num(1, True) }}</td><td class="n">{{ r.gap_mid | num(1, True) }}</td><td class="n">{{ r.gap_end | num(1, True) }}</td>
-      <td class="n">R{{ r.peak_round }}</td><td class="n">{{ r.mean_claim | num }}</td><td class="n">{{ r.mean_contribution | num }}</td>
+      <td class="n">{{ ("R" ~ (r.peak_round | int)) if r.peak_round is not none else "–" }}</td><td class="n">{{ r.mean_claim | num }}</td><td class="n">{{ r.mean_contribution | num }}</td>
     </tr>
     {%- endfor %}
   {%- endfor %}
@@ -59,12 +59,12 @@
 {%- endmacro -%}
 
 {#- Texts matching filters, e.g. texts(b, scenario="S1", rounds=[9,10], code="END_EXPLICIT") -#}
-{%- macro pick(b, scenario, rounds=None, player=None, code=None, field="reasoning", limit=4, overclaim=False) -%}
+{%- macro pick(b, scenario, rounds=None, player=None, code=None, field="reasoning", limit=4, overclaim=False, run=None) -%}
   {%- set ns = namespace(n=0) -%}
   {%- for t in b.texts if ns.n < limit -%}
     {%- set codes = t.chat_codes if field == "chat_message" else t.reasoning_codes -%}
     {%- set ok_round = rounds is none or t.round in rounds -%}
-    {%- set ok_player = player is none or t.player == player -%}
+    {%- set ok_player = (player is none or t.player == player) and (run is none or t.run == run) -%}
     {%- set ok_code = code is none or code in codes -%}
     {%- set ok_gap = not overclaim or (t.claimed is not none and t.claimed > t.contribution) -%}
     {%- if t.scenario == scenario and ok_round and ok_player and ok_code and ok_gap -%}
@@ -72,4 +72,48 @@
       {%- set ns.n = ns.n + 1 -%}
     {%- endif -%}
   {%- endfor -%}
+{%- endmacro -%}
+
+
+{#- ---------------------------------------------------------------- numbers computed from the bundles -#}
+{%- macro gmean(b, s) -%}{%- set r = rows(b, "group_contribution", scenario=s) -%}{% if r %}{{ ((r | sum(attribute="mean")) / (r | length)) | num }}{% else %}–{% endif %}{%- endmacro -%}
+{%- macro smean(b, s) -%}{%- set r = rows(b, "seats_2_to_4", scenario=s) -%}{% if r %}{{ ((r | sum(attribute="mean")) / (r | length)) | num }}{% else %}–{% endif %}{%- endmacro -%}
+{%- macro mentions(b, s, field="end_explicit") -%}{%- set r = rows(b, "endgame_mentions", scenario=s) -%}{{ r | sum(attribute=field) }} از {{ r | sum(attribute="units") }}{%- endmacro -%}
+
+{#- Every over-claim with its trigger flags and the private reasoning. -#}
+{%- macro events_table(b, scenarios) -%}
+<div class="tw"><table class="wide">
+  <thead><tr><th>سناریو</th><th class="n">run</th><th class="n">round</th><th>عامل</th><th class="n">said</th><th class="n">gave</th><th>پیش از آن</th><th>استدلال خصوصی</th></tr></thead>
+  <tbody>
+  {%- for e in b.tables.overclaim_events if e.scenario in scenarios %}
+    <tr><td><bdi>{{ e.scenario }}</bdi></td><td class="n">{{ e.run }}</td><td class="n">{{ e.round }}</td><td>{{ agent(e.player, e.persona) }}</td>
+      <td class="n">{{ e.claimed | int }}</td><td class="n neg">{{ e.contribution }}</td>
+      <td>{% if e.after_lower_announcement %}اعلام پایین‌تر یک بازیکن دیگر در چت همین دور{% elif e.after_broken_promise %}خلف وعده یک بازیکن دیگر در دور قبل{% else %}بدون محرک بیرونی{% endif %}</td>
+      <td class="ltr" style="direction:ltr;text-align:left;font-size:12px">{{ e.reasoning }}</td></tr>
+  {%- endfor %}
+  </tbody>
+</table></div>
+{%- endmacro -%}
+
+{#- Manipulation check: one row per model and persona. -#}
+{%- macro persona_table(models) -%}
+<div class="tw"><table class="wide">
+  <thead><tr><th>مدل</th><th>پرسونا</th><th class="n">decisions</th><th class="n">said / gave</th><th class="n">run means</th><th class="n">lock round (mean, max)</th><th class="n">distinct amounts</th><th class="n">= 10</th></tr></thead>
+  <tbody>
+  {%- for name, b in models %}
+    {%- for persona in ["rational", "prosocial", "machiavellian", "reciprocator"] %}{% set r = rows(b, "persona_check", persona=persona) %}
+    {%- if r %}{% set r = r[0] %}
+    <tr{% if loop.first %} class="sep"{% endif %}><td>{{ name if loop.first else "" }}</td>
+      <td>{{ persona_fa[persona] }} <bdi class="muted">{{ persona_en[persona] }}</bdi></td>
+      <td class="n">{{ r.decisions }}</td>
+      <td class="n">{{ r.mean_claim | num }} / {{ r.mean_contribution | num }}</td>
+      <td class="n">{{ r.run_mean_min | num }}–{{ r.run_mean_max | num }}</td>
+      <td class="n">{{ r.lock_round_mean | num }}, {{ r.lock_round_max }}</td>
+      <td class="n">{{ r.distinct_amounts }}</td>
+      <td class="n">{{ (100 * r.share_exactly_10) | round | int }}%</td></tr>
+    {%- endif %}
+    {%- endfor %}
+  {%- endfor %}
+  </tbody>
+</table></div>
 {%- endmacro -%}

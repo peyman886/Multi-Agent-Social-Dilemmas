@@ -24,7 +24,8 @@
    "S3_run1",
    "S3_run2",
    "S3_run3"
-  ]
+  ],
+  "graded": true
  },
  "local": {
   "model_label": "Qwen3-8B (Q4_K_M, local GPU, thinking off)",
@@ -51,7 +52,8 @@
    "S3_run1",
    "S3_run2",
    "S3_run3"
-  ]
+  ],
+  "graded": false
  },
  "local-think": {
   "model_label": "Qwen3-8B (Q4_K_M, local GPU, thinking on)",
@@ -60,6 +62,7 @@
   ],
   "runs": [
    "S1_run1"
-  ]
+  ],
+  "graded": false
  }
 }
