@@ -5,11 +5,13 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 
 import { CodeBlock, SourceBlock } from "./CodeBlock";
+import { Diagram } from "./diagrams";
 
 /**
  * Renders a Persian documentation page. A code-fence extension keeps the docs tied to the code:
  *   ```source src/masd/game/rules.py#PublicGoodsRules```  -> that class, read from the repository
  *   ```source src/masd/game/rules.py:20-40```             -> those lines
+ *   ```diagram layers```                                   -> an interactive architecture diagram
  */
 export function Markdown({ content }: { content: string }) {
   return (
@@ -24,6 +26,7 @@ export function Markdown({ content }: { content: string }) {
             const lang = /language-([\w-]+)/.exec(className ?? "")?.[1];
             const meta = (node?.data as { meta?: string } | undefined)?.meta;
             if (lang === "source") return <SourceBlock spec={(meta ?? text).trim()} />;
+            if (lang === "diagram") return <Diagram name={(meta ?? text).trim()} />;
             if (!lang && !text.includes("\n")) return <code>{children}</code>;
             return <CodeBlock code={text.replace(/\n$/, "")} lang={lang ?? "text"} />;
           },
