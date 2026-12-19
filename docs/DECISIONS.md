@@ -347,3 +347,22 @@ order games run in. The one dependency is C2, which replays the logged S1 Ration
 second pass after S1. The first, sequential attempt of the D30 runs was stopped after S1 run 1 of
 `api-gpt` and `api-deepseek` had finished; those two complete logs were kept (they are what a parallel run
 would write too) and every unfinished game was played again from round 1 with a fresh failure log.
+
+**D33 — Outcome of the D30 runs; a control game that stopped twice.** All four profiles have 660
+successful calls in S1–S3, the D30 prompt fingerprint `bcdb1be6b0ba6e32`, the run seeds of D4 and
+temperature 0.8 / top_p 0.95 / max_tokens 200; every call returned the requested model ID
+(`gpt-5.4-mini`, `deepseek-v4.1-flash`, `gemini-3.5-flash`, `qwen4-max`). Reasoning tokens are 0 in every
+call of GPT-5.4 mini and DeepSeek; Gemini and Qwen do not report them, and their replies average 49 and 52
+output tokens (only the JSON answer). Failed attempts in the logged games: GPT 0,
+DeepSeek 10, Gemini 4, Qwen 87 (all on the 25-word chat limit except 14 of Qwen's, counted with
+its two stopped games, on the 300-character reasoning limit). Credit went from $14.14 to $8.42 (about $5.7 for probes and runs).
+Qwen4 Max's control C1 run 3 stopped twice: the Reciprocator's chat failed all 4 attempts on the word
+limit (round 4, and round 5 on the replay). Under D3 nothing is invented, and a game is replayed once
+only: replaying until it succeeds would keep only the runs in which the model happened to stay short.
+So C1 for Qwen averages 2 runs; both failure logs are kept (`C1_run3_aborted{1,2}_failed_attempts.jsonl`).
+Reading H3a: the public-accusation count uses the same text rule as the main model (mentions P1 + ACCUSE
+code). The first flagged Reciprocator message of every S3 run was read by hand: all are real accusations
+of P1 except Gemini run 1, round 3, which accuses P3 and names P1 only in a condition; Gemini's first real
+accusation of P1 in that run is in round 5, so by hand H3a is partial (2 of 3) for Gemini. H3d is read
+with the all-three-runs rule on the new per-run table `seats_2_to_4_runs` (mean of players 2–4 per scenario
+and run), not with a threshold on the mean. Results are in report §9; the main model does not change.

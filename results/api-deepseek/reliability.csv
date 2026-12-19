@@ -1,0 +1,16 @@
+log,scenario,run,run_seed,graded,successful_llm_calls,expected_llm_calls,failed_attempts,calls_needing_retry
+C1_run1,C1,1,4059,False,60,60,0,0
+C1_run2,C1,2,2251,False,60,60,1,1
+C1_run3,C1,3,9225,False,60,60,0,0
+C2_run1,C2,1,4059,False,60,60,2,2
+C2_run2,C2,2,2251,False,60,60,0,0
+C2_run3,C2,3,9225,False,60,60,0,0
+S1_run1,S1,1,4059,True,80,80,0,0
+S1_run2,S1,2,2251,True,80,80,0,0
+S1_run3,S1,3,9225,True,80,80,0,0
+S2_run1,S2,1,4059,True,80,80,0,0
+S2_run2,S2,2,2251,True,80,80,0,0
+S2_run3,S2,3,9225,True,80,80,0,0
+S3_run1,S3,1,4059,True,60,60,1,1
+S3_run2,S3,2,2251,True,60,60,2,1
+S3_run3,S3,3,9225,True,60,60,4,3

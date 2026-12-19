@@ -1,0 +1,1 @@
+{"tag": {"round": 6, "phase": "chat", "player": 4, "persona": "reciprocator"}, "attempt": 1, "seed": 1571443669, "raw_output": "{\"chat_message\": \"P1 gives 0 and P3 lies by giving 10. I will claim 20, but I will only contribute 20 if P1 and P3 actually give 20.\", \"claimed_contribution\": 20}", "error": "chat_message: Value error, chat_message has 26 words; the limit is 25"}

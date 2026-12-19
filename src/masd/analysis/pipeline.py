@@ -48,6 +48,7 @@ def run_analysis(profile: str) -> Path:
         "endgame_mentions": metrics.endgame_mentions(coded),
         "code_frequencies": metrics.code_frequencies(coded),
         "seats_2_to_4": metrics.seats_2_to_4(df),
+        "seats_2_to_4_runs": metrics.seats_2_to_4_runs(df),
         "earnings": metrics.earnings(df),
         "reliability": metrics.reliability(df, metas),
     }
@@ -110,6 +111,7 @@ def run_analysis(profile: str) -> Path:
     texts = coded[text_columns]
     first = next(iter(metas.values()))
     graded_metas = [m for m in metas.values() if m["graded"]] or list(metas.values())
+    usages = [m["token_usage"] for m in metas.values() if m.get("token_usage")]  # logged since the D30 runs
     bundle = {
         "profile": profile,
         "model_label": first["model_label"],
@@ -120,6 +122,9 @@ def run_analysis(profile: str) -> Path:
         "run_seeds": sorted({m["run_seed"] for m in metas.values()}),
         # model IDs reported by the backend (logged since the third-model run; empty for older logs)
         "response_models": sorted({rm for m in metas.values() for rm in m.get("response_models", [])}),
+        # tokens summed over every log of the profile (empty before D30); reasoning_tokens only if reported
+        "token_usage": {k: sum(u.get(k, 0) for u in usages) for k in sorted({k for u in usages for k in u})},
+        "llm_calls": sum(m["call_count"]["successful_llm_calls"] for m in metas.values()),
         # when the graded scenarios were played (first start, last finish), for the notebook header
         "run_window": [min(m["started_at"] for m in graded_metas), max(m["finished_at"] for m in graded_metas)],
         "scenarios": scenarios,

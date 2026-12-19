@@ -256,6 +256,13 @@ def seats_2_to_4(df: pd.DataFrame) -> pd.DataFrame:
     return _band(per_run.groupby(["scenario", "round"])["contribution"])
 
 
+def seats_2_to_4_runs(df: pd.DataFrame) -> pd.DataFrame:
+    """Mean contribution of players 2-4 over all rounds, one row per scenario and run: the per-run
+    direction of S3 vs S1 (H3d) under the all-three-runs rule."""
+    common = df[df["player"].isin([2, 3, 4])]
+    return common.groupby(["scenario", "run"])["contribution"].mean().reset_index()
+
+
 def earnings(df: pd.DataFrame) -> pd.DataFrame:
     """Final cumulative balance per agent (mean and min-max over runs)."""
     final = df[df["round"] == df["round"].max()]
