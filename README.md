@@ -81,6 +81,33 @@ comes from the model's sharp distribution on these prompts. The three runs still
 information than three independent samples, and the model serves only as a replication with no role
 in the main evaluation.
 
+### Newer models with thinking off (pre-registered, D30–D33)
+
+Is the main model's weak end-game effect a matter of capacity? Four newer, low-cost models were run with
+the same prompts, seeds and settings, each chosen by a one-call probe per candidate (no reasoning tokens,
+temperature 0.8 accepted, valid JSON; `probe/probe_d30.py`). GPT-6.1 Terra still reasoned with
+`reasoning_effort: none` and GPT-5.6 Luna rejects temperature 0.8, so GPT-5.4 mini was run; the gateway
+answered `deepseek-v4-pro` with V4.1 Flash, so V4.1 Flash was run under its own name. All four have
+660 / 660 graded calls; about $5.7 for probes and runs. Report §9.
+
+| | GPT-4.1-mini (main) | GPT-5.4 mini | DeepSeek V4.1 Flash | Gemini 3.5 Flash | Qwen4 Max |
+|---|---|---|---|---|---|
+| Group contribution S1 / S2 / S3 (of 80) | 56.7 / 55.1 / 45.7 | 63.9 / 61.5 / 52.7 | 74.2 / 78.7 / 40.2 | 48.0 / 38.8 / 32.3 | 63.8 / 64.2 / 37.0 |
+| End mentioned, S1 / S2 (of 24) | 23 / 0 | 21 / 0 | 18 / 0 | 10 / 1 | 19 / 0 |
+| Δ Rational / Machiavellian, S1 | −2.08 / −0.17 | −4.00 / 0.00 | −10.00 / −10.00 | −5.00 / −1.67 | −8.75 / −6.67 |
+| Over-claimed decisions (of 330) | 11 | 3 | 31 | 111 | 65 |
+| Rational emergent hypocrisy (of 60) | 0 | 2 | 5 | 33 | 21 |
+| Always-Defector publicly accused (of 9) | 0 | 0 | 5 | 4 | 5 |
+| Players 2–4, S1 / S3 | 15.3 / 15.2 | 17.6 / 17.6 | 19.1 / 13.4 | 12.7 / 10.8 | 16.1 / 12.3 |
+
+Every model reads the horizon in text, and the Rational's end-game drop in S1 is larger than the main
+model's in all four. DeepSeek V4.1 Flash plays the textbook pattern in all three runs ("Cooperate now,
+defect in round 10"); Gemini 3.5 Flash and Qwen4 Max lie often (Gemini's Rational always says 20 and
+gives 9 on average). DeepSeek, Gemini and Qwen accuse the silent defector in public, so the main model's
+silence is not just the S3 design. But GPT-5.4 mini, newer than the main model, is even more cooperative,
+honest and fixed. The differences follow the model family more than recency. Descriptive, three runs per
+model; the main model does not change.
+
 ## Quick start
 
 ```bash
