@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import platform
 from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -61,8 +62,12 @@ class ExperimentRunner:
         runs: Iterable[int],
         skip_existing: bool = True,
         progress: Callable[[str], None] = print,
+        workers: int = 1,
     ) -> list[RunSummary]:
+        """Play every missing game. Games are independent (own client, seeds and log), so with
+        ``workers > 1`` they run in parallel threads; the logs are the same as in a sequential run."""
         summaries = []
+        todo: list[tuple[str, int]] = []
         for sid in scenario_ids:
             for run in runs:
                 path = self.log_path(sid, run)
@@ -80,7 +85,12 @@ class ExperimentRunner:
                     )
                     progress(f"{sid} run {run}: already logged, skipped")
                     continue
-                summaries.append(self.run(sid, run, progress))
+                todo.append((sid, run))
+        if workers <= 1:
+            summaries += [self.run(sid, run, progress) for sid, run in todo]
+        else:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                summaries += pool.map(lambda game: self.run(game[0], game[1], progress), todo)
         return summaries
 
     def run(self, scenario_id: str, run: int, progress: Callable[[str], None] = print) -> RunSummary:

@@ -33,7 +33,7 @@ uv run masd report                               # report/report.html + report.p
 uv run masd export-web                           # data for the dashboard
 ```
 
-یک بازی تکی: `uv run masd run -s S3 -r 2 -p api`. بدون `--profile` همیشه `graded_profile` در `configs/experiment.yaml` به کار می‌رود. اجراهایی که لاگ دارند در `run-all` رد می‌شوند (`--force` برای اجرای دوباره).
+یک بازی تکی: `uv run masd run -s S3 -r 2 -p api`. بدون `--profile` همیشه `graded_profile` در `configs/experiment.yaml` به کار می‌رود. اجراهایی که لاگ دارند در `run-all` رد می‌شوند (`--force` برای اجرای دوباره). با `--workers N` بازی‌های یک پروفایل هم‌زمان اجرا می‌شوند (پیش‌فرض ۱)؛ بازی‌ها مستقل‌اند و seed هر فراخوانی به ترتیب اجرا بستگی ندارد (D32). کنترل C2 حرکت‌های ثبت‌شده S1 را بازپخش می‌کند، پس باید بعد از S1 اجرا شود.
 
 ## فایل docker-compose
 

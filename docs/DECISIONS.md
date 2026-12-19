@@ -337,3 +337,13 @@ chat prompt of Player 1 in `logs/api/S1_run1.json`; results in `probe/probe_d30_
   fourth run goes ahead.
 Profiles `api-gpt`, `api-deepseek`, `api-gemini`, `api-qwen` (configs/experiment.yaml). The returned model
 ID and token usage are logged per call; any mismatch or reasoning tokens will be reported.
+
+**D32 — Games of one profile run in parallel (`run-all --workers N`).** Sequentially, a profile makes its
+1,020 calls one after another; with Qwen4 Max (mean 11 s per call in its logs) that is about 3 hours.
+Games share nothing: each has its own client, recorder, log file and failure log, and every call's seed
+is derived from (scenario, run seed, round, phase, player, attempt), never from call order. So games now
+run in threads when `--workers` > 1 (default 1, the old behaviour); nothing a game sends depends on the
+order games run in. The one dependency is C2, which replays the logged S1 Rational moves, so C2 runs in a
+second pass after S1. The first, sequential attempt of the D30 runs was stopped after S1 run 1 of
+`api-gpt` and `api-deepseek` had finished; those two complete logs were kept (they are what a parallel run
+would write too) and every unfinished game was played again from round 1 with a fresh failure log.

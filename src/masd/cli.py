@@ -39,11 +39,12 @@ def run_all(
     profile: str | None = typer.Option(None, "--profile", "-p", help=PROFILE_HELP),
     controls: bool = typer.Option(False, "--controls", help="also run the optional controls C1 and C2"),
     force: bool = typer.Option(False, "--force", help="re-run games that already have a log"),
+    workers: int = typer.Option(1, "--workers", min=1, help="games played in parallel (each is independent)"),
 ) -> None:
     """Run every graded scenario (and optionally the controls) for all configured runs."""
     runner = ExperimentRunner(_resolve(profile))
     scenarios = GRADED + (CONTROLS if controls else [])
-    summaries = runner.run_many(scenarios, range(1, runner.config.runs + 1), not force, console.print)
+    summaries = runner.run_many(scenarios, range(1, runner.config.runs + 1), not force, console.print, workers)
     graded_calls = sum(s.successful_calls for s in summaries if s.scenario in GRADED)
     console.print(f"[bold]graded successful LLM calls: {graded_calls}[/] (assignment: 660)")
 
