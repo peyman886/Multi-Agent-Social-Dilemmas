@@ -1,8 +1,8 @@
 # Multi-Agent Social Dilemmas — local stack.
 #
 #   docker compose up -d ollama                                   # local LLM server on the GPU
-#   docker compose exec ollama ollama pull qwen2.5:7b-instruct-q4_K_M
-#   docker compose up -d web                                      # dashboard + docs on http://localhost:3000
+#   docker compose exec ollama ollama pull qwen3:8b
+#   docker compose up -d web                                      # dashboard + docs on http://localhost:${MASD_WEB_PORT:-3000}
 #   docker compose run --rm masd run-all --profile local          # run the experiment inside Docker
 #
 # GPU access needs Docker Desktop with the WSL2 backend and an NVIDIA driver on Windows
@@ -58,7 +58,7 @@ services:
       dockerfile: docker/web.Dockerfile
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "${MASD_WEB_PORT:-3000}:3000"
 
 volumes:
   ollama-models:

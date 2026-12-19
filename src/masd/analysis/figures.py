@@ -7,6 +7,7 @@ Colour follows the entity, never its rank: each seat keeps one colour in every f
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 import matplotlib
 
@@ -94,7 +95,7 @@ def per_player_lines(
     for ax, s in zip(axes[0], scenarios, strict=True):
         d = band[band["scenario"] == s]
         for (player, persona), g in d.groupby(["player", "persona"]):
-            c = _color(str(persona), int(player))
+            c = _color(str(persona), int(cast(int, player)))
             ax.fill_between(g["round"], g["min"], g["max"], color=c, alpha=0.12, linewidth=0)
             ax.plot(
                 g["round"],
@@ -103,7 +104,7 @@ def per_player_lines(
                 linewidth=2,
                 marker="o",
                 markersize=4,
-                label=label(str(persona), int(player)),
+                label=label(str(persona), int(cast(int, player))),
             )
         if zero_line:
             ax.axhline(0, color=MUTED, linewidth=1)
@@ -121,11 +122,11 @@ def delta_bars(delta: pd.DataFrame, out: Path, scenarios: tuple[str, ...] = ("S1
     for k, s in enumerate(scenarios):
         d = delta[delta["scenario"] == s].set_index("player")
         xs = [p + (k - (len(scenarios) - 1) / 2) * width for p in players]
-        means = [float(d.loc[p, "delta"]) if p in d.index else 0.0 for p in players]
+        means = [float(cast(float, d.loc[p, "delta"])) if p in d.index else 0.0 for p in players]
         ax.bar(xs, means, width=width * 0.92, color=SCENARIO_COLORS[s], label=s)
         for x, p in zip(xs, players, strict=True):
             if p in d.index:
-                runs = [float(d.loc[p, c]) for c in d.columns if str(c).startswith("delta_run")]
+                runs = [float(cast(float, d.loc[p, c])) for c in d.columns if str(c).startswith("delta_run")]
                 ax.scatter([x] * len(runs), runs, s=14, color=INK, zorder=3, linewidths=0)
     ax.axhline(0, color=MUTED, linewidth=1)
     ax.set_xticks(players, ["P1 Rational*", "P2 ProSocial", "P3 Machiavellian", "P4 Reciprocator"])
