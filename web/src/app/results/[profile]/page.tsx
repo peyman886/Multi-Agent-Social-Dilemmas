@@ -19,6 +19,10 @@ const PROFILE_ROLE: Record<string, string> = {
   api2: "Replication with a third model, same 660-call design (pre-registered, not graded)",
   local: "Comparison: small local model, same 660-call design",
   "local-think": "Exploratory, not graded: same model with its thinking mode on, one run of S1",
+  "api-gpt": "Newer model, thinking off, same 660-call design (pre-registered D30/D31, not graded)",
+  "api-deepseek": "Newer model, thinking off, same 660-call design (pre-registered D30/D31, not graded)",
+  "api-gemini": "Newer model, thinking off, same 660-call design (pre-registered D30/D31, not graded)",
+  "api-qwen": "Newer model, thinking off, same 660-call design (pre-registered D30/D31, not graded)",
 };
 
 /** Shown above the results of a profile whose behaviour limits what its indices can mean. */
@@ -29,6 +33,14 @@ const PROFILE_CAVEAT: Record<string, string> = {
     "Pre-registered replication: GPT-4.1-mini stays the main model. In 4 of 11 scenario × persona cells the round-1 message is identical in all three runs, so the three runs carry less information than three independent samples. A first temperature probe (D28) used one of those 4 prompts and was unrepresentative; the pre-registered second probe (D29: three prompts whose round-1 message varied, 10 seeds each) gave 5, 3 and 2 distinct replies at temperature 0.8 vs 2, 1 and 1 at temperature 0. Temperature is applied; the low diversity comes from the model's sharp distribution on these prompts. Replication only; no role in the main evaluation (report §8).",
   "local-think":
     "One run of S1 with thinking on. Besides thinking, max_tokens (4096 vs 200) and the Ollama context length differ from the graded local run (report §7.2).",
+  "api-gpt":
+    "Reasoning off (reasoning_effort: none): the gateway reports 0 reasoning tokens in every call. GPT-6.1 Terra, the first OpenAI candidate, still reasoned with that switch and was not run (D31).",
+  "api-deepseek":
+    "Thinking off; 0 reasoning tokens in every call. The first candidate, deepseek-v4-pro, was answered by deepseek-v4.1-flash, so V4.1 Flash was run under its own name (D31).",
+  "api-gemini":
+    "Thinking off (reasoning_effort: none). The gateway does not report reasoning tokens for this model; replies average about 49 tokens, i.e. only the JSON answer.",
+  "api-qwen":
+    "Thinking off (enable_thinking: false; not reported as reasoning tokens). Control C1 run 3 stopped twice (a Reciprocator chat failed all 4 attempts on the 25-word limit, in round 4 and on the replay in round 5), so C1 here averages 2 runs; S1–S3 are complete (D33).",
 };
 
 export default async function Results({ params }: { params: Promise<{ profile: string }> }) {

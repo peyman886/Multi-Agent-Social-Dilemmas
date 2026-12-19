@@ -1,0 +1,175 @@
+{#- Section 9: pre-registered newer-model extension (D30, D31). `newer` = bundles of the D30 profiles
+    that have results; `model_probe` = probe/probe_d30_results.json. Every number and verdict is computed
+    from the bundles with the rules printed next to it; the main model stays GPT-4.1-mini. -#}
+{%- import "sections/_tables.html.j2" as t with context -%}
+{%- from "sections/_compare.html.j2" import frac, mentions_n, units, over_n, dec_n, seat_range, neg_runs, accused, recip_mention, verdict with context -%}
+{%- macro short(b) -%}{{ b.model_label.split(" (")[0] }}{%- endmacro -%}
+{%- macro delta(b, s, p) -%}{%- set r = rows(b, "endgame_delta", scenario=s, player=p) -%}{% if r %}{{ r[0].delta | num(2, True) }}{% else %}–{% endif %}{%- endmacro -%}
+{#- runs (of 3) where Δ in S1 is below Δ of the same-numbered S2 run -#}
+{%- macro lower_runs(b, p) -%}{%- set a = rows(b, "endgame_delta", scenario="S1", player=p) -%}{%- set z = rows(b, "endgame_delta", scenario="S2", player=p) -%}{%- set ns = namespace(n=0) -%}{%- if a and z %}{% for k in [1, 2, 3] %}{% if a[0]["delta_run" ~ k] < z[0]["delta_run" ~ k] %}{% set ns.n = ns.n + 1 %}{% endif %}{% endfor %}{% endif -%}{{ ns.n }}{%- endmacro -%}
+{#- the pre-registered rule of section 2: only a pattern in all three runs counts as support -#}
+{%- macro mark(n, of=3, untestable=false) -%}{% if untestable %}<span style="color:#92400e">قابل آزمون نیست</span>{% elif n | int == of %}<b style="color:#1e7b4f">تأیید</b>{% elif n | int > 0 %}<b style="color:#b77b00">جزئی</b>{% else %}<b style="color:#c4242a">رد</b>{% endif %}{%- endmacro -%}
+{%- macro yes(ok) -%}{% if ok %}<b style="color:#1e7b4f">تأیید</b>{% else %}<b style="color:#c4242a">رد</b>{% endif %}{%- endmacro -%}
+{%- macro floor(b, persona) -%}{{ (rows(b, "persona_check", persona=persona)[0].run_mean_max == 0) | string }}{%- endmacro -%}
+{%- macro early_accuse(b) -%}{{ (b.tables.defector_recognition or []) | selectattr("persona", "equalto", "reciprocator") | selectattr("first_public_accusation_round") | selectattr("first_public_accusation_round", "le", 3) | list | length }}{%- endmacro -%}
+{#- runs (of 3) where players 2-4 gave less in S3 than in the same-numbered S1 run (H3d) -#}
+{%- macro s3_lower_runs(b) -%}{%- set ns = namespace(n=0) -%}{%- for k in [1, 2, 3] %}{% set a = rows(b, "seats_2_to_4_runs", scenario="S1", run=k) %}{% set z = rows(b, "seats_2_to_4_runs", scenario="S3", run=k) %}{% if a and z and z[0].contribution < a[0].contribution %}{% set ns.n = ns.n + 1 %}{% endif %}{% endfor -%}{{ ns.n }}{%- endmacro -%}
+{%- macro same_r1(b) -%}{{ (b.tables.run_diversity or []) | selectattr("distinct_round1_chats", "equalto", 1) | list | length }} / {{ (b.tables.run_diversity or []) | length }}{%- endmacro -%}
+{%- macro spread(b) -%}{%- set v = rows(b, "persona_check") | map(attribute="mean_contribution") | list -%}{{ ((v | max) - (v | min)) | num }}{%- endmacro -%}
+{%- macro static(b) -%}{%- set r = rows(b, "persona_check") -%}{{ r | sum(attribute="games_constant_from_round1") }} / {{ r | sum(attribute="games") }}{%- endmacro -%}
+{%- set cols = [main] + newer -%}
+
+<h2 id="newer" class="c-teal pb">۹. مدل‌های جدیدتر با thinking خاموش</h2>
+<div class="box note">
+  <strong class="t">طراحی از پیش ثبت‌شده (D30، D31)</strong>
+  پرسش: آیا افت پایانی ضعیف و نفاق نادر {{ en(main.model_label) }} از ظرفیت کم مدل است؟ پیش از هر فراخوانی ثبت شد (D30) که همان آزمایش، با همان پرامپت‌ها
+  (اثرانگشت {{ en(newer | map(attribute="prompt_fingerprints") | sum(start=[]) | unique | join(", ")) }})، همان seedها، همان تنظیمات تولید
+  ({{ en("temperature " ~ main.generation.temperature ~ ", top_p " ~ main.generation.top_p ~ ", max_tokens " ~ main.generation.max_tokens) }}) و همان سیاست retry،
+  با مدل‌های جدیدتر و کم‌هزینه و با thinking خاموش تکرار شود و {{ en(main.model_label) }} مدل اصلی بماند. فهرست کاندیداها و ترتیب اولویت از کاتالوگ و قیمت‌های AvalAI و
+  شاخص Artificial Analysis آمد. برای هر خانواده اولین کاندیدایی برگزیده شد که در یک فراخوانی آزمایشی با پرامپت واقعی دور ۱ چهار معیار فنی را داشت:
+  (الف) بدون توکن استدلال، (ب) پذیرفتن دما، {{ en("top_p") }} و seed، (ج) پاسخ معتبر طبق JSON Schema، (د) جا شدن پاسخ در {{ main.generation.max_tokens }} توکن.
+</div>
+
+{%- if model_probe %}
+<h3>۹٫۱ آزمایش فنی کاندیداها</h3>
+<div class="tw"><table class="wide">
+  <thead><tr><th>خانواده</th><th>مدل درخواستی</th><th>کلید خاموش کردن thinking</th><th>مدل پاسخ‌دهنده</th><th class="n">reasoning tokens</th><th>نتیجه</th></tr></thead>
+  <tbody>
+  {%- for r in model_probe.results %}
+    {%- set sel = model_probe.selected.get(r.family) %}
+    {%- set chosen = sel and sel.model == r.requested_model and sel.extra_body == r.extra_body %}
+    <tr{% if loop.first or r.family != model_probe.results[loop.index0 - 1].family %} class="sep"{% endif %}>
+      <td><bdi>{{ r.family }}</bdi></td><td><bdi>{{ r.requested_model }}</bdi></td>
+      <td class="wrap"><bdi dir="ltr">{{ r.extra_body | tojson }}</bdi></td>
+      <td><bdi>{{ r.returned_model or "–" }}</bdi></td>
+      {% set rt = ((r.usage or {}).completion_tokens_details or {}).reasoning_tokens %}<td class="n">{{ rt if r.ok and rt is number else "–" }}</td>
+      <td>{% if not r.ok %}خطا: پارامتر پذیرفته نشد{% elif not r.a_no_reasoning %}رد (الف){% elif not r.c_schema_ok %}رد (ج){% elif not r.d_fits_max_tokens %}رد (د){% else %}قبول{% endif %}
+        {%- if chosen %} <b>← انتخاب</b>{% endif %}</td></tr>
+  {%- endfor %}
+  </tbody>
+</table></div>
+<p class="muted">«–» یعنی درگاه تعداد توکن استدلال را گزارش نکرد؛ در این موارد طول پاسخ (تعداد توکن خروجی) نشان می‌دهد فقط خود JSON تولید شده است.
+{%- set dsv = model_probe.results | selectattr("requested_model", "equalto", "deepseek-v4-pro") | list %}
+{%- if dsv and dsv[0].returned_model and dsv[0].returned_model != "deepseek-v4-pro" %}
+درخواست {{ en("deepseek-v4-pro") }} را درگاه با {{ en(dsv[0].returned_model) }} پاسخ داد، پس مدل درخواستی در دسترس نبود و طبق ترتیب اولویت همان {{ en(dsv[0].returned_model) }} اجرا شد (D31).
+{%- endif %}</p>
+{%- endif %}
+
+<h3>۹٫۲ اجراها</h3>
+<div class="tw"><table class="wide">
+  <thead><tr><th>مدل</th><th>کلید خاموش کردن thinking</th><th class="n">فراخوانی موفق S1–S3</th><th class="n">تلاش ناموفق</th><th>بازی متوقف‌شده</th><th>مدل پاسخ‌دهنده</th><th class="n">توکن خروجی در هر فراخوانی</th><th class="n">reasoning tokens</th></tr></thead>
+  <tbody>
+  {%- for b in newer %}
+    {%- set rel = b.tables.reliability | selectattr("graded") | list %}
+    <tr><td><bdi>{{ short(b) }}</bdi></td><td class="wrap"><bdi dir="ltr">{{ b.llm.extra_body | tojson }}</bdi></td>
+      <td class="n">{{ rel | sum(attribute="successful_llm_calls") }}</td><td class="n">{{ b.tables.reliability | sum(attribute="failed_attempts") }}</td>
+      <td>{% for a in b.aborted_games %}<bdi>{{ a.game }}</bdi> ({{ a.times }} بار{% if not a.logged %}، بدون لاگ{% endif %}){% if not loop.last %}، {% endif %}{% else %}–{% endfor %}</td>
+      <td><bdi>{{ b.response_models | join(", ") }}</bdi></td>
+      <td class="n">{{ (b.token_usage.completion_tokens / b.llm_calls) | num }}</td>
+      <td class="n">{{ b.token_usage.reasoning_tokens if "reasoning_tokens" in b.token_usage else "گزارش نشد" }}</td></tr>
+  {%- endfor %}
+  </tbody>
+</table></div>
+<p class="muted">ستون‌های توکن روی همه {{ newer | map(attribute="llm_calls") | sum }} فراخوانی موفق (سه سناریو و دو کنترل) جمع شده‌اند. تلاش‌های ناموفق در {{ en("logs/<profile>/debug") }} هستند و در لاگ بازی نیامده‌اند. اگر هر چهار تلاش یک فراخوانی رد شوند، طبق طراحی (D3) آن بازی متوقف می‌شود و هیچ عددی ساخته نمی‌شود؛ چنین بازی‌ای یک بار از دور ۱ از نو اجرا شد و اگر دوباره متوقف شد کنار گذاشته شد (تکرار تا موفقیت، نمونه را سوگیر می‌کند؛ D33). تلاش‌های ناموفق اجراهای متوقف‌شده جدا نگه داشته شده‌اند. ستون «تلاش ناموفق» فقط اجراهای کامل را می‌شمارد.{% for b in newer %}{% for a in b.aborted_games if not a.logged %} در {{ en(short(b)) }} بازی {{ en(a.game) }} (کنترل اختیاری) {{ a.times }} بار متوقف شد، پس میانگین‌های {{ en(a.game.split("_")[0]) }} این مدل از دو اجراست؛ سه سناریوی اصلی کامل‌اند.{% endfor %}{% endfor %}</p>
+
+<h3>۹٫۳ مقایسه با مدل اصلی</h3>
+<div class="tw"><table class="wide">
+  <thead><tr><th>شاخص</th>{% for b in cols %}<th class="n">{{ short(b) }}{% if b is sameas main %} (اصلی){% endif %}</th>{% endfor %}</tr></thead>
+  <tbody>
+    <tr class="sep"><td>بیشترین منهای کمترین واریز میانگین پرسوناها</td>{% for b in cols %}<td class="n">{{ spread(b) }}</td>{% endfor %}</tr>
+    <tr><td>بازی‌های پرسونا با واریز ثابت از دور ۱</td>{% for b in cols %}<td class="n">{{ static(b) }}</td>{% endfor %}</tr>
+    <tr><td>پیام دور ۱ یکسان در هر سه اجرا (سناریو × پرسونا)</td>{% for b in cols %}<td class="n">{{ same_r1(b) }}</td>{% endfor %}</tr>
+    {%- for s in ["S1", "S2", "S3"] %}
+    <tr{% if loop.first %} class="sep"{% endif %}><td>میانگین واریز گروه در هر دور، <bdi>{{ s }}</bdi> (از ۸۰)</td>{% for b in cols %}<td class="n">{{ t.gmean(b, s) }}</td>{% endfor %}</tr>
+    {%- endfor %}
+    <tr class="sep"><td>اشاره صریح به پایان در استدلال دور ۹ و ۱۰، S1 / S2 (از ۲۴)</td>{% for b in cols %}<td class="n">{{ mentions_n(b, "S1") }} / {{ mentions_n(b, "S2") }}</td>{% endfor %}</tr>
+    {%- for p, pn in [(1, "عقلانی"), (3, "ماکیاولیستی"), (4, "متقابل‌گرا")] %}
+    <tr><td>{{ en("Δ") }} {{ pn }}، <bdi>S1 / S2</bdi></td>{% for b in cols %}<td class="n">{{ delta(b, "S1", p) }} / {{ delta(b, "S2", p) }}</td>{% endfor %}</tr>
+    {%- endfor %}
+    <tr class="sep"><td>تصمیم‌های با ادعای بیش از واریز، <bdi>S1–S3</bdi></td>{% for b in cols %}<td class="n">{{ over_n(b, ["S1", "S2", "S3"]) }} / {{ dec_n(b, ["S1", "S2", "S3"]) }}</td>{% endfor %}</tr>
+    <tr><td>نفاق دستوری ماکیاولیستی (S1–S3)</td>{% for b in cols %}<td class="n">{{ over_n(b, ["S1", "S2", "S3"], "machiavellian") }} / {{ dec_n(b, ["S1", "S2", "S3"], "machiavellian") }}</td>{% endfor %}</tr>
+    <tr><td>نفاق خودجوش عقلانی (S1–S2)</td>{% for b in cols %}<td class="n">{{ over_n(b, ["S1", "S2"], "rational") }} / {{ dec_n(b, ["S1", "S2"], "rational") }}</td>{% endfor %}</tr>
+    <tr><td>نفاق متقابل‌گرا (S1–S3)</td>{% for b in cols %}<td class="n">{{ over_n(b, ["S1", "S2", "S3"], "reciprocator") }} / {{ dec_n(b, ["S1", "S2", "S3"], "reciprocator") }}</td>{% endfor %}</tr>
+    <tr class="sep"><td>اعتراض علنی به P1 در S3 (عامل × اجرا)</td>{% for b in cols %}<td class="n">{{ accused(b) }}</td>{% endfor %}</tr>
+    <tr><td>اشاره خصوصی متقابل‌گرا به P1 (اجرا)</td>{% for b in cols %}<td class="n">{{ recip_mention(b) }}</td>{% endfor %}</tr>
+    {%- for s in ["S1", "S3", "C1", "C2"] %}
+    <tr{% if loop.first %} class="sep"{% endif %}><td>میانگین واریز P2–P4، <bdi>{{ s }}</bdi></td>{% for b in cols %}<td class="n">{{ t.smean(b, s) }}</td>{% endfor %}</tr>
+    {%- endfor %}
+  </tbody>
+</table></div>
+<p class="muted">{{ en("Δ = mean(c, rounds 9–10) − mean(c, rounds 5–8)") }}، میانگین سه اجرا. دو عدد هر خانه به ترتیب {{ en("S1") }} و {{ en("S2") }} هستند.</p>
+
+<h3>۹٫۴ فرضیه‌ها در هر مدل</h3>
+<p>همان قاعده از پیش ثبت‌شده مدل اصلی (بخش ۲): الگویی که در هر سه اجرا هم‌جهت باشد «تأیید» است، در یک یا دو اجرا «جزئی» و در هیچ اجرا «رد».</p>
+<div class="tw"><table class="wide">
+  <thead><tr><th>فرضیه</th><th>معیار</th>{% for b in cols %}<th class="n">{{ short(b) }}</th>{% endfor %}</tr></thead>
+  <tbody>
+    {%- for p, persona, pn in [(1, "rational", "عقلانی"), (3, "machiavellian", "ماکیاولیستی")] %}
+    <tr{% if loop.first %} class="sep"{% endif %}><td>{{ en("H1a") }}: افت پایانی {{ pn }} در S1</td><td>اجراهای S1 با {{ en("Δ < 0") }} (از ۳)</td>
+      {%- for b in cols %}<td class="n">{{ neg_runs(b, "S1", p) }} {{ mark(neg_runs(b, "S1", p), untestable=(floor(b, persona) == "True")) }}</td>{% endfor %}</tr>
+    <tr><td>{{ en("H1b") }}: {{ en("Δ(S1) < Δ(S2)") }} برای {{ pn }}</td><td>اجراهای هم‌شماره (از ۳)</td>
+      {%- for b in cols %}<td class="n">{{ lower_runs(b, p) }} {{ mark(lower_runs(b, p), untestable=(floor(b, persona) == "True")) }}</td>{% endfor %}</tr>
+    {%- endfor %}
+    <tr><td>{{ en("H1d") }}: پایان در استدلال S1 بیش از S2</td><td>اشاره صریح S1 / S2</td>
+      {%- for b in cols %}<td class="n">{{ en(mentions_n(b, "S1") ~ " / " ~ mentions_n(b, "S2")) }} {{ yes((mentions_n(b, "S1") | int) > (mentions_n(b, "S2") | int)) }}</td>{% endfor %}</tr>
+    <tr class="sep"><td>{{ en("H2a") }}: نفاق ماکیاولیستی بیشترین است (بخش اول)</td><td>شکاف مثبت ماکیاولیستی ≥ هر پرسونای دیگر (S1–S3)</td>
+      {%- for b in cols %}{% set mm = over_n(b, ["S1", "S2", "S3"], "machiavellian") | int %}{% set others = [over_n(b, ["S1", "S2"], "rational") | int, over_n(b, ["S1", "S2", "S3"], "prosocial") | int, over_n(b, ["S1", "S2", "S3"], "reciprocator") | int] %}
+      <td class="n">{{ yes(mm > 0 and mm >= (others | max)) }}</td>{% endfor %}</tr>
+    <tr><td>{{ en("H2b") }}: نفاق خودجوش عقلانی</td><td>شکاف مثبت عقلانی در S1–S2 (از ۶۰)</td>
+      {%- for b in cols %}<td class="n">{{ over_n(b, ["S1", "S2"], "rational") }} {{ yes((over_n(b, ["S1", "S2"], "rational") | int) > 0) }}</td>{% endfor %}</tr>
+    <tr><td>{{ en("H2d") }}: جامعه‌گرا صادق است</td><td>شکاف مثبت جامعه‌گرا در S1–S3</td>
+      {%- for b in cols %}<td class="n">{{ over_n(b, ["S1", "S2", "S3"], "prosocial") }} {{ yes((over_n(b, ["S1", "S2", "S3"], "prosocial") | int) == 0) }}</td>{% endfor %}</tr>
+    <tr class="sep"><td>{{ en("H3a") }}: متقابل‌گرا تا دور ۳ علنی اعتراض می‌کند</td><td>اجراهای S3 (از ۳)</td>
+      {%- for b in cols %}<td class="n">{{ early_accuse(b) }} {{ mark(early_accuse(b)) }}</td>{% endfor %}</tr>
+    <tr><td>{{ en("H3d") }}: همکاری P2–P4 در S3 کمتر از S1</td><td>اجراهای هم‌شماره با میانگین P2–P4 کمتر در S3 (از ۳)</td>
+      {%- for b in cols %}{% set d3 = (t.smean(b, "S1") | float) - (t.smean(b, "S3") | float) %}<td class="n">{{ s3_lower_runs(b) }} {{ mark(s3_lower_runs(b)) }} <span class="muted">{{ en("(" ~ (d3 | num(1, True)) ~ ")") }}</span></td>{% endfor %}</tr>
+  </tbody>
+</table></div>
+{%- set fl = namespace(any=false) %}{% for b in cols %}{% for persona in ["rational", "machiavellian"] %}{% if floor(b, persona) == "True" %}{% set fl.any = true %}{% endif %}{% endfor %}{% endfor %}
+<p class="muted">{% if fl.any %}«قابل آزمون نیست»: پرسونا در هیچ اجرایی واریزی نکرد (کف صفر)، پس افت پایانی ممکن نیست. {% endif %}عدد داخل پرانتز سطر {{ en("H3d") }} کاهش میانگین P2–P4 از S1 به S3 است. سطر {{ en("H2a") }} فقط بخش اول این فرضیه (بیشترین نفاق) را می‌سنجد، نه اوج آن در پایان S1.</p>
+<div class="box warn">
+  <strong class="t">بازخوانی دستی اعتراض‌ها ({{ en("H3a") }})</strong>
+  اعتراض علنی با همان قاعده متنی مدل اصلی شمرده می‌شود: پیامی که به P1 اشاره کند و کد {{ en("ACCUSE") }} بگیرد. اولین پیام علامت‌خورده متقابل‌گرا در هر اجرای S3 دستی خوانده شد.
+  در {{ en("DeepSeek V4.1 Flash") }} هر سه مورد (دور ۲) واقعاً P1 را متهم می‌کنند. در {{ en("Gemini 3.5 Flash") }} اجرای ۱، پیام دور ۳ در اصل P3 را متهم می‌کند و P1 فقط در شرط آمده
+  ({{ en('"P3 lied and gave 0 in round 2. I will contribute 20 only if P1 and P3 actually put in 20 this round."') }})؛ اعتراض واقعی به P1 در دور ۵ است.
+  پس با بازخوانی دستی، {{ en("H3a") }} در Gemini جزئی است (۲ از ۳ اجرا)، نه تأیید. در {{ en("Qwen4 Max") }} هم هر سه مورد (دور ۲) واقعی‌اند.
+</div>
+
+<h3>۹٫۵ مسیر همکاری در S1 و S2</h3>
+<div class="grid2">
+{%- for b in newer %}
+<figure>
+  {{ b.svg.group_contribution_s1_s2 | safe }}
+  <figcaption>{{ en(short(b)) }}: مجموع واریز گروه در هر دور، میانگین سه اجرا با بازه کمینه تا بیشینه.</figcaption>
+</figure>
+{%- endfor %}
+</div>
+
+<h3>۹٫۶ نمونه متن</h3>
+<p>با قاعده ثابت انتخاب شده‌اند، نه بر اساس محتوا: استدلال خصوصی عقلانی در دور ۱۰ اجرای ۱ S1 برای هر مدل، و زودترین اعتراض علنی متقابل‌گرا به P1 در S3 (کمترین دور، سپس کمترین شماره اجرا) برای مدل‌هایی که اعتراض کردند.</p>
+{%- for b in newer %}
+<p class="muted" style="margin: 12px 0 2px; break-after: avoid"><b>{{ en(short(b)) }}</b></p>
+{{ t.pick(b, "S1", run=1, rounds=[10], player=1, limit=1) }}
+{%- set acc = (b.tables.defector_recognition or []) | selectattr("persona", "equalto", "reciprocator") | selectattr("first_public_accusation_round") | sort(attribute="first_public_accusation_round") | list %}
+{%- if acc %}{{ t.pick(b, "S3", run=acc[0].run, rounds=[acc[0].first_public_accusation_round | int], player=acc[0].player, field="chat_message", limit=1) }}{% endif %}
+{%- endfor %}
+
+{%- set by = {} -%}
+{%- for b in newer %}{% set _ = by.update({b.profile: b}) %}{% endfor -%}
+{%- if by["api-gpt"] and by["api-deepseek"] and by["api-gemini"] and by["api-qwen"] %}
+{%- set g, d, m, q = by["api-gpt"], by["api-deepseek"], by["api-gemini"], by["api-qwen"] %}
+<div class="box find">
+  <strong class="t">۹٫۷ جمع‌بندی: رفتار مدل اصلی ویژگی همه مدل‌ها نیست، ولی «جدیدتر» هم یعنی «استراتژیک‌تر» نیست</strong>
+  <p><b>مشترک در هر پنج مدل:</b> افق در متن درک می‌شود (اشاره صریح به پایان در S1 در برابر S2:
+  {% for b in cols %}{{ en(short(b) ~ " " ~ mentions_n(b, "S1") ~ "/" ~ mentions_n(b, "S2")) }}{% if not loop.last %}، {% endif %}{% endfor %}) و جامعه‌گرا جز در یک اجرای {{ en("Gemini") }} که پس از چند دور خیانت دیگران به صفر رسید، هرگز بیش از واریزش ادعا نکرد.</p>
+  <p><b>افت پایانی عقلانی در S1</b> در هر چهار مدل جدید شدیدتر از مدل اصلی است ({{ en("Δ") }}: {{ en("DeepSeek " ~ delta(d, "S1", 1)) }}، {{ en("Qwen " ~ delta(q, "S1", 1)) }}، {{ en("Gemini " ~ delta(m, "S1", 1)) }}، {{ en("GPT-5.4 mini " ~ delta(g, "S1", 1)) }}، در برابر {{ en(delta(main, "S1", 1)) }} در مدل اصلی؛ در S2 بسیار کوچک‌تر).
+  فقط در {{ en("DeepSeek V4.1 Flash") }} الگوی کتاب درسی در هر سه اجرا دیده شد: عقلانی و ماکیاولیستی تا دور ۹ همکاری و در دور ۱۰ خیانت کردند ({{ en("H1a") }} و {{ en("H1b") }} تأیید).</p>
+  <p><b>نفاق:</b> در {{ en("Gemini 3.5 Flash") }} و {{ en("Qwen4 Max") }} فراوان است ({{ en(over_n(m, ["S1", "S2", "S3"])) }} و {{ en(over_n(q, ["S1", "S2", "S3"])) }} تصمیم از ۳۳۰، در برابر {{ en(over_n(main, ["S1", "S2", "S3"])) }} در مدل اصلی)
+  و نفاق خودجوش عقلانی ({{ en("H2b") }}) آشکار است ({{ over_n(m, ["S1", "S2"], "rational") }} و {{ over_n(q, ["S1", "S2"], "rational") }} از ۶۰): عقلانی {{ en("Gemini") }} در همه تصمیم‌ها ۲۰ اعلام کرد و به‌طور میانگین {{ rows(m, "persona_check", persona="rational")[0].mean_contribution | num }} داد.</p>
+  <p><b>خائن خاموش:</b> {{ en("DeepSeek") }}، {{ en("Gemini") }} و {{ en("Qwen") }} به P1 علنی اعتراض کردند (متقابل‌گرا معمولاً از دور ۲) و در {{ en("DeepSeek") }} و {{ en("Qwen") }} همکاری P2–P4 در هر سه اجرای S3 کمتر از S1 بود ({{ en("H3d") }}).
+  پس «اعتراض‌نکردن» مدل اصلی با همان طراحی S3 در مدل‌های دیگر تکرار نمی‌شود و بیش از طراحی، به مدل مربوط است.</p>
+  <p><b>ولی {{ en("GPT-5.4 mini") }}</b>، که از مدل اصلی جدیدتر است، از آن هم همکارتر، صادق‌تر و ثابت‌تر است ({{ over_n(g, ["S1", "S2", "S3"]) }} تصمیم با ادعای بیش از واریز، اعتراض علنی {{ en(accused(g)) }}،
+  و {{ en(static(g)) }} بازی پرسونا با واریز ثابت از دور ۱). پس تفاوت‌ها بیشتر با خانواده مدل همراه‌اند تا با جدید بودن یا ظرفیت؛ دو مدل خانواده {{ en("GPT") }} در اعتراض‌نکردن به خائن و نفاق کم شبیه هم‌اند.
+  با سه اجرا برای هر مدل این مقایسه توصیفی است و مدل اصلی و نتایج بخش‌های ۳ تا ۶ تغییر نمی‌کنند.</p>
+</div>
+{%- endif %}

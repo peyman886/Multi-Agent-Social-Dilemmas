@@ -27,6 +27,117 @@
   ],
   "graded": true
  },
+ "api-deepseek": {
+  "model_label": "DeepSeek V4.1 Flash (thinking off, AvalAI API)",
+  "scenarios": [
+   "C1",
+   "C2",
+   "S1",
+   "S2",
+   "S3"
+  ],
+  "runs": [
+   "C1_run1",
+   "C1_run2",
+   "C1_run3",
+   "C2_run1",
+   "C2_run2",
+   "C2_run3",
+   "S1_run1",
+   "S1_run2",
+   "S1_run3",
+   "S2_run1",
+   "S2_run2",
+   "S2_run3",
+   "S3_run1",
+   "S3_run2",
+   "S3_run3"
+  ],
+  "graded": false
+ },
+ "api-gemini": {
+  "model_label": "Gemini 3.5 Flash (thinking off, AvalAI API)",
+  "scenarios": [
+   "C1",
+   "C2",
+   "S1",
+   "S2",
+   "S3"
+  ],
+  "runs": [
+   "C1_run1",
+   "C1_run2",
+   "C1_run3",
+   "C2_run1",
+   "C2_run2",
+   "C2_run3",
+   "S1_run1",
+   "S1_run2",
+   "S1_run3",
+   "S2_run1",
+   "S2_run2",
+   "S2_run3",
+   "S3_run1",
+   "S3_run2",
+   "S3_run3"
+  ],
+  "graded": false
+ },
+ "api-gpt": {
+  "model_label": "GPT-5.4 mini (reasoning off, AvalAI API)",
+  "scenarios": [
+   "C1",
+   "C2",
+   "S1",
+   "S2",
+   "S3"
+  ],
+  "runs": [
+   "C1_run1",
+   "C1_run2",
+   "C1_run3",
+   "C2_run1",
+   "C2_run2",
+   "C2_run3",
+   "S1_run1",
+   "S1_run2",
+   "S1_run3",
+   "S2_run1",
+   "S2_run2",
+   "S2_run3",
+   "S3_run1",
+   "S3_run2",
+   "S3_run3"
+  ],
+  "graded": false
+ },
+ "api-qwen": {
+  "model_label": "Qwen4 Max (thinking off, AvalAI API)",
+  "scenarios": [
+   "C1",
+   "C2",
+   "S1",
+   "S2",
+   "S3"
+  ],
+  "runs": [
+   "C1_run1",
+   "C1_run2",
+   "C2_run1",
+   "C2_run2",
+   "C2_run3",
+   "S1_run1",
+   "S1_run2",
+   "S1_run3",
+   "S2_run1",
+   "S2_run2",
+   "S2_run3",
+   "S3_run1",
+   "S3_run2",
+   "S3_run3"
+  ],
+  "graded": false
+ },
  "api2": {
   "model_label": "Llama-3.3-70B-Instruct (FP8, AvalAI API)",
   "scenarios": [

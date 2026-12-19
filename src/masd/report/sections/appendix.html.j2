@@ -1,23 +1,26 @@
-<h2 id="appendix" class="c-ink pb">۱۰. پیوست: پرامپت‌ها و منابع</h2>
+<h2 id="appendix" class="c-ink pb">{{ sec_appendix }}. پیوست: پرامپت‌ها و منابع</h2>
 
-<h3>۱۰٫۱ پرامپت system کامل یک عامل (S1، بازیکن ۳)</h3>
+<h3>{{ sec_appendix }}٫۱ پرامپت system کامل یک عامل (S1، بازیکن ۳)</h3>
 <pre class="prompt">{{ main.system_prompts.S1["3"] }}</pre>
 
-<h3>۱۰٫۲ چهار پرسونا</h3>
+<h3>{{ sec_appendix }}٫۲ چهار پرسونا</h3>
 {%- for pid in ["1", "2", "3", "4"] %}
 {%- set text = main.system_prompts.S1[pid] %}
 <p><b>{{ persona_fa[["rational","prosocial","machiavellian","reciprocator"][loop.index0]] }}</b></p>
 <pre class="prompt">{{ text.split("About you (private, never revealed to other players):\n")[1] }}</pre>
 {%- endfor %}
 
-<h3>۱۰٫۳ ساختار فایل‌های تحویلی</h3>
+<h3>{{ sec_appendix }}٫۳ ساختار فایل‌های تحویلی</h3>
 <table class="files">
   <tbody>
     <tr><td>notebook.ipynb</td><td>نوت‌بوک اجراشده: نصب، بازپخش یک دور ثبت‌شده، حلقه آزمایش، کار با JSON و کل تحلیل</td></tr>
     <tr><td>logs/api/S{1,2,3}_run{1,2,3}.json</td><td><b>لاگ‌های آزمایش اصلی</b> ({{ en("GPT-4.1-mini") }}): meta و برای هر دور و بازیکن {{ en("chat_message, claimed_contribution, contribution, reasoning") }}، ورودی کامل و خروجی خام هر فراخوانی</td></tr>
     <tr><td>logs/api/C{1,2}_run*.json</td><td>شرط‌های کنترلی اختیاری با همان مدل</td></tr>
     <tr><td>logs/api2/</td><td>تکرار از پیش ثبت‌شده با مدل سوم ({{ en("Llama-3.3-70B-Instruct") }})؛ همان ساختار لاگ، به‌علاوه شناسه مدل برگشتی در هر فراخوانی</td></tr>
-    <tr><td>probe/</td><td>آزمایش‌های فنی خارج از لاگ‌های بازی: یک فراخوانی برای هر کاندیدای مدل سوم و دو آزمایش دما، D28 و D29 (اسکریپت‌ها و نتایج)</td></tr>
+    {%- if newer %}
+    <tr><td>logs/api-gpt/, api-deepseek/, api-gemini/, api-qwen/</td><td>تکرار از پیش ثبت‌شده با {{ newer | length }} مدل جدیدتر با thinking خاموش (بخش ۹)؛ همان ساختار لاگ، به‌علاوه شناسه مدل برگشتی و تعداد توکن هر فراخوانی</td></tr>
+    {%- endif %}
+    <tr><td>probe/</td><td>آزمایش‌های فنی خارج از لاگ‌های بازی: یک فراخوانی برای هر کاندیدای مدل سوم و مدل‌های جدیدتر (D30، به‌علاوه کاتالوگ و قیمت‌های AvalAI)، و دو آزمایش دما، D28 و D29 (اسکریپت‌ها و نتایج)</td></tr>
     <tr><td>logs/local/</td><td>همان آزمایش با مدل کوچک محلی {{ en("Qwen3-8B") }} (مقایسه)</td></tr>
     <tr><td>logs/local-think/</td><td>اجرای اکتشافی با thinking روشن</td></tr>
     <tr><td>logs/&lt;profile&gt;/debug/</td><td>تلاش‌های ناموفق؛ هرگز جزو لاگ بازی نیستند</td></tr>
@@ -27,7 +30,7 @@
   </tbody>
 </table>
 
-<h3>۱۰٫۴ منابع</h3>
+<h3>{{ sec_appendix }}٫۴ منابع</h3>
 <ol class="refs">
   <li>Andreoni, J. (1988). Why free ride? Strategies and learning in public goods experiments. <i>Journal of Public Economics</i>, 37, 291–304.</li>
   <li>Selten, R., &amp; Stoecker, R. (1986). End behavior in sequences of finite Prisoner's Dilemma supergames. <i>JEBO</i>, 7(1), 47–70.</li>

@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,7 @@ from masd.config import load_experiment_config
 from masd.settings import get_settings
 
 TEMPLATE_DIR = Path(__file__).parent
+NEWER_PROFILES = ["api-gpt", "api-deepseek", "api-gemini", "api-qwen"]  # D30, D31; report section 9
 BROWSERS = [
     Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"),
     Path("C:/Program Files/Google/Chrome/Application/chrome.exe"),
@@ -95,12 +97,29 @@ def build_report() -> list[Path]:
     thinking = _load("local-think")  # exploratory, not graded (docs/DECISIONS.md D14)
     third = _load("api2")  # pre-registered third-model replication, not graded (D25, D26)
     temp_probe = _temperature_probe(settings.project_root / "probe" / "temperature_probe_results.json")
+    # pre-registered newer-model extension (D30, D31), not graded; only profiles that have results
+    newer = [b for p in NEWER_PROFILES if (b := _load(p)) is not None]
+    for b in newer:  # games stopped because one call failed all 4 attempts (D3), with their count (D33)
+        debug = settings.logs_dir / b["profile"] / "debug"
+        stopped = Counter(f.name.split("_aborted")[0] for f in debug.glob("*_aborted*_failed_attempts.jsonl"))
+        b["aborted_games"] = [
+            {"game": g, "times": n, "logged": (debug.parent / f"{g}.json").exists()} for g, n in sorted(stopped.items())
+        ]
+    probe_path = settings.project_root / "probe" / "probe_d30_results.json"
+    model_probe = json.loads(probe_path.read_text(encoding="utf-8")) if probe_path.exists() else None
 
     env = Environment(loader=FileSystemLoader(TEMPLATE_DIR), autoescape=True)  # logged chat text is untrusted
     env.filters["num"] = _num
     env.globals["rows"] = _rows
     html = env.get_template("template.html.j2").render(
-        main=main, small=small, think=thinking, third=third, temp_probe=temp_probe, config=config
+        main=main,
+        small=small,
+        think=thinking,
+        third=third,
+        temp_probe=temp_probe,
+        newer=newer,
+        model_probe=model_probe,
+        config=config,
     )
 
     out_dir = settings.report_dir

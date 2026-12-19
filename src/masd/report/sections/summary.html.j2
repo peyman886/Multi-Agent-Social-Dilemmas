@@ -63,10 +63,22 @@
   همکاری کل در این مدل بسیار کمتر بود (<bdi>{{ t.gmean(third, "S1") }}</bdi> در برابر <bdi>{{ t.gmean(main, "S1") }}</bdi> از ۸۰ در S1).
 </div>
 {%- endif %}
+{%- if newer %}
+{%- set nm = namespace(acc=0, deep=0, maxo=0) %}
+{%- for b in newer %}{% if (b.tables.defector_recognition or []) | selectattr("first_public_accusation_round") | list %}{% set nm.acc = nm.acc + 1 %}{% endif %}{% if rows(b, "endgame_delta", scenario="S1", player=1)[0].delta < d1.delta %}{% set nm.deep = nm.deep + 1 %}{% endif %}{% set o = b.tables.overclaim_events | selectattr("scenario", "in", ["S1", "S2", "S3"]) | list | length %}{% if o > nm.maxo %}{% set nm.maxo = o %}{% endif %}{% endfor %}
+<div class="box hyp">
+  <strong class="t">۷. مدل‌های جدیدتر با thinking خاموش (از پیش ثبت‌شده)</strong>
+  همان آزمایش با {{ newer | length }} مدل جدیدتر و کم‌هزینه ({% for b in newer %}{{ en(b.model_label.split(" (")[0]) }}{% if not loop.last %}، {% endif %}{% endfor %}) تکرار شد (بخش ۹).
+  درک افق در متن در همه تکرار شد. افت پایانی عقلانی در S1 در {{ nm.deep }} مدل از {{ newer | length }} شدیدتر از مدل اصلی بود و در {{ nm.acc }} مدل از {{ newer | length }} به خائن خاموش علنی اعتراض شد.
+  نفاق در بعضی مدل‌ها فراوان بود (تا {{ nm.maxo }} تصمیم از ۳۳۰، در برابر {{ graded_ev | length }} در مدل اصلی)،
+  ولی {{ en("GPT-5.4 mini") }} از مدل اصلی هم همکارتر و صادق‌تر بود؛ پس تفاوت‌ها بیشتر با خانواده مدل همراه‌اند تا با جدید بودن.
+</div>
+{%- endif %}
 <div class="box note">
   <strong class="t">جمع‌بندی</strong>
   مدل اصلی افق را درک می‌کند و صادق است، اما «آگاهی» آن کمتر به «عمل» تبدیل می‌شود: خیانت پایانی محدود به پرسونای خودمحور و دستوری است و خائن خاموش فقط در استدلال خصوصی دیده می‌شود.
   مدل کوچک بدون استدلال صریح یک سیاست ثابت دارد.
   {%- if third %} تکرار با مدل سوم نشان داد شدت و زمان نفاق به مدل وابسته است، ولی بی‌واکنشی علنی به خائن خاموش و بی‌اثری صندلی ۱ بر بقیه در هر دو مدل API تکرار شد.{% endif %}
+  {%- if newer %} اما مدل‌های جدیدتر نشان دادند که بی‌واکنشی علنی به خائن ویژگی عمومی مدل‌های زبانی نیست ({{ nm.acc }} مدل از {{ newer | length }} به خائن علنی اعتراض کردند) و افت پایانی عقلانی در {{ nm.deep }} مدل از {{ newer | length }} شدیدتر از مدل اصلی بود.{% endif %}
   با سه اجرا همه این‌ها توصیفی‌اند.
 </div>

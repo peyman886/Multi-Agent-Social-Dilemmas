@@ -53,6 +53,13 @@ Status legend: ✅ done · 🔄 in progress · ⏳ pending
 - [x] `api2` profile, response model ID logged, `run-all --profile api2 --controls`: 660/660, fingerprint identical (D27)
 - [x] Report §8 "Replication with a third model" + three-model table; README, dashboard, notebook, docs updated
 
+## Phase 8 — Newer models with thinking off (pre-registered) ✅
+- [x] Benchmarks and AvalAI catalog/prices reviewed; candidates, off switches and selection rule committed before any call (D30)
+- [x] One probe call per candidate (`probe/probe_d30.py`); GPT-5.4 mini, DeepSeek V4.1 Flash, Gemini 3.5 Flash, Qwen4 Max selected (D31)
+- [x] Per-call token usage and returned model ID logged; `run-all --workers` runs independent games in parallel (D32)
+- [x] Four profiles run: 660/660 graded calls each, same fingerprint and seeds; Qwen C1 run 3 stopped twice (D33)
+- [x] Report §9 (probe, runs, comparison, hypotheses per model, figures, quotes, conclusion), §1 box 7; README, dashboard, docs, notebook updated
+
 ## Progress log
 | Date | Step |
 |---|---|
@@ -65,3 +72,4 @@ Status legend: ✅ done · 🔄 in progress · ⏳ pending
 | 2026-11-13 | Report wording fixes (D24); third-model replication with Llama-3.3-70B-Instruct pre-registered (D25), probed (D26), run and reported in §8 (D27) |
 | 2026-11-13 | Temperature probe (D28): Llama 1/10 distinct at T=0.8 vs GPT-4.1-mini 10/10 → provider ignores temperature; report §1, §2.4, §8, §9, §10.3 updated |
 | 2026-11-13 | D28 prompt found unrepresentative; second temperature probe pre-registered and run (D29): Llama 5/3/2 distinct at T=0.8 vs 2/1/1 at T=0 → temperature applied (rule a); report §8, §9, §10.3, README, docs, dashboard updated |
+| 2026-12-19 | Newer-model extension: D30 pre-registered, D31 probes, four profiles run in parallel (D32), outcome D33; report §9 added (limits → §10, appendix → §11) |

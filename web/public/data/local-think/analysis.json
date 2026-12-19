@@ -24,6 +24,8 @@
   4059
  ],
  "response_models": [],
+ "token_usage": {},
+ "llm_calls": 80,
  "run_window": [
   "2026-11-13T00:08:00+00:00",
   "2026-11-13T01:45:26+00:00"
@@ -1384,6 +1386,13 @@
     "mean": 0.0,
     "min": 0.0,
     "max": 0.0
+   }
+  ],
+  "seats_2_to_4_runs": [
+   {
+    "scenario": "S1",
+    "run": 1,
+    "contribution": 4.6667
    }
   ],
   "earnings": [

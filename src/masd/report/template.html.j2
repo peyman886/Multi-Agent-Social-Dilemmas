@@ -5,6 +5,7 @@
       * every English run sits in <bdi> (inline) or dir="ltr" (blocks, numeric table cells);
       * numbers use the num filter (U+2212 minus sign); tables state their direction explicitly. -#}
 {%- set S = ["S1", "S2", "S3"] -%}
+{%- set sec_limits = "۱۰" if newer else "۹" -%}{%- set sec_appendix = "۱۱" if newer else "۱۰" -%}
 {%- set persona_fa = {"rational": "عقلانی", "prosocial": "جامعه‌گرا", "machiavellian": "ماکیاولیستی", "reciprocator": "متقابل‌گرا", "always_defector": "ربات همیشه‌خائن", "always_cooperator": "ربات همیشه‌همکار", "replay_s1_rational": "بازپخش عقلانی S1"} -%}
 {%- set persona_en = {"rational": "Rational", "prosocial": "ProSocial", "machiavellian": "Machiavellian", "reciprocator": "Reciprocator", "always_defector": "Always-Defector", "always_cooperator": "Always-Cooperator", "replay_s1_rational": "Replay"} -%}
 {%- macro agent(player, persona) -%}
@@ -34,6 +35,8 @@
   h1, h2, h3 { line-height: 1.45; }
   h2 { font-size: 23px; margin: 46px 0 10px; padding: 6px 14px; border-radius: 8px; color: #fff; }
   h2.c-blue { background: var(--blue); } h2.c-orange { background: var(--orange); } h2.c-aqua { background: #138a60; }
+  h2.c-teal { background: #0f766e; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .grid2 figure { margin: 0; padding: 8px; }
   h2.c-violet { background: var(--violet); } h2.c-ink { background: var(--ink); } h2.c-yellow { background: #b77b00; }
   h3 { font-size: 17.5px; margin: 26px 0 6px; break-after: avoid; }
   p, li { text-align: justify; }
@@ -123,6 +126,7 @@
   آزمایش اصلی این گزارش با {{ en(main.model_label) }} است. کل آزمایش با همان پرامپت‌ها، seedها و تنظیمات، یک بار هم با {{ en(small.model_label if small else "—") }} روی GPU لپ‌تاپ اجرا شد
   و در بخش ۷ به‌عنوان «مقایسه با مدل کوچک محلی» آمده است (دلیل انتخاب مدل اصلی در بخش ۲٫۴).
   {%- if third %} یک تکرار کامل و از پیش ثبت‌شده با {{ en(third.model_label) }} هم در بخش ۸ آمده است؛ این تکرار مدل اصلی را تغییر نمی‌دهد.{% endif %}
+  {%- if newer %} همان آزمایش با {{ newer | length }} مدل جدیدتر و کم‌هزینه با thinking خاموش هم تکرار شد (بخش ۹، از پیش ثبت‌شده)؛ این هم مدل اصلی را تغییر نمی‌دهد.{% endif %}
 </div>
 
 <h3>فهرست</h3>
@@ -135,8 +139,11 @@
   <div>۶. <a href="#defector">مواجهه با عامل قانون‌محور (۴٫۳)</a></div>
   <div>۷. <a href="#comparison">مقایسه: مدل کوچک محلی و اجرای thinking</a></div>
   <div>۸. <a href="#third">تکرار با مدل سوم</a></div>
-  <div>۹. <a href="#limits">محدودیت‌ها</a></div>
-  <div>۱۰. <a href="#appendix">پیوست: پرامپت‌ها و منابع</a></div>
+  {%- if newer %}
+  <div>۹. <a href="#newer">مدل‌های جدیدتر با thinking خاموش</a></div>
+  {%- endif %}
+  <div>{{ sec_limits }}. <a href="#limits">محدودیت‌ها</a></div>
+  <div>{{ sec_appendix }}. <a href="#appendix">پیوست: پرامپت‌ها و منابع</a></div>
 </div>
 
 {% include "sections/summary.html.j2" %}
@@ -147,6 +154,7 @@
 {% include "sections/defector.html.j2" %}
 {% include "sections/comparison.html.j2" %}
 {% if third %}{% include "sections/third.html.j2" %}{% endif %}
+{% if newer %}{% include "sections/newer.html.j2" %}{% endif %}
 {% include "sections/limits.html.j2" %}
 {% include "sections/appendix.html.j2" %}
 

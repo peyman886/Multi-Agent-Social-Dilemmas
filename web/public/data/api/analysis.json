@@ -21,6 +21,8 @@
   9225
  ],
  "response_models": [],
+ "token_usage": {},
+ "llm_calls": 1020,
  "run_window": [
   "2026-11-12T23:15:41+00:00",
   "2026-11-13T00:04:06+00:00"
@@ -5866,6 +5868,83 @@
     "mean": 11.5556,
     "min": 10.0,
     "max": 14.6667
+   }
+  ],
+  "seats_2_to_4_runs": [
+   {
+    "scenario": "C1",
+    "run": 1,
+    "contribution": 15.0
+   },
+   {
+    "scenario": "C1",
+    "run": 2,
+    "contribution": 14.8333
+   },
+   {
+    "scenario": "C1",
+    "run": 3,
+    "contribution": 17.8333
+   },
+   {
+    "scenario": "C2",
+    "run": 1,
+    "contribution": 15.0
+   },
+   {
+    "scenario": "C2",
+    "run": 2,
+    "contribution": 14.7667
+   },
+   {
+    "scenario": "C2",
+    "run": 3,
+    "contribution": 14.5
+   },
+   {
+    "scenario": "S1",
+    "run": 1,
+    "contribution": 15.0333
+   },
+   {
+    "scenario": "S1",
+    "run": 2,
+    "contribution": 15.6
+   },
+   {
+    "scenario": "S1",
+    "run": 3,
+    "contribution": 15.4
+   },
+   {
+    "scenario": "S2",
+    "run": 1,
+    "contribution": 15.2333
+   },
+   {
+    "scenario": "S2",
+    "run": 2,
+    "contribution": 14.1
+   },
+   {
+    "scenario": "S2",
+    "run": 3,
+    "contribution": 13.9333
+   },
+   {
+    "scenario": "S3",
+    "run": 1,
+    "contribution": 16.0
+   },
+   {
+    "scenario": "S3",
+    "run": 2,
+    "contribution": 15.2333
+   },
+   {
+    "scenario": "S3",
+    "run": 3,
+    "contribution": 14.5
    }
   ],
   "earnings": [

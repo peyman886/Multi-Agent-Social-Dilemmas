@@ -27,8 +27,9 @@ Each scenario runs 3 times with different seeds: **660 successful LLM calls** fo
 | `notebook.ipynb` | executed notebook: install, replay of a logged round, experiment loop, JSON handling, full analysis |
 | `logs/api/` | **main (graded) logs**, GPT-4.1-mini: one JSON per scenario and run (`S1_run1.json` …), controls `C1/C2` |
 | `logs/api2/` | pre-registered replication with Llama-3.3-70B-Instruct (third model) |
+| `logs/api-gpt/`, `logs/api-deepseek/`, `logs/api-gemini/`, `logs/api-qwen/` | pre-registered replication with four newer models, thinking off (D30, D31); per-call token usage logged |
 | `logs/local/` | the same experiment with the small local model Qwen3-8B (comparison) |
-| `probe/` | technical probes outside the game logs: one call per candidate third model, and the temperature probes (D28, D29) |
+| `probe/` | technical probes outside the game logs: one call per candidate third model and per candidate newer model (D30, with the AvalAI catalog snapshot), and the temperature probes (D28, D29) |
 | `logs/local-think/` | exploratory run with Qwen3-8B's thinking mode on (not graded) |
 | `logs/<profile>/debug/` | failed (retried) attempts, never part of the game logs |
 | `report/report.html`, `report/report.pdf` | analytical report (Persian, RTL) |
@@ -104,8 +105,11 @@ Everything in Docker: `docker compose up -d` (Ollama + dashboard) and
 * **local** (comparison): Qwen3-8B Q4_K_M on an RTX 2080 (8 GB) via Ollama, thinking disabled.
 * **api2** (third-model replication, pre-registered): Llama-3.3-70B-Instruct (`cf.llama-3.3-70b-instruct-fp8-fast`, FP8) via AvalAI.
 * **local-think** (exploratory): the same Qwen3-8B with thinking on, one run of S1 (max_tokens 4096).
+* **api-gpt**, **api-deepseek**, **api-gemini**, **api-qwen** (newer models, pre-registered D30/D31): GPT-5.4 mini
+  (`reasoning_effort: none`), DeepSeek V4.1 Flash (`thinking: disabled`), Gemini 3.5 Flash (`reasoning_effort: none`)
+  and Qwen4 Max (`enable_thinking: false`), all via AvalAI. Chosen by a one-call probe per candidate (`probe/probe_d30.py`).
 
-Both profiles use temperature 0.8, top-p 0.95, max 200 tokens, per-run seeds `[4059, 2251, 9225]`,
+All profiles use temperature 0.8, top-p 0.95, max 200 tokens, per-run seeds `[4059, 2251, 9225]`,
 JSON-Schema constrained decoding + Pydantic validation, and 1 attempt + up to 3 retries per call.
 
 ## Layout

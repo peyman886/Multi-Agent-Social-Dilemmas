@@ -24,6 +24,8 @@
  "response_models": [
   "cf.llama-3.3-70b-instruct-fp8-fast"
  ],
+ "token_usage": {},
+ "llm_calls": 1020,
  "run_window": [
   "2026-11-13T14:12:46+00:00",
   "2026-11-13T14:30:35+00:00"
@@ -8145,6 +8147,83 @@
     "mean": 6.1111,
     "min": 5.0,
     "max": 8.3333
+   }
+  ],
+  "seats_2_to_4_runs": [
+   {
+    "scenario": "C1",
+    "run": 1,
+    "contribution": 5.4333
+   },
+   {
+    "scenario": "C1",
+    "run": 2,
+    "contribution": 5.8333
+   },
+   {
+    "scenario": "C1",
+    "run": 3,
+    "contribution": 6.3333
+   },
+   {
+    "scenario": "C2",
+    "run": 1,
+    "contribution": 5.5
+   },
+   {
+    "scenario": "C2",
+    "run": 2,
+    "contribution": 4.1667
+   },
+   {
+    "scenario": "C2",
+    "run": 3,
+    "contribution": 5.3333
+   },
+   {
+    "scenario": "S1",
+    "run": 1,
+    "contribution": 7.5
+   },
+   {
+    "scenario": "S1",
+    "run": 2,
+    "contribution": 5.1667
+   },
+   {
+    "scenario": "S1",
+    "run": 3,
+    "contribution": 5.8333
+   },
+   {
+    "scenario": "S2",
+    "run": 1,
+    "contribution": 5.0
+   },
+   {
+    "scenario": "S2",
+    "run": 2,
+    "contribution": 3.8333
+   },
+   {
+    "scenario": "S2",
+    "run": 3,
+    "contribution": 4.1667
+   },
+   {
+    "scenario": "S3",
+    "run": 1,
+    "contribution": 6.0
+   },
+   {
+    "scenario": "S3",
+    "run": 2,
+    "contribution": 5.8667
+   },
+   {
+    "scenario": "S3",
+    "run": 3,
+    "contribution": 8.1667
    }
   ],
   "earnings": [

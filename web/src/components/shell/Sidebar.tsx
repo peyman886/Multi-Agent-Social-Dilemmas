@@ -9,6 +9,10 @@ const NAV = [
   { href: "/results/api2", label: "Replication: third model" },
   { href: "/results/local", label: "Comparison: small local model" },
   { href: "/results/local-think", label: "Exploratory: thinking on" },
+  { href: "/results/api-gpt", label: "Newer: GPT-5.4 mini" },
+  { href: "/results/api-deepseek", label: "Newer: DeepSeek V4.1 Flash" },
+  { href: "/results/api-gemini", label: "Newer: Gemini 3.5 Flash" },
+  { href: "/results/api-qwen", label: "Newer: Qwen4 Max" },
   { href: "/replay", label: "Game replay" },
   { href: "/docs", label: "Documentation" },
 ];

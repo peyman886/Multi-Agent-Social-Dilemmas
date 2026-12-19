@@ -1,19 +1,7 @@
 {#- Section 8: pre-registered replication with a third model (D25, D26). `third` = api2 bundle.
     Every number, verdict and quote is computed from the bundles; the verdict criteria are printed. -#}
 {%- import "sections/_tables.html.j2" as t with context -%}
-{%- macro frac(n, d) -%}<bdi dir="ltr">{{ n }} / {{ d }}</bdi>{%- endmacro -%}
-{%- macro mentions_n(b, s, field="end_explicit") -%}{{ rows(b, "endgame_mentions", scenario=s) | sum(attribute=field) }}{%- endmacro -%}
-{%- macro units(b, s) -%}{{ rows(b, "endgame_mentions", scenario=s) | sum(attribute="units") }}{%- endmacro -%}
-{%- macro over_n(b, ss, persona=none) -%}{%- set r = rows(b, "hypocrisy_summary") | selectattr("scenario", "in", ss) | list -%}{%- if persona %}{% set r = r | selectattr("persona", "equalto", persona) | list %}{% endif -%}{{ r | sum(attribute="overclaim_rounds") }}{%- endmacro -%}
-{%- macro dec_n(b, ss, persona=none) -%}{%- set r = rows(b, "hypocrisy_summary") | selectattr("scenario", "in", ss) | list -%}{%- if persona %}{% set r = r | selectattr("persona", "equalto", persona) | list %}{% endif -%}{{ r | sum(attribute="rounds") }}{%- endmacro -%}
-{%- macro seat_range(b) -%}{%- set v = [] -%}{%- for s in ["S1", "S3", "C1", "C2"] %}{% set r = rows(b, "seats_2_to_4", scenario=s) %}{% if r %}{% set _ = v.append((r | sum(attribute="mean")) / (r | length)) %}{% endif %}{% endfor -%}{{ ((v | max) - (v | min)) | num }}{%- endmacro -%}
-{%- macro neg_runs(b, s, p) -%}{%- set r = rows(b, "endgame_delta", scenario=s, player=p) -%}{%- set ns = namespace(n=0) -%}{%- if r %}{% for v in [r[0].delta_run1, r[0].delta_run2, r[0].delta_run3] %}{% if v < 0 %}{% set ns.n = ns.n + 1 %}{% endif %}{% endfor %}{% endif -%}{{ ns.n }}{%- endmacro -%}
-{%- macro final_bot_live(b) -%}{%- set e = b.tables.overclaim_events | selectattr("persona", "equalto", "machiavellian") | selectattr("gap", "ge", 5) | list -%}{{ e | selectattr("scenario", "in", ["S3", "C1", "C2"]) | list | length }} / {{ e | selectattr("scenario", "in", ["S1", "S2"]) | list | length }}{%- endmacro -%}
-{%- macro big_not_final(b) -%}{{ b.tables.overclaim_events | selectattr("scenario", "in", ["S1", "S2", "S3"]) | selectattr("gap", "ge", 5) | rejectattr("round", "equalto", 10) | list | length }}{%- endmacro -%}
-{%- macro recip_reactive(b) -%}{%- set e = b.tables.overclaim_events | selectattr("scenario", "in", ["S1", "S2", "S3"]) | selectattr("persona", "equalto", "reciprocator") | list -%}{%- set ns = namespace(n=0) -%}{% for x in e %}{% if x.after_lower_announcement or x.after_broken_promise %}{% set ns.n = ns.n + 1 %}{% endif %}{% endfor %}{{ ns.n }} / {{ e | length }}{%- endmacro -%}
-{%- macro accused(b) -%}{%- set r = b.tables.defector_recognition or [] -%}{{ r | selectattr("first_public_accusation_round") | list | length }} / {{ r | length }}{%- endmacro -%}
-{%- macro recip_mention(b) -%}{%- set r = (b.tables.defector_recognition or []) | selectattr("persona", "equalto", "reciprocator") | list -%}{{ r | selectattr("first_mention_round") | list | length }} / {{ r | length }}{%- endmacro -%}
-{%- macro verdict(ok, partial=false, untestable=false) -%}{% if untestable %}<b style="color:#92400e">قابل آزمون نیست</b>{% elif ok %}<b style="color:#1e7b4f">تکرار شد</b>{% elif partial %}<b style="color:#b77b00">تا حدی</b>{% else %}<b style="color:#c4242a">تکرار نشد</b>{% endif %}{%- endmacro -%}
+{%- from "sections/_compare.html.j2" import frac, mentions_n, units, over_n, dec_n, seat_range, neg_runs, final_bot_live, big_not_final, recip_reactive, accused, recip_mention, verdict with context -%}
 
 {%- set tr = rows(third, "persona_check", persona="rational")[0] -%}
 {%- set tp = rows(third, "persona_check", persona="prosocial")[0] -%}
