@@ -102,12 +102,29 @@ class RunRecorder:
                 if call is not None and call.get("response_model")
             }
         )
+        usages = [
+            call["usage"]
+            for r in self._rounds
+            for p in r["players"]
+            for call in p["calls"].values()
+            if call is not None and call.get("usage")
+        ]
         log = {
             "meta": {
                 **self._meta,
                 "finished_at": finished_at,
                 # model IDs the backend reported in its responses (next to the requested meta.llm.model)
                 "response_models": response_models,
+                # summed over the successful calls; only logged since the D30 runs
+                **(
+                    {
+                        "token_usage": {
+                            k: sum(u.get(k, 0) for u in usages) for k in sorted({k for u in usages for k in u})
+                        }
+                    }
+                    if usages
+                    else {}
+                ),
                 "call_count": {
                     "successful_llm_calls": self.successful_calls,
                     "failed_attempts": len(self._failures),
@@ -134,4 +151,5 @@ def _trace(trace: CallTrace | None) -> dict[str, Any] | None:
         "raw_output": trace.raw_output,
         **({"thinking": trace.thinking} if trace.thinking else {}),
         **({"response_model": trace.response_model} if trace.response_model else {}),
+        **({"usage": trace.usage} if trace.usage else {}),
     }

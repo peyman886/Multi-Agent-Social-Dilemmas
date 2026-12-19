@@ -51,6 +51,7 @@ class CallTrace:
     latency_s: float
     thinking: str | None = None  # the model's hidden reasoning trace, when its thinking mode is on
     response_model: str | None = None  # model ID the backend reports in its response
+    usage: dict[str, int] | None = None  # prompt, completion and reasoning tokens of the successful attempt
 
 
 @dataclass(frozen=True)
@@ -67,6 +68,7 @@ class Generation:
     text: str
     thinking: str | None = None
     model: str | None = None
+    usage: dict[str, int] | None = None
 
 
 @dataclass(frozen=True)
@@ -150,6 +152,7 @@ class StructuredChatClient:
                 latency_s=round(time.perf_counter() - started, 3),
                 thinking=generation.thinking,
                 response_model=generation.model,
+                usage=generation.usage,
             )
             return StructuredResult(value=value, trace=trace)
         raise StructuredOutputError(f"no valid {schema.__name__} after {self.max_retries + 1} attempts ({tag})")
@@ -172,7 +175,17 @@ class StructuredChatClient:
         message = response.choices[0].message
         extra = message.model_extra or {}
         thinking = extra.get("reasoning") or extra.get("reasoning_content")  # Ollama / OpenAI-style field names
-        return Generation((message.content or "").strip(), thinking.strip() if thinking else None, response.model)
+        usage = None
+        if response.usage is not None:  # reasoning tokens show that thinking stayed off (D30)
+            details = response.usage.completion_tokens_details
+            usage = {
+                "prompt_tokens": response.usage.prompt_tokens,
+                "completion_tokens": response.usage.completion_tokens,
+            }
+            if details is not None and details.reasoning_tokens is not None:  # absent for some backends
+                usage["reasoning_tokens"] = details.reasoning_tokens
+        text = (message.content or "").strip()
+        return Generation(text, thinking.strip() if thinking else None, response.model, usage)
 
     def describe(self) -> dict[str, Any]:
         """Backend facts recorded in each log's ``meta`` block."""

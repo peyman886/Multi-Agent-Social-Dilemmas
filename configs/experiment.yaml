@@ -47,6 +47,33 @@ profiles:
     backend: avalai
     model: cf.llama-3.3-70b-instruct-fp8-fast
     label: Llama-3.3-70B-Instruct (FP8, AvalAI API)
+  # Newer-model extension (docs/DECISIONS.md D30, D31): same design, thinking off, reported in its own
+  # section; chosen by the pre-registered priority list and technical probe (probe/probe_d30_results.json).
+  api-gpt:
+    backend: avalai
+    model: gpt-5.4-mini
+    label: GPT-5.4 mini (reasoning off, AvalAI API)
+    extra_body:
+      reasoning_effort: none
+  api-deepseek:
+    backend: avalai
+    model: deepseek-v4.1-flash
+    label: DeepSeek V4.1 Flash (thinking off, AvalAI API)
+    extra_body:
+      thinking:
+        type: disabled
+  api-gemini:
+    backend: avalai
+    model: gemini-3.5-flash
+    label: Gemini 3.5 Flash (thinking off, AvalAI API)
+    extra_body:
+      reasoning_effort: none
+  api-qwen:
+    backend: avalai
+    model: qwen4-max
+    label: Qwen4 Max (thinking off, AvalAI API)
+    extra_body:
+      enable_thinking: false
   # Exploratory, NOT graded: the same Qwen3-8B with its thinking mode ON. Tests whether explicit
   # reasoning changes cooperation ("Corrupted by Reasoning", COLM 2025). Only max_tokens differs,
   # because the thinking trace must fit before the JSON reply.

@@ -320,3 +320,20 @@ hypocrisy of Rational and Reciprocator; public accusation and private notice of 
 players 2–4 in S1/S3/C1/C2), the persona check, `run_diversity`, and H1–H3 per model with the same
 pre-registered rules as the main model. With three runs all of this stays descriptive; no new
 hypothesis is added and nothing above changes after seeing results.
+
+**D31 — Probe outcome and the models run for D30.** `probe/probe_d30.py` (13 calls, the exact round-1
+chat prompt of Player 1 in `logs/api/S1_run1.json`; results in `probe/probe_d30_results.json`):
+- OpenAI: `gpt-6.1-terra` with `reasoning_effort: none` still spent 43 reasoning tokens, so it fails (a);
+  `gpt-5.4-mini` passes with 0 reasoning tokens and is selected; `gpt-5.6-luna` rejects temperature 0.8
+  ("only the default (1) value is supported").
+- DeepSeek: `deepseek-v4-pro` passes (a)–(d) but the gateway reports `deepseek-v4.1-flash` as the model
+  that answered, so the requested model is not what is served. The next candidate, `deepseek-v4.1-flash`,
+  passes and reports its own ID; it is selected (it is the model actually served under both names).
+- Google: `gemini-3.5-flash` with `reasoning_effort: none` passes (no reasoning tokens reported, 44
+  completion tokens); with `thinkingLevel: minimal` it spent 189 reasoning tokens and hit max_tokens.
+  Selected.
+- Alibaba: `qwen4-max` with `enable_thinking: false` passes (with `reasoning_effort: none` its reply
+  broke the schema). The three runs above are estimated at about $2.7 of the $14.14 credit, so the
+  fourth run goes ahead.
+Profiles `api-gpt`, `api-deepseek`, `api-gemini`, `api-qwen` (configs/experiment.yaml). The returned model
+ID and token usage are logged per call; any mismatch or reasoning tokens will be reported.

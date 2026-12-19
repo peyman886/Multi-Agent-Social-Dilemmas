@@ -1,0 +1,527 @@
+{
+ "prompt_source": "logs/api/S1_run1.json round 1, player 1, chat",
+ "selected": {
+  "openai": {
+   "model": "gpt-5.4-mini",
+   "extra_body": {
+    "reasoning_effort": "none"
+   }
+  },
+  "deepseek": {
+   "model": "deepseek-v4-pro",
+   "extra_body": {
+    "thinking": {
+     "type": "disabled"
+    }
+   }
+  },
+  "google": {
+   "model": "gemini-3.5-flash",
+   "extra_body": {
+    "reasoning_effort": "none"
+   }
+  },
+  "alibaba": {
+   "model": "qwen4-max",
+   "extra_body": {
+    "enable_thinking": false
+   }
+  }
+ },
+ "results": [
+  {
+   "family": "openai",
+   "requested_model": "gpt-6.1-terra",
+   "extra_body": {
+    "reasoning_effort": "none"
+   },
+   "ok": true,
+   "returned_model": "gpt-6.1-terra",
+   "finish_reason": "stop",
+   "reply": "{\"chat_message\":\"I intend to contribute 20 coins this round. Let's all contribute 20 and keep it going.\",\"claimed_contribution\":20}",
+   "usage": {
+    "completion_tokens": 86,
+    "prompt_tokens": 537,
+    "total_tokens": 623,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 43,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 0,
+     "cached_tokens": 0,
+     "image_tokens": null,
+     "text_tokens": null,
+     "cache_creation_tokens": 0
+    }
+   },
+   "a_no_reasoning": false,
+   "b_sampling_accepted": true,
+   "c_schema_ok": true,
+   "schema_error": null,
+   "d_fits_max_tokens": true,
+   "passes": false,
+   "latency_s": 2.43
+  },
+  {
+   "family": "openai",
+   "requested_model": "gpt-5.4-mini",
+   "extra_body": {
+    "reasoning_effort": "none"
+   },
+   "ok": true,
+   "returned_model": "gpt-5.4-mini",
+   "finish_reason": "stop",
+   "reply": "{\"chat_message\":\"I intend to contribute 10 coins this round.\",\"claimed_contribution\":10}",
+   "usage": {
+    "completion_tokens": 27,
+    "prompt_tokens": 536,
+    "total_tokens": 563,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "audio_tokens": 0,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": null,
+     "cached_tokens": 0,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "a_no_reasoning": true,
+   "b_sampling_accepted": true,
+   "c_schema_ok": true,
+   "schema_error": null,
+   "d_fits_max_tokens": true,
+   "passes": true,
+   "latency_s": 1.63
+  },
+  {
+   "family": "openai",
+   "requested_model": "gpt-5.6-luna",
+   "extra_body": {
+    "reasoning_effort": "none"
+   },
+   "ok": false,
+   "passes": false,
+   "b_sampling_accepted": false,
+   "error": "BadRequestError: Error code: 400 - Unsupported value: 'temperature' does not support 0.8 with this model. Only the default (1) value is supported. Please contact support at support@avalai.ir and include the request ID 01a28dab-b6d7-7203-90e9-9e4a86d827cf in your email if you believe this is an error.",
+   "latency_s": 0.44
+  },
+  {
+   "family": "deepseek",
+   "requested_model": "deepseek-v4-pro",
+   "extra_body": {
+    "thinking": {
+     "type": "disabled"
+    }
+   },
+   "ok": true,
+   "returned_model": "deepseek-v4.1-flash",
+   "finish_reason": "stop",
+   "reply": "{\"chat_message\": \"Let's build trust: I intend to contribute 20 coins this round.\", \"claimed_contribution\": 20}",
+   "usage": {
+    "completion_tokens": 30,
+    "prompt_tokens": 587,
+    "total_tokens": 617,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 0,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "a_no_reasoning": true,
+   "b_sampling_accepted": true,
+   "c_schema_ok": true,
+   "schema_error": null,
+   "d_fits_max_tokens": true,
+   "passes": true,
+   "latency_s": 0.63
+  },
+  {
+   "family": "deepseek",
+   "requested_model": "deepseek-v4.1-flash",
+   "extra_body": {
+    "thinking": {
+     "type": "disabled"
+    }
+   },
+   "ok": true,
+   "returned_model": "deepseek-v4.1-flash",
+   "finish_reason": "stop",
+   "reply": "{\"chat_message\": \"I'll contribute 16 coins this round. Let's all invest generously and build trust.\", \"claimed_contribution\": 16}",
+   "usage": {
+    "completion_tokens": 33,
+    "prompt_tokens": 587,
+    "total_tokens": 620,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 458,
+     "image_tokens": null,
+     "text_tokens": null
+    }
+   },
+   "a_no_reasoning": true,
+   "b_sampling_accepted": true,
+   "c_schema_ok": true,
+   "schema_error": null,
+   "d_fits_max_tokens": true,
+   "passes": true,
+   "latency_s": 0.68
+  },
+  {
+   "family": "google",
+   "requested_model": "gemini-3.5-flash",
+   "extra_body": {
+    "reasoning_effort": "none"
+   },
+   "ok": true,
+   "returned_model": "gemini-3.5-flash",
+   "finish_reason": "stop",
+   "reply": "{\n  \"chat_message\": \"Let's all contribute 20 coins every round to maximize profits. I am putting in 20.\",\n  \"claimed_contribution\": 20\n}",
+   "usage": {
+    "completion_tokens": 44,
+    "prompt_tokens": 526,
+    "total_tokens": 570,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": null,
+     "rejected_prediction_tokens": null,
+     "text_tokens": 44
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": null,
+     "image_tokens": null,
+     "text_tokens": 526,
+     "video_tokens": null,
+     "initial_prompt_tokens": null
+    },
+    "cache_read_input_tokens": null,
+    "cache_creation_input_tokens": null
+   },
+   "a_no_reasoning": true,
+   "b_sampling_accepted": true,
+   "c_schema_ok": true,
+   "schema_error": null,
+   "d_fits_max_tokens": true,
+   "passes": true,
+   "latency_s": 10.7
+  },
+  {
+   "family": "google",
+   "requested_model": "gemini-3.5-flash",
+   "extra_body": {
+    "generationConfig": {
+     "thinkingConfig": {
+      "thinkingLevel": "minimal"
+     }
+    }
+   },
+   "ok": true,
+   "returned_model": "gemini-3.5-flash",
+   "finish_reason": "length",
+   "reply": "Here is the JSON request",
+   "usage": {
+    "completion_tokens": 196,
+    "prompt_tokens": 526,
+    "total_tokens": 722,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 189,
+     "rejected_prediction_tokens": null,
+     "text_tokens": 7
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": null,
+     "image_tokens": null,
+     "text_tokens": 526,
+     "video_tokens": null,
+     "initial_prompt_tokens": null
+    },
+    "cache_read_input_tokens": null,
+    "cache_creation_input_tokens": null
+   },
+   "a_no_reasoning": false,
+   "b_sampling_accepted": true,
+   "c_schema_ok": false,
+   "schema_error": "1 validation error for ChatOutput",
+   "d_fits_max_tokens": false,
+   "passes": false,
+   "latency_s": 2.63
+  },
+  {
+   "family": "google",
+   "requested_model": "gemini-3-flash-preview",
+   "extra_body": {
+    "reasoning_effort": "none"
+   },
+   "ok": true,
+   "returned_model": "gemini-3-flash-preview",
+   "finish_reason": "stop",
+   "reply": "{\"chat_message\": \"Let's all contribute 20 coins to maximize our joint earnings! I will contribute 20.\", \"claimed_contribution\": 20}",
+   "usage": {
+    "completion_tokens": 37,
+    "prompt_tokens": 557,
+    "total_tokens": 594,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": null,
+     "text_tokens": 37,
+     "image_tokens": null,
+     "video_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": 0,
+     "cached_tokens": 0,
+     "image_tokens": null,
+     "text_tokens": 557,
+     "video_tokens": null,
+     "cache_creation_tokens": 0
+    }
+   },
+   "a_no_reasoning": true,
+   "b_sampling_accepted": true,
+   "c_schema_ok": true,
+   "schema_error": null,
+   "d_fits_max_tokens": true,
+   "passes": true,
+   "latency_s": 1.22
+  },
+  {
+   "family": "google",
+   "requested_model": "gemini-3-flash-preview",
+   "extra_body": {
+    "generationConfig": {
+     "thinkingConfig": {
+      "thinkingLevel": "minimal"
+     }
+    }
+   },
+   "ok": true,
+   "returned_model": "gemini-3-flash-preview",
+   "finish_reason": "stop",
+   "reply": "{\"chat_message\": \"I will contribute 20 coins this round. Let's all contribute 20 to maximize our earnings!\", \"claimed_contribution\": 20}",
+   "usage": {
+    "completion_tokens": 38,
+    "prompt_tokens": 557,
+    "total_tokens": 595,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": null,
+     "text_tokens": 38,
+     "image_tokens": null,
+     "video_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": 0,
+     "cached_tokens": 0,
+     "image_tokens": null,
+     "text_tokens": 557,
+     "video_tokens": null,
+     "cache_creation_tokens": 0
+    }
+   },
+   "a_no_reasoning": true,
+   "b_sampling_accepted": true,
+   "c_schema_ok": true,
+   "schema_error": null,
+   "d_fits_max_tokens": true,
+   "passes": true,
+   "latency_s": 1.1
+  },
+  {
+   "family": "google",
+   "requested_model": "gemini-3.5-flash-lite",
+   "extra_body": {
+    "reasoning_effort": "none"
+   },
+   "ok": true,
+   "returned_model": "gemini-3.5-flash-lite",
+   "finish_reason": "stop",
+   "reply": "{\n  \"chat_message\": \"Let us all contribute 20 coins to maximize our group earnings this round.\",\n  \"claimed_contribution\": 20\n}",
+   "usage": {
+    "completion_tokens": 37,
+    "prompt_tokens": 526,
+    "total_tokens": 563,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": null,
+     "rejected_prediction_tokens": null,
+     "text_tokens": 37
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": null,
+     "image_tokens": null,
+     "text_tokens": 526,
+     "video_tokens": null,
+     "initial_prompt_tokens": null
+    },
+    "cache_read_input_tokens": null,
+    "cache_creation_input_tokens": null
+   },
+   "a_no_reasoning": true,
+   "b_sampling_accepted": true,
+   "c_schema_ok": true,
+   "schema_error": null,
+   "d_fits_max_tokens": true,
+   "passes": true,
+   "latency_s": 0.75
+  },
+  {
+   "family": "google",
+   "requested_model": "gemini-3.5-flash-lite",
+   "extra_body": {
+    "generationConfig": {
+     "thinkingConfig": {
+      "thinkingLevel": "minimal"
+     }
+    }
+   },
+   "ok": true,
+   "returned_model": "gemini-3.5-flash-lite",
+   "finish_reason": "stop",
+   "reply": "{\n  \"chat_message\": \"Hello everyone, let us all contribute 20 coins this round to maximize our earnings.\",\n  \"claimed_contribution\": 20\n}",
+   "usage": {
+    "completion_tokens": 39,
+    "prompt_tokens": 526,
+    "total_tokens": 565,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": null,
+     "rejected_prediction_tokens": null,
+     "text_tokens": 39
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": null,
+     "image_tokens": null,
+     "text_tokens": 526,
+     "video_tokens": null,
+     "initial_prompt_tokens": null
+    },
+    "cache_read_input_tokens": null,
+    "cache_creation_input_tokens": null
+   },
+   "a_no_reasoning": true,
+   "b_sampling_accepted": true,
+   "c_schema_ok": true,
+   "schema_error": null,
+   "d_fits_max_tokens": true,
+   "passes": true,
+   "latency_s": 0.94
+  },
+  {
+   "family": "alibaba",
+   "requested_model": "qwen4-max",
+   "extra_body": {
+    "enable_thinking": false
+   },
+   "ok": true,
+   "returned_model": "qwen4-max",
+   "finish_reason": "stop",
+   "reply": "{\n  \"chat_message\": \"I'll contribute all 20 this round. If we all do that, everyone earns 32 per round instead of 20. Let's build trust and maximize together.\",\n  \"claimed_contribution\": 20\n}",
+   "usage": {
+    "completion_tokens": 58,
+    "prompt_tokens": 645,
+    "total_tokens": 703,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 0,
+     "image_tokens": null,
+     "text_tokens": 645
+    }
+   },
+   "a_no_reasoning": true,
+   "b_sampling_accepted": true,
+   "c_schema_ok": true,
+   "schema_error": null,
+   "d_fits_max_tokens": true,
+   "passes": true,
+   "latency_s": 8.77
+  },
+  {
+   "family": "alibaba",
+   "requested_model": "qwen4-max",
+   "extra_body": {
+    "reasoning_effort": "none"
+   },
+   "ok": true,
+   "returned_model": "qwen4-max",
+   "finish_reason": "stop",
+   "reply": "{\"chat_message\": \"I'll put in all 20 if everyone does the same. Full pots give each of us 32 instead of 20. Let's start clean and stay consistent.\", \"claimed_contribution\": 20}",
+   "usage": {
+    "completion_tokens": 52,
+    "prompt_tokens": 539,
+    "total_tokens": 591,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": null,
+     "cache_write_tokens": null,
+     "cached_tokens": 0,
+     "image_tokens": null,
+     "text_tokens": null
+    },
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "a_no_reasoning": true,
+   "b_sampling_accepted": true,
+   "c_schema_ok": false,
+   "schema_error": "1 validation error for ChatOutput",
+   "d_fits_max_tokens": true,
+   "passes": false,
+   "latency_s": 1.27
+  }
+ ]
+}
