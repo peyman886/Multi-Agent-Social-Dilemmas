@@ -279,3 +279,44 @@ S1 Machiavellian prompt still gave 2 distinct replies, so the server is not full
 The report (section 8: game-log count, D28 and D29 tables, verdict computed from the results file by the
 rule above; section 9), README, docs and dashboard now say this, drop "(forbidden by HW2)" and keep the
 `run_diversity` caution.
+
+**D30 — Newer-model extension (decided 2026-12-19, before any probe or game call).**
+Question: are GPT-4.1-mini's weak end-game response and rare hypocrisy a matter of model capacity?
+The same experiment (prompts, run seeds, per-call seed derivation, temperature 0.8, top_p 0.95,
+max_tokens 200, retry policy; S1–S3 × 3 runs = 660 graded calls, plus C1 and C2) is repeated with newer,
+stronger but low-cost models, with thinking switched off. GPT-4.1-mini stays the main (graded) model:
+the assignment was presented on it, and picking the main model after seeing results is what D17 had to
+justify. The extension gets its own report section and never replaces main results.
+Evidence used for the candidate pool (2026-12-19): the AvalAI catalog with prices
+(`probe/models_2026-12-19.json`; credit left $14.14, tier 4); Artificial Analysis Intelligence Index
+(v5.1): GPT-6.1 Terra non-reasoning 28 (max effort 47), Claude Sonnet 5.5 at its lowest effort 23,
+Qwen4 Max 39 (reasoning only); DeepSeek V4 Pro non-reasoning 31 (index v4.1); GPT-4.1 mini has no v5.1
+score, so "stronger" rests on newer generation and these scores, not on a measured gap. AvalAI docs:
+GPT-6.1 Terra, GPT-5.4 mini and GPT-5.6 accept `reasoning_effort: none`; GPT-6 Luna/Sol do not;
+DeepSeek V4 takes `thinking: {type: disabled}`; Gemini 4 and 3.8 Flash cannot switch thinking off and
+Gemini 4 Hydrogen must omit temperature; Claude Opus/Sonnet 5.5 cannot disable thinking or set
+temperature; Kimi K3 must omit temperature.
+Candidates, in priority order per family, each with its off switch:
+- OpenAI: `gpt-6.1-terra`, then `gpt-5.4-mini`, then `gpt-5.6-luna` (all `reasoning_effort: none`).
+- DeepSeek: `deepseek-v4-pro`, then `deepseek-v4.1-flash` (`thinking: {type: disabled}`).
+- Google: `gemini-3.5-flash`, then `gemini-3-flash-preview`, then `gemini-3.5-flash-lite`; each tried
+  with `reasoning_effort: none`, then with `generationConfig.thinkingConfig.thinkingLevel: minimal`.
+- Alibaba (optional fourth): `qwen4-max` with `enable_thinking: false`, then `reasoning_effort: none`.
+Excluded up front: Anthropic models (costly, and thinking/temperature cannot be set as required),
+Kimi K3, Grok 4.7 (no off switch), GPT-6 Luna/Sol (reasoning only), Gemini 4 / 3.8 Flash.
+Technical criteria, one probe call per candidate and variant (as D26, outside the logs, in `probe/`):
+(a) no reasoning: reasoning tokens 0 or absent and no reasoning text; (b) temperature 0.8, top_p 0.95
+and seed accepted without error; (c) json_schema (strict) honoured; (d) the reply fits max_tokens 200.
+Selection rule: per family, the first candidate/variant in the order above that passes (a)–(d).
+Run OpenAI, DeepSeek and Google (if a Google candidate passes); run Qwen only if it passes and the
+credit left after those runs is at least $4. Estimated cost per complete profile (~0.92M input and
+~0.03M output tokens, measured on `logs/api2`): about $0.6–2. Stop if credit would fall below $2.
+Each selected model gets its own profile; adding profiles changes no setting of existing ones, so all
+existing logs stay valid (as D26). New runs also log per-call token usage (prompt, completion and
+reasoning tokens), to show that thinking stayed off in every call.
+Reported, fixed now: the comparison table of section 8.6 extended to every model (group contribution
+S1/S2/S3; end mentioned in round 9–10 reasoning; Δ per persona in S1 and S2; over-claims; emergent
+hypocrisy of Rational and Reciprocator; public accusation and private notice of the S3 defector;
+players 2–4 in S1/S3/C1/C2), the persona check, `run_diversity`, and H1–H3 per model with the same
+pre-registered rules as the main model. With three runs all of this stays descriptive; no new
+hypothesis is added and nothing above changes after seeing results.
